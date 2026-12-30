@@ -4,6 +4,7 @@
 # face). The legacy reading light is off.
 inherit = "_MANSION"
 source = "ROOM4110"
+lamp_gain = 3.0
 ambient = [0.100, 0.118, 0.096]
 exposure = 2.20
 fog = [0.000001, 0.025, 0.030, 0.024, 0.0]

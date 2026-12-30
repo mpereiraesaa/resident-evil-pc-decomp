@@ -4,6 +4,7 @@
 // positions, UVs, diffuse PNGs, and polygon faces. Geometry is supplied by an
 // asset mod at Stage1/room1180.obj; the original RDT, scripts, camera cuts,
 // collision, and PAKs remain authoritative.
+#include "ModernLayout.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "../platform/platform.h"
@@ -46,8 +47,8 @@ const size_t kMaxObjBytes = 64 * 1024 * 1024;   // split, projected meshes of th
 const size_t kMaxMtlBytes = 1024 * 1024;
 const size_t kMaxPngBytes = 64 * 1024 * 1024;   // 4096 x 4096 generated material textures (build/texgen)
 const size_t kMaxTexturePixels = 4096 * 4096;
-const size_t kMaxVertices = 400000;
-const size_t kMaxTexcoords = 400000;
+const size_t kMaxVertices = 600000;    // three to a triangle: the greenhouse ivy alone has 81,000
+const size_t kMaxTexcoords = 600000;
 const size_t kMaxTriangles = 200000;
 const size_t kMaxMaterials = 128;
 const size_t kMaxMaterialName = 64;
@@ -642,6 +643,7 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             const char* n=material.name;
             if(strstr(n,"wood")||strstr(n,"door")||strstr(n,"parquet")){material.surface[0]=.38f;material.surface[2]=.08f;}
             if(strstr(n,"brass")||strstr(n,"iron")||strstr(n,"steel")){material.surface[0]=.3f;material.surface[1]=.8f;material.surface[2]=.04f;}
+            if(strstr(n,"door"))material.surface[0]=std::max(material.surface[0],.7f);   // as older packs are read (ReadPackedRoom)
             if(strstr(n,"glow")||strstr(n,"emissive")||strcmp(n,"shade")==0||strncmp(n,"shade.",6)==0)material.surface[3]=2.5f;
             current = (int)materials->size();
             materials->push_back(material);
@@ -1481,6 +1483,17 @@ void LoadDeferredProjectionTexture(int camera)
     }
 }
 
+// Port-only: how much of any light a corner's surroundings let in, as a factor
+// on the vertex colour. The shader's own occlusion only weighs the ambient
+// term, a tenth of the light in a lit hall: its corners, the feet of its walls
+// and the joints of its stairs came out as bright as open floor.
+float ContactShade(float ao, float emission)
+{
+    if (emission > 0.0f || ao >= 1.0f) return 1.0f;
+    static const float amount = getenv("RE1_CONTACT_SHADE") ? (float)atof(getenv("RE1_CONTACT_SHADE")) : 0.6f;
+    return powf(1.0f - amount * (1.0f - ao), 1.0f / 2.2f);
+}
+
 // The modern lit path's vertex array (flat normals; the static bake adds its
 // normals and occlusion later), as UploadMeshVertices builds it. Pure.
 void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<Material>& materials,
@@ -1502,8 +1515,10 @@ void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<
             const float ny = bake ? bake->corners[i * 3 + k].normal.y : n[1];
             const float nz = bake ? bake->corners[i * 3 + k].normal.z : n[2];
             const float ao = bake ? bake->corners[i * 3 + k].ao : 1.0f;
+            const float shade = ContactShade(ao, m.surface[3]);
             (*out)[i * 3 + k] = { v.x, v.y, v.z, v.u, v.v, v.tu, v.tv, v.du, v.dv,
-                                  m.diffuseMap[0] ? 1.0f : m.r, m.diffuseMap[0] ? 1.0f : m.g, m.diffuseMap[0] ? 1.0f : m.b,
+                                  (m.diffuseMap[0] ? 1.0f : m.r) * shade, (m.diffuseMap[0] ? 1.0f : m.g) * shade,
+                                  (m.diffuseMap[0] ? 1.0f : m.b) * shade,
                                   v.a * m.opacity, nx, ny, nz, ao, m.surface[3], v.density };
         }
     }
@@ -1903,7 +1918,7 @@ bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std:
     out->fileStage = fileStage; out->roomId = roomId; out->variant = variant;
     char relativePath[96];
     sprintf_s(relativePath, sizeof(relativePath), "Stage%X/room%X%02X%d.obj",
-              fileStage + 1, fileStage + 1, roomId, variant);
+              fileStage + 1, fileStage + 1, ModernLayout_FileRoom((unsigned int)fileStage, (unsigned int)roomId), variant);
     std::string requestedPath = GAME_DATA_ROOT;
     requestedPath += relativePath;
     char resolved[520];
@@ -2876,10 +2891,11 @@ bool UploadMeshVertices(bool lit)
             for(const auto& t:s_triangles){
                 const Material& m=s_materials[t.material];ModernLight::BakeTriangle item;
                 item.material=(unsigned int)t.material;
-                item.caster=m.opacity >= 1 && !(strstr(m.name,"glass") || strstr(m.name,"glow") || strncmp(m.name,"forest",6)==0 || strcmp(m.name,"soot.open")==0 || strncmp(m.name,"water",5)==0 || m.surface[3]>0);
+                item.caster=m.opacity >= 1 && !(strstr(m.name,"glass") || strstr(m.name,"glow") || strstr(m.name,".lamp") || strncmp(m.name,"forest",6)==0 || strcmp(m.name,"soot.open")==0 || strncmp(m.name,"water",5)==0 || m.surface[3]>0);
                 for(int k=0;k<3;++k)item.p[k]={t.v[k].x,t.v[k].y,t.v[k].z};
-                input.triangles.push_back(item);
+                item.shell=t.shell;input.triangles.push_back(item);
             }
+            ModernLight::dropLampBodies(input);
             const char* cache=std::getenv("RE1_LIGHTING_CACHE_DIR");
             char executableDirectory[520]={};
             if(cache && cache[0])input.cacheDirectory=cache;
@@ -2914,9 +2930,10 @@ bool UploadMeshVertices(bool lit)
             const Vertex& v=t.v[k];const Material& m=s_materials[t.material];
             const auto n=prepared?prepared->corners[i*3+k].normal:flat;
             const float ao=prepared?prepared->corners[i*3+k].ao:1;
-            const float r=lit?(m.diffuseMap[0]?1:m.r):v.r;
-            const float g=lit?(m.diffuseMap[0]?1:m.g):v.g;
-            const float blue=lit?(m.diffuseMap[0]?1:m.b):v.b;
+            const float shade=ContactShade(ao,m.surface[3]);
+            const float r=lit?(m.diffuseMap[0]?1:m.r)*shade:v.r;
+            const float g=lit?(m.diffuseMap[0]?1:m.g)*shade:v.g;
+            const float blue=lit?(m.diffuseMap[0]?1:m.b)*shade:v.b;
             vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,v.tu,v.tv,v.du,v.dv,r,g,blue,v.a*m.opacity,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
         }
     }

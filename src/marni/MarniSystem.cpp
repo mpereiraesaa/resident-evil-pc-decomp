@@ -511,6 +511,34 @@ BOOL MarniLoadClassicHdTexture(const void* pixelData, const WORD* palette,
     return created && *outTex != MARNI_NULL_HANDLE;
 }
 
+// Port addition: a model's texture page with a mip chain, for the filtered
+// sampling of the modern view (TmdRenderer's modelSampler). A clear texel
+// takes the colour of a neighbour first, so filtering a cut-out's edge never
+// pulls in the key's black. RE1_MODEL_MIPS=0 keeps the single level.
+static MarniHandle CreateModelTexture(MarniDX* dx, int w, int h, const DWORD* rgba)
+{
+    static const bool mips = []() {
+        const char* value = getenv("RE1_MODEL_MIPS");
+        return !value || value[0] != '0';
+    }();
+    if (!mips) return dx->CreateTexture(w, h, 32, rgba, NULL, NULL);
+    std::vector<DWORD> filled(rgba, rgba + (size_t)w * h);
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            const size_t i = (size_t)y * w + x;
+            if (rgba[i] >> 24) continue;
+            DWORD beside = 0;
+            if (x > 0 && (rgba[i - 1] >> 24))          beside = rgba[i - 1];
+            else if (x + 1 < w && (rgba[i + 1] >> 24)) beside = rgba[i + 1];
+            else if (y > 0 && (rgba[i - w] >> 24))     beside = rgba[i - w];
+            else if (y + 1 < h && (rgba[i + w] >> 24)) beside = rgba[i + w];
+            if (beside) filled[i] = beside & 0x00FFFFFFu;
+        }
+    }
+    const MarniHandle handle = dx->CreateTextureMipmapped(w, h, filled.data());
+    return handle != MARNI_NULL_HANDLE ? handle : dx->CreateTexture(w, h, 32, rgba, NULL, NULL);
+}
+
 // [6] CreateTextureHandle — 0x0044c900
 // Converts a CMarniBits surface (PSX VRAM-format pixel data + RGB555 CLUT)
 // into a D3D11 texture and returns its MarniHandle (>= 1), exactly how the
@@ -588,10 +616,16 @@ static int VTable_CreateTextureHandle(void* self, void* texDesc,
         }
     }
 
-    MarniHandle hdTexture = MARNI_NULL_HANDLE;
-    if (MarniLoadClassicHdTexture(base, clut, w, h, bpp, pitch, &hdTexture)) {
-        if (outHandle) *(unsigned int*)outHandle = 1;
-        return (int)hdTexture;
+    BYTE* hdPixels = NULL;
+    int hdWidth = 0, hdHeight = 0;
+    if (MarniLoadClassicHdPixels(base, clut, w, h, bpp, pitch, &hdPixels, &hdWidth, &hdHeight)) {
+        const MarniHandle hdTexture =
+            CreateModelTexture(pD3D->m_pDX, hdWidth, hdHeight, (const DWORD*)hdPixels);
+        free(hdPixels);
+        if (hdTexture != MARNI_NULL_HANDLE) {
+            if (outHandle) *(unsigned int*)outHandle = 1;
+            return (int)hdTexture;
+        }
     }
 
     // --- STP accounting for the knock-out twin (see the note above) ---
@@ -669,7 +703,7 @@ static int VTable_CreateTextureHandle(void* self, void* texDesc,
         }
     }
 
-    MarniHandle tex = pD3D->m_pDX->CreateTexture(w, h, 32, rgba, NULL, NULL);
+    MarniHandle tex = CreateModelTexture(pD3D->m_pDX, w, h, rgba);
     if (tex == MARNI_NULL_HANDLE) { operator_delete(rgba); return 0; }
 
     // Knock-out twin - the same image with every STP texel made fully
@@ -692,7 +726,7 @@ static int VTable_CreateTextureHandle(void* self, void* texDesc,
                     knock[y * w + x] = c;
                 }
             }
-            MarniHandle twin = pD3D->m_pDX->CreateTexture(w, h, 32, knock, NULL, NULL);
+            MarniHandle twin = CreateModelTexture(pD3D->m_pDX, w, h, knock);
             operator_delete(knock);
             if (twin != MARNI_NULL_HANDLE)
                 MarniStpKnock_Set((unsigned int)tex, (unsigned int)twin);

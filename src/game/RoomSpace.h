@@ -95,6 +95,17 @@ struct Field {
         *dx = (n[0] * (1 - a) + n[2] * a) * (1 - b) + (m[0] * (1 - a) + m[2] * a) * b;
         *dz = (n[1] * (1 - a) + n[3] * a) * (1 - b) + (m[1] * (1 - a) + m[3] * a) * b;
     }
+
+    // The point of the original room that the field moved here. The field is
+    // smooth and moves less than it spans, so a few steps settle.
+    void Back(float px, float pz, float* ox, float* oz) const {
+        *ox = px; *oz = pz;
+        for (int i = 0; Loaded() && i < 8; ++i) {
+            float dx, dz;
+            At(*ox, *oz, &dx, &dz);
+            *ox = px - dx; *oz = pz - dz;
+        }
+    }
 };
 
 inline float LeaveArmRoom(float moved) {

@@ -57,10 +57,12 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
  else if(a.y>=a.z){if(d.y>0.0){face=2.0;uv=F2(d.x,-d.z)/a.y;}else{face=3.0;uv=F2(d.x,d.z)/a.y;}}
  else {if(d.z>0.0){face=4.0;uv=F2(d.x,d.y)/a.z;}else{face=5.0;uv=F2(-d.x,d.y)/a.z;}}
  uv=uv*.5+.5;float visibility=0.0;
- F2 fraction=uv*128.0-.5;fraction-=floor(fraction);
- ML_UNROLL for(int tap=0;tap<4;++tap){F2 off=F2(float(tap&1)-.5,float(tap>>1)-.5)/128.0;
-  F2 cell=clamp(uv+off,F2(.5/128.0,.5/128.0),F2(127.5/128.0,127.5/128.0));
-  cell=(floor(cell*128.0)+.5)/128.0;
+ // Quadratic B-spline over 3x3 depths: a kernel one texel wide leaves the
+ // atlas grid visible as saw-teeth along every raked or distant edge.
+ F2 centre=floor(uv*128.0);F2 t=uv*128.0-centre-.5;
+ F2 wLow=.5*(.5-t)*(.5-t),wMid=.75-t*t,wHigh=.5*(.5+t)*(.5+t);
+ ML_UNROLL for(int tap=0;tap<9;++tap){int ix=tap%3,iy=tap/3;
+  F2 cell=(clamp(centre+F2(float(ix)-1.0,float(iy)-1.0),F2(0,0),F2(127,127))+.5)/128.0;
   F2 atlas=(F2(face,float(l))+cell)/F2(6,float(ML_MAX_LIGHTS));F4 z=ML_SAMPLE(atlas);
   float hit=(z.r*65280.0+z.g*255.0)/65535.0*mlPos[l].w;
   // Compare against the receiver plane at the sampled ray, not the centre
@@ -69,9 +71,8 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
   F3 ray=mlCubeRay(face,cell);float den=dot(ray,n);float expected=r;
   if(abs(den)>.025)expected=dot(d,n)/den;
   float bias=dot(n,n)>.5?30.0:max(40.0,r*(2.0/128.0));
-  // Bilinear PCF interpolates comparison results, never encoded depth.
-  // Equal tap weights quantized visibility into four broad shadow bands.
-  F2 weight=mix3(F2(1,1)-fraction,fraction,F2(float(tap&1),float(tap>>1)));
+  // The kernel weighs comparison results, never encoded depth.
+  F2 weight=F2(ix==0?wLow.x:(ix==1?wMid.x:wHigh.x),iy==0?wLow.y:(iy==1?wMid.y:wHigh.y));
   visibility+=step(expected-bias,hit)*weight.x*weight.y;
  }return visibility;
 }

@@ -31,6 +31,13 @@ int main(){
     assert(direct.atlas==original.shadowAtlas());
     for(size_t i=0;i<input.triangles.size();++i)for(int k=0;k<3;++k){auto c=direct.corners[i*3+k];assert(c.normal.y<-.999);assert(c.ao==original.ao(input.triangles[i].p[k],c.normal));}
     const BakeKey key=bakeKey(input);std::string path="/tmp/re1-bake-test-"+std::to_string(getpid())+".bin";
+    {   // a lamp's own fittings cast nothing; walls beside it and things beyond do
+        BakeInput lamp;lamp.frame.effects[2]=1;lamp.frame.pos[0][0]=1000;
+        auto add=[&](float x,float size,bool shell){BakeTriangle t;t.p[0]={x,0,0};t.p[1]={x+size,0,0};t.p[2]={x,0,size};t.shell=shell;lamp.triangles.push_back(t);};
+        add(1100,200,false);add(1100,200,true);add(1100,2000,false);add(3000,200,false);
+        dropLampBodies(lamp);
+        assert(!lamp.triangles[0].caster && lamp.triangles[1].caster && lamp.triangles[2].caster && lamp.triangles[3].caster);
+    }
     BakeInput shadowOff=input;shadowOff.frame.shape[0][3]=-1;
     const BakeKey shadowOffKey=bakeKey(shadowOff);
     assert(shadowOffKey.a!=key.a || shadowOffKey.b!=key.b);

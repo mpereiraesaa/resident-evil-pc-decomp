@@ -79,7 +79,9 @@ int main(int argc,char** argv) {
         if (fault==6) bad[156]=3; // first element invalid index
         if (fault==7) { bad[20]=0;bad[21]=0;bad[22]=4; } // triangle cap
         if (fault==8) { bad[16]=0;bad[17]=0; } // remove nonempty original
-        write(path,bad);assert(!ApplyTmdReplacementFile(object,path.c_str()));unchanged();
+        // a file is read once and remembered, so every case has its own name
+        const std::string name=path+std::to_string(fault);
+        write(name,bad);assert(!ApplyTmdReplacementFile(object,name.c_str()));unchanged();
     }
     write(path,valid);
     for (int after: {0,2}) {

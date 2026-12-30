@@ -19,7 +19,21 @@ BOOL plat_is_debugger_present() { return FALSE; }
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
 void* g_omodel_table[14] = {};
 static float s_wall = 1e9f;   // distance to the nearest wall behind the aim (1e9: an open room)
-float Room3D_Raycast(const float*, const float*, float limit, int which) { return which == 1 && s_wall < limit ? s_wall : limit; }
+static bool s_onlyFloor = false;   // an open yard: nothing but the ground at y 0
+static float s_ceiling = 0.0f;     // with s_onlyFloor: a ceiling at this height too (0: none)
+float Room3D_Raycast(const float* from, const float* dir, float limit, int which)
+{
+    if (s_onlyFloor) {
+        float hit = limit;
+        const float planes[2] = { 0.0f, s_ceiling };
+        for (int i = 0; i < (s_ceiling < 0.0f ? 2 : 1); ++i) {
+            const float t = dir[1] != 0.0f ? (planes[i] - from[1]) / dir[1] : -1.0f;
+            if (t > 0.0f && t < hit) hit = t;
+        }
+        return hit;
+    }
+    return which == 1 && s_wall < limit ? s_wall : limit;
+}
 
 static bool Near(float a, float b, float tolerance) { return fabsf(a - b) <= tolerance; }
 
@@ -198,13 +212,34 @@ static void TestHidden()
     Actor a = {&g_EnemiesList[0], {0.0f, 0.0f, 5000.0f}, false};
     const Shot low = {{0.0f, -1500.0f, 0.0f}, {0.0f, -1500.0f, 5000.0f}, 220.0f};
     assert(PoorShot(low, &a, 1));
+    // seen past it, and still too much of the frame is the statue
+    const Shot across = {{0.0f, -1500.0f, 1500.0f}, {900.0f, -1500.0f, 6000.0f}, 220.0f};
+    assert(Foreground(across, 2500.0f) > 0.3f && Foreground(low, 1000.0f) == 0.0f);
+    // over its head, unless it reaches the ceiling
+    const float high[3] = {0.0f, -2900.0f, 0.0f}, tallAt[3] = {0.0f, -2900.0f, 5000.0f};
+    assert(!ObjectBetween(high, tallAt));
+    *(short*)(statue + 0x8c) = 10000;
+    assert(ObjectBetween(high, tallAt));
     g_omodel_table[3] = nullptr;
-    assert(!PoorShot(low, &a, 1));
+    // two people, one of them only head and shoulders at the bottom edge
+    {
+        const Shot down = {{0.0f, -6000.0f, 0.0f}, {0.0f, -1500.0f, 6000.0f}, 220.0f};
+        Actor two[2] = {{&g_EnemiesList[0], {0.0f, 0.0f, 6000.0f}, false}, {&g_EnemiesList[1], {600.0f, 0.0f, 6400.0f}, false}};
+        assert(!CutOff(down, two[0]) && !PoorShot(down, two, 2));
+        two[1].feet[2] = 2500.0f;
+        assert(CutOff(down, two[1]) && PoorShot(down, two, 2) && !PoorShot(down, two, 1));
+    }
+    assert(!PoorShot(low, &a, 1) && Foreground(across, 2500.0f) == 0.0f);
     Actor lens[2] = {a, {&g_EnemiesList[1], {200.0f, 0.0f, 700.0f}, false}};
     assert(PoorShot(low, lens, 2));                                 // somebody at the lens
     // the head above the picture
     const Shot feetOnly = {{0.0f, -300.0f, 1400.0f}, {0.0f, -300.0f, 5000.0f}, 220.0f};
     assert(PoorShot(feetOnly, &a, 1));
+    // one well framed, the other beside them without a head
+    const Shot tilted = {{0.0f, -1000.0f, 0.0f}, {0.0f, -1000.0f, 5000.0f}, 220.0f};
+    Actor pair[2] = {a, {&g_EnemiesList[1], {900.0f, 0.0f, 2400.0f}, false}};
+    pair[0].feet[2] = 7000.0f;
+    assert(!PoorShot(tilted, pair, 1) && PoorShot(tilted, pair, 2));
 }
 
 // One person behind another is hidden from there; a conversation is covered
@@ -260,8 +295,26 @@ static void TestLeaving()
     s_cine.valid = false;
 }
 
+// 3:03 camera 5, the helicopter's view of the pad, aims below the ground: in
+// the open it stays as it is; under a roof it comes down to just below it, and
+// never under the floor.
+static void TestInsideRoom()
+{
+    const Shot pad = {{27090.0f, -5382.0f, 17802.0f}, {19386.0f, 3060.0f, 16488.0f}, 257.0f};
+    float from[3] = {};
+    g_playerEntity.position.y = 0;
+    s_onlyFloor = true;
+    assert(!InsideRoom(pad, from));
+    s_ceiling = -4500.0f;
+    assert(InsideRoom(pad, from));
+    assert(from[1] < -3000.0f && from[1] > -4500.0f);
+    s_ceiling = 0.0f;
+    s_onlyFloor = false;
+}
+
 int main()
 {
+    TestInsideRoom();
     TestLeaving();
     TestCover();
     TestEase();

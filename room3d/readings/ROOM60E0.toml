@@ -9,15 +9,19 @@
 # The west wall of the north part is block 4's face (x 3042); block 5 is the
 # furniture strip in front of it. From ROOM10E0.RDT blocks 0-12 (blocks 9-12
 # are the closet's solid floor),
-# camera masks and floor picks. The desk chair is left out.
+# camera masks and floor picks. Added cloth/bucket/chair are private source-
+# informed studies; hidden sections, material fidelity and live story remain held.
 room = "ROOM60E0"
 title = "Keeper's bedroom (return)"
 seed = 1400
+compact_obj = true
+static_paint = true
+static_gain = 1.8
+door_art = true
+art_source = "original" # unique door/art studies use native owned PAK pixels
 # The bed's sides and the walls are seen edge-on from cameras 0 and 1: their
 # blanket stripes and wallpaper smeared into long wavy streaks.
 projection = { min_sharpness = 0.008 }
-# The clothes hang free: the art behind them would paint holes into them.
-unpainted = ["linen.shirt", "velvet.coat", "steel.bucket"]
 
 [shell]
 floor = 0
@@ -45,16 +49,16 @@ carpet = { color = [0.20, 0.15, 0.10], motif = [0.52, 0.40, 0.24], tile = [2600,
 border = [0.48, 0.36, 0.22]
 linen = [0.62, 0.62, 0.52]
 paper = [0.50, 0.54, 0.46]
+"paper.carton" = [0.68, 0.57, 0.39]
 soot = [0.08, 0.08, 0.08]
-"linen.shirt" = [0.62, 0.65, 0.56]
-"velvet.coat" = [0.09, 0.08, 0.08]
-"paper.card" = [0.34, 0.24, 0.13]
-"steel.bucket" = [0.40, 0.41, 0.40]
+"linen.blanket" = [0.40,0.38,0.24]
+"linen.keeper" = [0.60,0.62,0.50]
+"steel.bucket" = [0.24, 0.25, 0.23]
 
 [lighting]
 ambient = [0.19, 0.19, 0.15]
 
-[[zone]]            # south end, with the desk and rug
+[[zone]]            # desk end: the same striped paper, in the dark (cameras 1-3)
 box = [3348, 2032, 8190, 5850]
 [[zone]]            # main room north of the closet
 box = [3042, 5850, 8190, 13212]
@@ -62,163 +66,109 @@ box = [3042, 5850, 8190, 13212]
 box = [1800, 2032, 3348, 5850]
 wall_material = "panel.dark"
 floor_material = "panel.dark"
+dado_material = "panel.dark"
 
 [[door]]
 wall = "east"
 span = [9800, 11600]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v4-dark" # standard mansion donor; native oblique leaf has insufficient density
+knob = { at = [[0.065, 0.535]] } # physical brass hardware on the room-facing lock stile
 
-[[object]]          # bed
-kind = "box"
-box = [3042, 6300, 7128, 8874]
-top = -700
+[[object]]          # closed source-informed bedding component experiment
+kind = "library_mesh"
+asset = "codex-keeper-bedding-v6" # raised folds, one-picture blanket, rounded cloth pillow
+authored_uv_groups = ["blanket"]
+at = [5131,7587]
+height = 530
+base = -420
 material = "linen"
-omit = ["bottom", "west"]
+materials = { sheet = "linen", blanket = "linen.blanket" }
+
 [[object]]          # headboard
 kind = "box"
 box = [3042, 6300, 3140, 8874]
 top = -1500
-bottom = -700
+bottom = 0
 material = "wood"
+omit = []
 
 [[object]]          # desk against the east wall
-kind = "table"
+kind = "box" # slab, north-end drawer pedestal, south-end support; open chair bay
 box = [7080, 2032, 8190, 3780]
 top = -1000
-thickness = 100
+bottom = -900
 material = "wood.desk"
+omit = []
+boxes = [
+  [7200, 2080, 8140, 2650, -900, -80],  # closed drawer pedestal
+  [7240, 2110, 8100, 2620, -80, 0],    # inset plinth
+  [7100, 2130, 7200, 2600, -855, -620], # raised drawer face at the chair side
+  [7920, 3600, 8070, 3750, -900, 0],  # far-end leg keeps the chair bay open
+]
 [[object]]
 kind = "lamp"
+style = "gooseneck"
+material = "iron.lamp"
+shade = "shade"
+toward = "west"
 at = [7600, 3050]
 base = -1000
 height = 650
 
-[[object]]          # low bench along the south wall
-kind = "box"
-box = [3600, 2032, 6900, 2600]
-top = -600
-material = "wood"
-omit = ["bottom", "south"]
+# Original camera 2 shows exposed lower plaster here, not the old solid bench.
 
-# Closet: clothes rail, a shelf of boxes over it.
+# Closet: live original doors are preserved; four static garments stay behind them.
 [[object]]
 kind = "box"
 box = [1800, 2032, 3348, 5850]
 top = -4250
 bottom = -4150
 material = "wood"
+omit = []
 [[object]]
-kind = "box"
-box = [2550, 2032, 2610, 5850]
-top = -3560
-bottom = -3500
-material = "wood"
-# Two pale shirts at the south end, a dark coat and a third shirt at the north
-# end (camera 3); boxes on the shelf (camera 1), bucket and broom beneath.
-[[object]]
-kind = "garment"
-at = [2580, 2620]
-rail = -3530
-length = 1250
-width = 640
-yaw = 14
-phase = 0.0
-material = "linen.shirt"
-[[object]]
-kind = "garment"
-at = [2580, 2920]
-rail = -3530
-length = 1250
-width = 640
-yaw = -10
-phase = 1.7
-material = "linen.shirt"
-[[object]]
-kind = "garment"
-at = [2580, 4720]
-rail = -3530
-length = 1450
-width = 720
-yaw = 8
-phase = 0.6
-material = "velvet.coat"
-[[object]]
-kind = "garment"
-at = [2580, 5120]
-rail = -3530
-length = 1300
-width = 640
-yaw = -16
-phase = 2.9
-material = "linen.shirt"
-[[object]]
-kind = "box"
-box = [2150, 2150, 2900, 2900]
-top = -4630
-bottom = -4250
-material = "paper.card"
-[[object]]
-kind = "box"
-box = [2150, 3050, 2900, 3600]
-top = -4710
-bottom = -4250
-material = "paper.card"
-[[object]]
-kind = "box"
-box = [2150, 3700, 2900, 4350]
-top = -4580
-bottom = -4250
-material = "paper.card"
-[[object]]
-kind = "box"
-box = [2150, 4500, 2900, 5000]
-top = -4670
-bottom = -4250
-material = "paper.card"
-[[object]]
-kind = "box"
-box = [2150, 5080, 2900, 5650]
-top = -4770
-bottom = -4250
-material = "paper.card"
-[[object]]          # the bucket
-kind = "lathe"
-at = [2350, 5150]
-profile = [[170, 0], [235, -420], [245, -430]]
-inner_profile = [[160, -20], [225, -430]]
-material = "steel.bucket"
-[[object]]          # the broom standing in it, against the wall
 kind = "pipe"
-from = [2380, -40, 5130]
-to = [1980, -2300, 5450]
-radius = 26
+from = [2580,-3530,2032]
+to = [2580,-3530,5850]
+radius = 30
+segments = 24
+caps = true
 material = "wood"
 
-[[object]]          # open bookshelf against the west wall, shelves facing east
-kind = "bookcase"
-box = [3042, 9300, 3650, 10700]
-top = -3300
-front = "east"
-[[object]]          # dresser on the north wall
-kind = "box"
-box = [4230, 12654, 7146, 13212]
-top = -1100
+
+
+# Bookcase has no solid wood back: original upper bays expose wallpaper.
+[[object]]          # source-camera0 relief; hidden thickness/hardware inferred
+kind = "library_mesh"
+asset = "codex-keeper-dresser-v1"
+at = [5655, 13212]
+height = 1100
+base = 0
+origin = "back"
+facing = "south"
 material = "wood"
-omit = ["bottom", "north"]
+materials = { wood = "wood", panel = "wood", metal = "brass" }
 [[object]]
-kind = "rug"
+kind = "rug" # one 4K picture reconstructed from camera 2's complete motif
 box = [3800, 2700, 6400, 5100]
 border = 120
+picture = "keeper-rug-10e0-v1"
+art_light = 0.8 # the desk/closet corner is shadowed in both source views
 
 [[painting]]
 wall = "north"
-span = [5000, 5700]
-y = [-2600, -1900]
+span = [4520, 5010]
+y = [-2940, -2090]
+oval = true # source camera0 oval fruit/still-life frame
+frame = "wood.rail"
+picture = "keeper-oval-stilllife-10e0-v1" # full canvas; original camera cannot rectify this leaf
 [[painting]]
 wall = "north"
-span = [6100, 6700]
-y = [-2500, -2000]
+span = [5840, 6210]
+y = [-2545, -2245] # original picture sampled fully; slight in-plane tilt pending
+frame = "wood.rail"
+picture = "keeper-small-stilllife-10e0-v1" # room-specific companion art rebuilt from RC10E0
 
 [[light]]
 at = [7600, -1900, 3050]
@@ -268,19 +218,254 @@ y = [-2050, -1750]
 material = "wood.rail"
 rail = false
 
-# Unseen walls were plain procedural grey-beige next to the art's striped
-# paper: they tile camera 0's lit west wall, the dado its beige lower east wall.
+# Repeating finishes are full resolution, seamless library materials matched
+# to the source cameras. The wallpaper was drawn for this bedroom's worn
+# cream and olive vertical stripe; the other carriers reuse the mansion set.
 [[exemplar]]
 material = "wallpaper"
-camera = 0
-at = [3042, -2200, 7900]
-a = [3042, -2200, 8700]
-b = [3042, -3000, 7900]
-side = 800
+texture = "keeper-wallpaper-aged-stripe-10e0-v1"
+tile = 2400
+gain = 0.8
 [[exemplar]]
 material = "panel"
-camera = 0
-at = [8190, -300, 9000]
-a = [8190, -300, 8400]
-b = [8190, -900, 9000]
-side = 600
+texture = "oak-furniture"
+tile = 1500
+gain = 0.7
+[[exemplar]]
+material = "wood.rail"
+texture = "dark-floorboards-warm"
+tile = 1000
+texture_size = 2048 # 2.0 texels per room unit; a 4K master is retained
+gain = 0.45
+[[exemplar]]
+material = "panel.dark"
+texture = "dark-floorboards-warm"
+tile = 1500
+gain = 0.33
+[[exemplar]]
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2400
+gain = 0.6
+[[exemplar]]
+material = "planks.ceiling"
+texture = "guard-boards"
+tile = 1800
+gain = 0.45
+[[exemplar]]
+material = "wood"
+texture = "oak-furniture"
+tile = 900
+texture_size = 2048
+gain = 0.65
+[[exemplar]]
+material = "wood.desk"
+texture = "oak-furniture"
+tile = 900
+texture_size = 2048
+gain = 1.15
+[[exemplar]]
+material = "door"
+texture = "mahogany"
+tile = 900
+texture_size = 2048
+gain = 0.55
+[[exemplar]]
+material = "linen"
+texture = "linen-twill-pale"
+tile = 450
+texture_size = 1024
+gain = 0.62
+[[exemplar]]
+material = "linen.blanket"
+texture = "keeper-blanket-folded-10e0-v4"
+tile = 2400
+gain = 0.62
+[[exemplar]]
+material = "linen.keeper"
+texture = "keeper-garment-greige-4k-v2"
+tile = 450
+texture_size = 1024
+gain = 0.6
+[[exemplar]]
+material = "paper"
+texture = "linen-twill-pale"
+tile = 300
+texture_size = 1024
+gain = 0.55
+[[exemplar]]
+material = "paper.carton"
+texture = "keeper-garment-greige-4k-v2"
+tile = 500
+texture_size = 1024
+gain = 0.9
+[[exemplar]]
+material = "soot"
+texture = "stained-ceiling"
+tile = 700
+texture_size = 2048
+gain = 0.12
+[[exemplar]]
+material = "steel.bucket"
+texture = "keeper-bucket-steel-4k-v2"
+tile = 400
+texture_size = 1024
+gain = 0.55
+[[exemplar]]
+material = "brass"
+texture = "brass-warm-4k"
+tile = 400
+texture_size = 1024
+gain = 0.55
+[[exemplar]]
+material = "iron.lamp"
+texture = "rusted-iron"
+tile = 350
+texture_size = 1024
+gain = 0.55
+[[exemplar]]
+material = "shade"
+texture = "linen-twill-pale"
+tile = 400
+texture_size = 1024
+gain = 0.85
+
+# Source camera 1 shows the bed rail/feet below the hanging bedspread.
+# These retain the existing RDT-derived mattress footprint; cloth is still a hold.
+[[object]]
+kind = "box"
+box = [3120, 6300, 7050, 6390]
+top = -420
+bottom = -180
+material = "wood"
+omit = []
+boxes = [[3120,8784,7050,8874,-420,-180], [3120,6390,3210,8784,-420,-180], [6960,6390,7050,8784,-420,-180], [3120,6300,3240,6420,-180,0], [3120,8754,3240,8874,-180,0], [6930,6300,7050,6420,-180,0], [6930,8754,7050,8874,-180,0]]
+
+# Camera 0 source-labelled open bookcase; rounded fit through original RDT camera.
+# Opening faces east (+X), without a fictitious full-height wood back panel.
+# Individual boards remain closed; hidden thickness and exact floor edge held.
+[[object]]
+kind = "box"
+box = [3042, 9625, 3620, 9685]
+top = -3560
+material = "wood"
+omit = []
+boxes = [[3042,11180,3620,11240,-3560,0], [3042,9685,3620,11180,-3560,-3500], [3042,9685,3620,11180,-2710,-2650], [3042,9685,3620,11180,-1950,-1890], [3042,9685,3620,11180,-1200,-1140], [3042,9685,3620,11180,-550,-490], [3042,9685,3620,11180,-100,-40]]
+
+# Camera 0 upper shelf visibly carries a brown volume and pale upright spines.
+# Volumes are finite closed solids resting on shelf Y=-2710, not a texture plane.
+# Exact count/hidden covers and final 4K paper/cloth finishes remain held.
+[[object]]
+kind = "box"
+box = [3140, 9970, 3625, 10150]
+top = -3210
+bottom = -2710
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [3140, 10180, 3625, 10290]
+top = -3320
+bottom = -2710
+material = "paper"
+omit = []
+boxes = [[3140,10310,3625,10430,-3330,-2710], [3140,10450,3625,10570,-3300,-2710], [3140,10590,3625,10710,-3320,-2710], [3140,10730,3625,10860,-3310,-2710], [3140,10880,3625,11010,-3290,-2710], [3140,11030,3625,11160,-3310,-2710]]
+
+# The omitted chair is a plain curved-back wooden side chair (cameras 2/3).
+# Cam 2 foot pick (110,203) -> [7030,3747]; seat pick depends on its height.
+[[object]]
+kind = "chair"
+style = "splat"
+at = [6800, 3450]
+facing = "east"
+half = 250
+seat_y = -560
+back = -1200
+material = "wood.desk"
+seat = "wood.desk"
+
+# Cam 2 bucket floor pick (282,160) -> [2367,4884]; same point projects
+# to (232.9,162.5) in cam 3. Hollow closed wall/base, no solid drum lid.
+[[object]]
+kind = "lathe"
+at = [2370, 4880]
+segments = 24
+material = "steel.bucket"
+profile = [[190,0], [196,-35], [220,-430], [240,-470], [240,-500]]
+inner_profile = [[170,-35], [197,-430], [218,-470], [218,-500]]
+
+# Cam 2/3 broom handle leans from the bucket; tip [2900,-1900,5400]
+# projects to (318.6,129.0)/(261.6,94.8). Bristle/mop head remains held.
+[[object]]
+kind = "pipe"
+from = [2370, -35, 4880]
+to = [2900, -1900, 5400]
+radius = 24
+segments = 16
+material = "wood"
+caps = true
+
+[[object]]
+kind = "library_mesh"
+asset = "codex-keeper-garment-v1"
+at = [2580,2440] # rear hem clears the south closet wall
+height = 1690
+base = -1840
+facing = "east"
+material = "linen.keeper"
+materials = {cloth="linen.keeper",buttons="wood",hanger="wood"}
+
+[[object]]
+kind = "library_mesh"
+asset = "codex-keeper-garment-v1"
+at = [2580,2800]
+height = 1420
+base = -2110
+facing = "east"
+material = "linen.keeper"
+materials = {cloth="linen.keeper",buttons="wood",hanger="wood"}
+
+[[object]]
+kind = "library_mesh"
+asset = "codex-keeper-garment-v1"
+at = [2580,4450]
+height = 2150
+base = -1380
+facing = "east"
+material = "soot"
+materials = {cloth="soot",buttons="wood",hanger="wood"}
+
+[[object]]
+kind = "library_mesh"
+asset = "codex-keeper-garment-v1"
+at = [2580,5200]
+height = 1740
+base = -1790
+facing = "east"
+material = "linen.keeper"
+materials = {cloth="linen.keeper",buttons="wood",hanger="wood"}
+
+# Source camera0 measured clock mass; private component approval only.
+# Blank dial, wood/brass/paper finish and native-room fidelity remain held.
+[[object]]
+kind = "library_mesh"
+asset = "codex-keeper-clock-v1"
+at = [5800, 13200]
+height = 320
+base = -1100
+origin = "back"
+facing = "south"
+material = "wood"
+materials = { wood = "wood", bezel = "brass", dial = "paper" }
+
+# The four shallow cardboard cartons visible above the closet garments in
+# source camera 1. Their tops stop short of the -4800 ceiling; they sit on the
+# existing high shelf rather than being painted into the wall.
+[[object]]
+kind = "box"
+box = [1880, 2180, 2500, 2910]
+top = -4710
+bottom = -4250
+material = "paper.carton"
+omit = []
+boxes = [[2570,2210,3270,2990,-4650,-4250], [1870,3090,2540,3820,-4690,-4250], [2600,3920,3270,4680,-4590,-4250]]

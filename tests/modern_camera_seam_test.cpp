@@ -17,7 +17,7 @@ static bool bodyWall=false;
 bool ModernStairs_CameraGuideHeight(float* y){if(!guideAvailable)return false;*y=guideY;return true;}
 bool ModernAim_Active(){return false;}
 void ModernFxEffects_CloseUp(){}
-bool ModernLayout_Shot(int,float*,float*){return false;}
+bool ModernLayout_Shot(int,float*,float*,int){return false;}
 bool PlayBot_RightStick(float*,float*){return false;}
 bool Room3D_ScreenCloseUp(){return false;}
 RDT* g_RdtPointer=nullptr;     // no authored shots: the cutscene camera stays out

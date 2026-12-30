@@ -100,6 +100,11 @@ tile = 1500
 gain = 0.6
 contrast = 0.3
 
+# The flight leads up to ROOM5030: both rooms draw both storeys as one model.
+[join]
+reading = "ROOM5030"
+at = [-15300, -7600, 15326]     # its origin in this room's coordinates
+
 [shell]
 floor = 0
 ceiling = -7000
@@ -159,8 +164,10 @@ floor_along = "x"
 [[zone]]            # north-east end
 box = [20052, 20250, 23400, 21672]
 [[zone]]            # stair bay, north-west
-box = [2328, 20250, 5004, 28242]
-ceiling = -7000
+box = [2328, 20250, 5004, 22826]
+[[zone]]            # the flight's part of it, open to ROOM5030's well
+box = [2328, 22826, 5004, 31184]
+open_ceiling = true
 
 [[door]]            # double door in the east wall at the end of the south corridor
 wall = "east"
@@ -207,127 +214,172 @@ material = "double_door.west"
 frame = "iron"
 
 art_picture = "gh-door-5050-w"
-[[stair]]           # stair climbing north out of the north-west bay
+[[stair]]           # one flight a storey high, climbing north (cam 0; ROOM5030's cam 2 looks at its head)
 x = [2328, 5004]
-z = [23184, 28242]
+z = [23184, 31184]
 direction = "north"
-top = -4800
-steps = 14
+top = -7600
+steps = 22
 tread_material = "iron"   # dark risers; the lit steel tread plates below make the steps read
+body_material = "iron"   # steel down its sides too: unnamed, they were the default wood
 under = false
 rails = []
 # Steel tread plates, one per step (open-tread look of the original).
 [[object]]
 kind = "box"
-box = [2328, 23184, 5004, 23485]
-top = -383
-bottom = -343
+box = [2328, 23184, 5004, 23486]
+top = -385
+bottom = -345
+boxes = [
+  [2328, 23548, 5004, 23849, -731, -691],
+  [2328, 23911, 5004, 24213, -1076, -1036],
+  [2328, 24275, 5004, 24577, -1422, -1382],
+  [2328, 24639, 5004, 24940, -1767, -1727],
+  [2328, 25002, 5004, 25304, -2113, -2073],
+  [2328, 25366, 5004, 25668, -2458, -2418],
+  [2328, 25729, 5004, 26031, -2804, -2764],
+  [2328, 26093, 5004, 26395, -3149, -3109],
+  [2328, 26457, 5004, 26759, -3495, -3455],
+  [2328, 26820, 5004, 27122, -3840, -3800],
+  [2328, 27184, 5004, 27486, -4185, -4145],
+  [2328, 27548, 5004, 27849, -4531, -4491],
+  [2328, 27911, 5004, 28213, -4876, -4836],
+  [2328, 28275, 5004, 28577, -5222, -5182],
+  [2328, 28639, 5004, 28940, -5567, -5527],
+  [2328, 29002, 5004, 29304, -5913, -5873],
+  [2328, 29366, 5004, 29668, -6258, -6218],
+  [2328, 29729, 5004, 30031, -6604, -6564],
+  [2328, 30093, 5004, 30395, -6949, -6909],
+  [2328, 30457, 5004, 30759, -7295, -7255],
+]
 material = "steel"
 omit = []
+# Handrails on both sides of the flight, with posts, level at the head (ROOM5030 cam 2).
 [[object]]
-kind = "box"
-box = [2328, 23545, 5004, 23847]
-top = -726
-bottom = -686
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 23907, 5004, 24208]
-top = -1069
-bottom = -1029
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 24268, 5004, 24569]
-top = -1411
-bottom = -1371
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 24629, 5004, 24930]
-top = -1754
-bottom = -1714
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 24990, 5004, 25292]
-top = -2097
-bottom = -2057
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 25352, 5004, 25653]
-top = -2440
-bottom = -2400
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 25713, 5004, 26014]
-top = -2783
-bottom = -2743
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 26074, 5004, 26376]
-top = -3126
-bottom = -3086
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 26436, 5004, 26737]
-top = -3469
-bottom = -3429
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 26797, 5004, 27098]
-top = -3811
-bottom = -3771
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 27158, 5004, 27459]
-top = -4154
-bottom = -4114
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 27519, 5004, 27821]
-top = -4497
-bottom = -4457
-material = "steel"
-omit = []
-[[object]]
-kind = "box"
-box = [2328, 27881, 5004, 28182]
-top = -4840
-bottom = -4800
-material = "steel"
-omit = []
-[[object]]          # sloped handrails on both sides of the flight
 kind = "pipe"
 segments = 16
-from = [2420, -1000, 23184]
-to = [2420, -5800, 28242]
+from = [2420, -1345, 23184]
+to = [2420, -8600, 30820]
 radius = 45
 material = "steel"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [4910, -1000, 23184]
-to = [4910, -5800, 28242]
+from = [2420, -345, 23244]
+to = [2420, -1402, 23244]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2420, -1382, 24335]
+to = [2420, -2439, 24335]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2420, -2418, 25426]
+to = [2420, -3475, 25426]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2420, -3455, 26517]
+to = [2420, -4512, 26517]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2420, -4491, 27608]
+to = [2420, -5548, 27608]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2420, -5527, 28699]
+to = [2420, -6584, 28699]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2420, -6564, 29789]
+to = [2420, -7621, 29789]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2420, -7600, 30880]
+to = [2420, -8657, 30880]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -1345, 23184]
+to = [4910, -8600, 30820]
 radius = 45
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -345, 23244]
+to = [4910, -1402, 23244]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -1382, 24335]
+to = [4910, -2439, 24335]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -2418, 25426]
+to = [4910, -3475, 25426]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -3455, 26517]
+to = [4910, -4512, 26517]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -4491, 27608]
+to = [4910, -5548, 27608]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -5527, 28699]
+to = [4910, -6584, 28699]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -6564, 29789]
+to = [4910, -7621, 29789]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4910, -7600, 30880]
+to = [4910, -8657, 30880]
+radius = 25
 material = "steel"
 [[object]]
 kind = "rail"

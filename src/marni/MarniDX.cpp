@@ -372,11 +372,14 @@ struct MarniDX::Impl {
     // pipeline state
     ID3D11RasterizerState*   rasterScissor = nullptr;
     ID3D11BlendState*        blendAlpha    = nullptr;
+    ID3D11BlendState*        blendGhost    = nullptr;   // by the constant factor
+    ID3D11BlendState*        blendNone     = nullptr;   // depth only
     ID3D11BlendState*        blendAdd      = nullptr;
     ID3D11BlendState*        blendDetail   = nullptr;
     ID3D11BlendState*        blendDisabled = nullptr;
     ID3D11SamplerState*      sampLinear    = nullptr;
     ID3D11SamplerState*      sampPoint     = nullptr;
+    ID3D11SamplerState*      sampPointBase = nullptr;   // level zero only
     ID3D11SamplerState*      sampLinearWrap = nullptr;   // tiled Room3D surfaces (anisotropic)
     ID3D11SamplerState*      sampLinearAniso = nullptr;  // Room3D pictures (anisotropic, clamped)
     ID3D11DepthStencilState* depthDisabled = nullptr;
@@ -1180,11 +1183,14 @@ void MarniDX::Impl::ReleaseAllState()
     if (spriteCB)      { spriteCB->Release();      spriteCB      = nullptr; }
     if (rasterScissor) { rasterScissor->Release(); rasterScissor = nullptr; }
     if (blendAlpha)    { blendAlpha->Release();    blendAlpha    = nullptr; }
+    if (blendGhost)    { blendGhost->Release();    blendGhost    = nullptr; }
+    if (blendNone)     { blendNone->Release();     blendNone     = nullptr; }
     if (blendAdd)      { blendAdd->Release();      blendAdd      = nullptr; }
     if (blendDetail)   { blendDetail->Release();   blendDetail   = nullptr; }
     if (blendDisabled) { blendDisabled->Release(); blendDisabled = nullptr; }
     if (sampLinear)    { sampLinear->Release();    sampLinear    = nullptr; }
     if (sampPoint)     { sampPoint->Release();     sampPoint     = nullptr; }
+    if (sampPointBase) { sampPointBase->Release(); sampPointBase = nullptr; }
     if (sampLinearWrap) { sampLinearWrap->Release(); sampLinearWrap = nullptr; }
     if (sampLinearAniso) { sampLinearAniso->Release(); sampLinearAniso = nullptr; }
     for (ModelMesh& model : models) {
@@ -1384,6 +1390,14 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
         p->ReleaseAllState(); return FALSE;
     }
 
+    // see-through bodies (MarniModelView::ghost)
+    D3D11_BLEND_DESC gd = bd;
+    gd.RenderTarget[0].SrcBlend  = gd.RenderTarget[0].SrcBlendAlpha  = D3D11_BLEND_BLEND_FACTOR;
+    gd.RenderTarget[0].DestBlend = gd.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_INV_BLEND_FACTOR;
+    p->device->CreateBlendState(&gd, &p->blendGhost);
+    gd.RenderTarget[0].RenderTargetWriteMask = 0;
+    p->device->CreateBlendState(&gd, &p->blendNone);
+
     // additive blend (used by MARNI_BLEND_ADD)
     bd.RenderTarget[0].SrcBlend  = D3D11_BLEND_ONE;
     bd.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
@@ -1415,6 +1429,11 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
     if (FAILED(p->device->CreateSamplerState(&ss, &p->sampPoint))) {
         p->ReleaseAllState(); return FALSE;
     }
+    ss.MaxLOD = 0.0f;
+    if (FAILED(p->device->CreateSamplerState(&ss, &p->sampPointBase))) {
+        p->ReleaseAllState(); return FALSE;
+    }
+    ss.MaxLOD = D3D11_FLOAT32_MAX;
     // Room3D's surfaces: anisotropic over their mip chains, so floors and
     // walls stay sharp at grazing angles instead of smearing or shimmering.
     ss.Filter = D3D11_FILTER_ANISOTROPIC;
@@ -2177,6 +2196,17 @@ MarniHandle MarniDX::WhiteTexture() const
 // ============================================================================
 // Drawing
 // ============================================================================
+static ID3D11SamplerState* PickSampler(MarniDX::Impl* p, MarniSampler sampler)
+{
+    switch (sampler) {
+    case MARNI_SAMPLER_POINT:        return p->sampPoint;
+    case MARNI_SAMPLER_POINT_BASE:   return p->sampPointBase;
+    case MARNI_SAMPLER_LINEAR_WRAP:  return p->sampLinearWrap;
+    case MARNI_SAMPLER_LINEAR_ANISO: return p->sampLinearAniso;
+    default:                         return p->sampLinear;
+    }
+}
+
 static void DrawQuadInternal(MarniDX::Impl* p, const QuadVertex verts[6],
                              MarniHandle tex, MarniSampler sampler, MarniBlend blend)
 {
@@ -2216,9 +2246,7 @@ static void DrawQuadInternal(MarniDX::Impl* p, const QuadVertex verts[6],
     if (!srv) return; // no fallback at all -- skip
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
-        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
+    ID3D11SamplerState* s = PickSampler(p, sampler);
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
@@ -2301,9 +2329,7 @@ void MarniDX::DrawTriangles(const float* verts, int triCount, MarniHandle tex,
     if (!srv) return;
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
-        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
+    ID3D11SamplerState* s = PickSampler(p, sampler);
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
@@ -2366,9 +2392,7 @@ void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
     if (!srv) return;
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
-        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
+    ID3D11SamplerState* s = PickSampler(p, sampler);
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
@@ -2717,12 +2741,11 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
         srv = p->whiteSRV;
     }
     p->context->PSSetShaderResources(0, 1, &srv);
-    ID3D11SamplerState* sampling = sampler == MARNI_SAMPLER_POINT ? p->sampPoint : sampler ==
-                                   MARNI_SAMPLER_LINEAR_WRAP ? p->sampLinearWrap : sampler ==
-                                   MARNI_SAMPLER_LINEAR_ANISO ? p->sampLinearAniso : p->sampLinear;
+    ID3D11SamplerState* sampling = PickSampler(p, sampler);
     p->context->PSSetSamplers(0, 1, &sampling);
-    float factors[4] = {1, 1, 1, 1};
-    p->context->OMSetBlendState(p->blendAlpha, factors, 0xffffffffu);
+    const float solid = 1.0f - view.ghost, factors[4] = {solid, solid, solid, solid};
+    ID3D11BlendState* blend = view.depthOnly ? p->blendNone : view.ghost > 0.0f ? p->blendGhost : p->blendAlpha;
+    p->context->OMSetBlendState(blend ? blend : p->blendAlpha, factors, 0xffffffffu);
     p->context->OMSetDepthStencilState(p->depthEnabled, 0);
     p->context->RSSetState(p->rasterScissor);
     p->context->DrawIndexed(mesh->count, 0, 0);
@@ -2968,12 +2991,11 @@ bool MarniDX::DrawSkinnedMesh(int handle, const MarniModelView& view, const floa
     ID3D11ShaderResourceView* srv = (tex > 0 && tex < MARNI_MAX_TEXTURES) ? p->slots[tex].srv : nullptr;
     if (!srv) srv = p->whiteSRV;
     p->context->PSSetShaderResources(0, 1, &srv);
-    ID3D11SamplerState* sampling = sampler == MARNI_SAMPLER_POINT ? p->sampPoint : sampler ==
-                                   MARNI_SAMPLER_LINEAR_WRAP ? p->sampLinearWrap : sampler ==
-                                   MARNI_SAMPLER_LINEAR_ANISO ? p->sampLinearAniso : p->sampLinear;
+    ID3D11SamplerState* sampling = PickSampler(p, sampler);
     p->context->PSSetSamplers(0, 1, &sampling);
-    float factors[4] = {1, 1, 1, 1};
-    p->context->OMSetBlendState(p->blendAlpha, factors, 0xffffffffu);
+    const float solid = 1.0f - view.ghost, factors[4] = {solid, solid, solid, solid};
+    ID3D11BlendState* blend = view.depthOnly ? p->blendNone : view.ghost > 0.0f ? p->blendGhost : p->blendAlpha;
+    p->context->OMSetBlendState(blend ? blend : p->blendAlpha, factors, 0xffffffffu);
     p->context->OMSetDepthStencilState(p->depthEnabled, 0);
     p->context->RSSetState(p->rasterScissor);
     p->context->DrawIndexed(mesh->count, 0, 0);
@@ -3118,8 +3140,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
             srv = p->slots[draw.tex].srv;
         if (!srv) srv = p->whiteSRV;
         p->context->PSSetShaderResources(0, 1, &srv);
-        ID3D11SamplerState* s = (draw.sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-            : (draw.sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
+        ID3D11SamplerState* s = PickSampler(p, draw.sampler);
         p->context->PSSetSamplers(0, 1, &s);
         ID3D11BlendState* bs = p->blendAlpha;
         if (draw.blend == MARNI_BLEND_ADD)          bs = p->blendAdd;
@@ -3186,9 +3207,7 @@ void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle t
     if (!srv) return;
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
-        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
+    ID3D11SamplerState* s = PickSampler(p, sampler);
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
@@ -3457,7 +3476,7 @@ bool MarniDX::BeginModernWorld(){
  }
  p->gpuProfile.begin(p->device,p->context);
  ID3D11ShaderResourceView* none=nullptr;p->context->PSSetShaderResources(0,1,&none);
- if(p->modernFrame.env[2]>0&&p->modernFrame.fog[3]>0)PrepareModernFog(p);
+ PrepareModernFog(p);
  ModernLight::configureFogPipeline(p->modernFrame,p->fogReady&&p->modernCB,true,p->width,p->height);
  ID3D11DepthStencilView* depth=p->modernFrame.pipeline[0]>.5f?p->fogDepthDSV:p->depthStencilView;
  p->context->OMSetRenderTargets(1,&p->modernRT,depth);float clear[4]={0,0,0,1};if(std::getenv("RE1_QA") && std::getenv("RE1_QA")[0]=='1'){clear[0]=clear[2]=64;}p->context->ClearRenderTargetView(p->modernRT,clear);

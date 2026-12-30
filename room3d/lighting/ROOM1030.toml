@@ -1,3 +1,4 @@
 # F passage: authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM1030"
+lamp_gain = 3.1

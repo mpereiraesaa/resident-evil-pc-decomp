@@ -74,8 +74,9 @@ cornice = 0
 cell = 1800
 
 [materials]
-"glass.hall-stained" = { color = [1,1,1], surface = [0.18,0.02,0.04,0.025], opacity = 0.88 }
+"glass.hall-stained" = { color = [1,1,1], surface = [0.55,0.02,0.04,0.8], opacity = 0.95 }
 "iron.window" = { color = [1,1,1], surface = [0.4,0.1,0.03,0] }
+"brass.rod" = { color = [0.62, 0.45, 0.18], surface = [0.25, 0.85, 0.02, 0] }
 plaster = [0.70, 0.60, 0.46]
 marble = [0.80, 0.78, 0.75]
 stone = [0.80, 0.80, 0.78]
@@ -537,6 +538,65 @@ picture = "hall-stained-glass-v1-4k"
 strength = 0.30
 reach = 9000
 
+# A picture rail round the hall, over the windows' casings and the paintings:
+# it breaks the height of the papered wall.
+[[object]]
+kind = "box"
+box = [2092, 2087, 2142, 26827]
+top = -13560
+bottom = -13500
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2092, 2087, 2122, 26827]
+top = -13500
+bottom = -13410
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [32055, 2087, 32105, 26827]
+top = -13560
+bottom = -13500
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [32075, 2087, 32105, 26827]
+top = -13500
+bottom = -13410
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2092, 2087, 32105, 2137]
+top = -13560
+bottom = -13500
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2092, 2087, 32105, 2117]
+top = -13500
+bottom = -13410
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2092, 26777, 32105, 26827]
+top = -13560
+bottom = -13500
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2092, 26797, 32105, 26827]
+top = -13500
+bottom = -13410
+material = "wood"
+omit = []
+
 # Gallery-level wainscot on every wall, its chair rail 2600 above the
 # gallery floor (ROOM2030 cameras 1 and 3); on the north wall it rakes down
 # beside the side flights to the landing's lower wainscot (camera 0).
@@ -570,17 +630,20 @@ wall = "north"
 span = [10170, 13752]
 y = [-9400, -6800]
 y_to = [-6200, -4300]
+rail = true
 [[object]]
 kind = "wall_band"
 wall = "north"
 span = [13752, 20178]
 y = [-6200, -4300]
+panels = { width = 1500, gap = 220, depth = 45, bevel = 80, margin = 150, field = "panel.field", moulding = { width = 75, depth = 38 } }
 [[object]]
 kind = "wall_band"
 wall = "north"
 span = [20178, 23814]
 y = [-6200, -4300]
 y_to = [-9400, -6800]
+rail = true
 [[object]]
 kind = "wall_band"
 wall = "north"
@@ -677,7 +740,7 @@ edges = ["south"]
 box = [13752, 23130, 20178, 26827]
 top = -4300
 thickness = 400
-top_material = "carpet"
+top_material = "runner"
 bottom_material = "coffer"
 [[slab]]
 box = [20178, 23130, 21073, 26827]
@@ -744,7 +807,7 @@ top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["south", "north"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", height = 1850, newels = [false, false], baluster = "turned" }, { side = "north", height = 1450, baluster = "turned" }]
+rails = [{ side = "south", height = 1850, pad = 0, newels = [true, true], baluster = "turned" }, { side = "north", height = 1450, baluster = "turned" }]
 [[slab]]
 box = [24310, 13972, 32105, 23130]
 top = -6800
@@ -763,7 +826,10 @@ bottom_material = "stone"
 edges = ["west"]
 
 # The side flights: from the landing along the north wall up to the
-# galleries (blocks 8, 9), the wells' banister on their open side.
+# galleries (blocks 8, 9), the wells' banister on their open side. Each is
+# built in two pieces (the first three steps stand on the landing's slab); the
+# rail runs over both in one line. Carpeted wall to wall like the galleries,
+# a brass rod in every corner (ROOM2030 camera 0, cameras 1, 2 and 5 here).
 [[stair]]
 x = [12856.5, 13752]
 z = [23130, 26827]
@@ -772,7 +838,9 @@ base = -4300
 top = -4925
 steps = 3
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [true, false], baluster = "turned" }]
+nosing = 28
+rod = "brass.rod"
+rails = [{ side = "south", height = 1150, baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 [[stair]]
@@ -783,7 +851,9 @@ base = -4925
 top = -6800
 steps = 9
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [false, true], baluster = "turned" }]
+nosing = 28
+rod = "brass.rod"
+rails = [{ side = "south", height = 1150, baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 [[stair]]
@@ -794,7 +864,9 @@ base = -4300
 top = -4925
 steps = 3
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [true, false], baluster = "turned" }]
+nosing = 28
+rod = "brass.rod"
+rails = [{ side = "south", height = 1150, baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 [[stair]]
@@ -805,42 +877,64 @@ base = -4925
 top = -6800
 steps = 9
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [false, true], baluster = "turned" }]
+nosing = 28
+rod = "brass.rod"
+rails = [{ side = "south", height = 1150, baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 
-# The central flight between its side walls (collision blocks 9 and 18)
-# from the wide flared foot (block 10), four steps up, to the landing at
+# The central flight: 20 equal risers of 215 from the rug to the landing at
 # -4300 (the rear aisle's ceiling; ROOM2030 camera 0's wainscot and cameras
-# 1, 2 and 5 here, where the banister turns up the north wall there): 20
-# equal risers of 215.
+# 1, 2 and 5 here, where the banister turns up the north wall there). The rug's
+# runner between dark treads, a banister along each edge on a closed string,
+# from the ball newels at the foot (below) to the landing's newels, as cameras
+# 1, 2 and 5 show it; its sides are panelled dark wood down to the floor.
 [[stair]]
-x = [15228, 19264]
-z = [18126, 23130]
+x = [14620, 19872]
+z = [16326, 23130]
 direction = "north"
-base = -860
 top = -4300
-steps = 16
-parapet = 1060
-parapet_material = "panel.stair"   # the panelled dark wood of the art's stair sides
-rail_material = "panel.stair"
-tread_material = "runner"   # carpeted wall to wall, like the art
-under_material = "panel.under"
+steps = 20
+tread_material = "panel.stair"
+runner = [15120, 19372]
+nosing = 28
+rod = "brass.rod"
+under_material = "panel.stair"
+rails = [{ side = "west", height = 1150, inset = 75, foot = -100, head = -60, newels = [false, true], baluster = "turned", material = "panel.stair" }, { side = "east", height = 1150, inset = 75, foot = -100, head = -60, newels = [false, true], baluster = "turned", material = "panel.stair" }]
+# The landing's edge from those newels to the side flights'.
+[[object]]
+kind = "rail"
+from = [13692, 23190]
+to = [14695, 23190]
+y = -4300
+height = 1350
+newels = [false, false]
+baluster = "turned"
+[[object]]
+kind = "rail"
+from = [19797, 23190]
+to = [20238, 23190]
+y = -4300
+height = 1350
+newels = [false, false]
+baluster = "turned"
+# Beside the flight, under the landing, the wall between it and the piers.
+[[object]]
+kind = "box"
+box = [13752, 22760, 14640, 23120]
+top = -4100
+material = "panel.stair"
+[[object]]
+kind = "box"
+box = [19852, 22760, 20178, 23120]
+top = -4100
+material = "panel.stair"
 
-[[stair]]
-x = [14346, 19764]
-z = [16326, 18126]
-direction = "north"
-top = -860
-steps = 4
-tread_material = "runner"
-
-[[exemplar]]            # the stairs' plain crimson pile (camera 1): the red velvet, brighter (the
-material = "runner"     # gallery rug's field at tile 1000 read as leopard spots on the treads)
-texture = "velvet-red"
-tile = 900
-side = 450
-gain = 2.0
+[[exemplar]]            # the stairs' carpet: a plain velvet read as flat pink; the
+material = "runner"     # art carpets every flight in the galleries' rug (ROOM2030 cam 0): the same weave
+texture = "hall-rug-gallery-v2"
+tile = 2000
+side = 1000
 # The wainscot panelling: a square of camera 2's east wainscot between the
 # second column and the blue door (the walls are tiled whole, so it needs a
 # named square; camera 4's square under the glass came out olive).
@@ -936,9 +1030,9 @@ tile = 1600
 side = 800
 [[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-plaster.png)
 material = "plaster"
-texture = "hall-plaster-cream"   # its mottling, in the art's warm yellow cream (the library tile read pink-grey)
-tile = 3200
-side = 1600
+texture = "hall-wallpaper-damask"   # the art's warm yellow cream as a paper: an acanthus damask tone on tone
+tile = 2600
+side = 1300
 # The fanlight over the entrance, which no camera sees: the art's own stained
 # glass, a square of the landing window that ROOM2030's camera 0 shows close.
 [[exemplar]]
@@ -974,17 +1068,17 @@ keys = "south"
 [[object]]
 kind = "newel"
 style = "panelled"
-at = [14050, 16050]
+at = [14695, 16200]
 size = 420
-top = -1500
+top = -1700
 cap = true
 material = "panel.stair"
 [[object]]
 kind = "newel"
 style = "panelled"
-at = [20150, 16050]
+at = [19797, 16200]
 size = 420
-top = -1500
+top = -1700
 cap = true
 material = "panel.stair"
 
@@ -992,27 +1086,43 @@ material = "panel.stair"
 [[sconce]]
 wall = "west"
 at = [-3600, 8300]
+metal = "brass.lamp"
+wax = "paper.lamp"
 [[sconce]]
 wall = "west"
 at = [-3600, 12800]
+metal = "brass.lamp"
+wax = "paper.lamp"
 [[sconce]]
 wall = "west"
 at = [-3600, 17300]
+metal = "brass.lamp"
+wax = "paper.lamp"
 [[sconce]]
 wall = "west"
 at = [-3600, 21800]
+metal = "brass.lamp"
+wax = "paper.lamp"
 [[sconce]]
 wall = "east"
 at = [-3600, 8300]
+metal = "brass.lamp"
+wax = "paper.lamp"
 [[sconce]]
 wall = "east"
 at = [-3600, 12800]
+metal = "brass.lamp"
+wax = "paper.lamp"
 [[sconce]]
 wall = "east"
 at = [-3600, 17300]
+metal = "brass.lamp"
+wax = "paper.lamp"
 [[sconce]]
 wall = "east"
 at = [-3600, 21800]
+metal = "brass.lamp"
+wax = "paper.lamp"
 # Gallery level: a pair flanking each 2F door and the stained glass
 # (ROOM2030 cameras 0, 1, 3 and 4 through their art cameras).
 [[sconce]]
@@ -1081,6 +1191,8 @@ at = [-4300, 7718]
 strength = 0.30
 reach = 5000
 [[sconce]]
+metal = "brass.lamp"
+wax = "paper.lamp"
 wall = "south"
 at = [-4300, 26482]
 strength = 0.30
@@ -1088,21 +1200,29 @@ reach = 5000
 [[sconce]]
 wall = "north"
 at = [-3600, 5000]
+metal = "brass.lamp"
+wax = "paper.lamp"
 strength = 0.34
 reach = 5500
 [[sconce]]
 wall = "north"
 at = [-3600, 11000]
+metal = "brass.lamp"
+wax = "paper.lamp"
 strength = 0.34
 reach = 5500
 [[sconce]]
 wall = "north"
 at = [-3600, 23000]
+metal = "brass.lamp"
+wax = "paper.lamp"
 strength = 0.34
 reach = 5500
 [[sconce]]
 wall = "north"
 at = [-3600, 29000]
+metal = "brass.lamp"
+wax = "paper.lamp"
 strength = 0.34
 reach = 5500
 

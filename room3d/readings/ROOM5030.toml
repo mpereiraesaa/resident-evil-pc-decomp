@@ -1,7 +1,7 @@
 # Lab B2 stairway: dark stained concrete. A landing runs east-west along
 # the south wall with three grating panels let into its floor and a metal
-# door at its east end (north wall). North of the landing a railed steel
-# stair drops south below the landing; west of the rail a walkway leads north
+# door at its east end (north wall). North of the landing is the well of the steel
+# stair to ROOM5050, whose one straight flight drops south (cam 2); west of the rail a walkway leads north
 # past the XD-R B.2 stencil to a corridor running west, with the double door
 # to the visual data room in its south wall and a desk with a phone closing
 # its west end. Pipes along the south wall under the ceiling. Door spans,
@@ -125,6 +125,12 @@ tile = 1500
 gain = 0.7
 contrast = 0.3
 
+# The flight leads down to ROOM5050, whose reading holds it: both rooms draw both
+# storeys as one model.
+[join]
+reading = "ROOM5050"
+at = [15300, 7600, -15326]     # its origin in this room's coordinates
+
 [shell]
 floor = 0
 ceiling = -6000
@@ -166,35 +172,24 @@ ambient = [0.13, 0.13, 0.12]
 [[zone]]            # landing along the south wall
 box = [14778, 2070, 30834, 6750]
 floor_along = "x"
+[[zone]]            # the landing's edge, where the rail across the well stands
+box = [14778, 6750, 20304, 7500]
+floor_along = "x"
 [[zone]]            # walkway west of the stair rail
-box = [14778, 6750, 18198, 15858]
+box = [14778, 7500, 17628, 15858]
 wall_materials = { west = "concrete.stencil" }
 [[zone]]            # corridor west (desk at its west end)
 box = [1400, 15858, 18198, 18400]  # north edge pushed out past camera 3 (collision 17964)
 floor_along = "x"
-[[zone]]            # stairwell
-box = [18198, 6750, 20304, 17964]
+[[zone]]            # the well, down to ROOM5050 (its x 2328-5004, z 22826-31184)
+box = [17628, 7500, 20304, 15858]
 open_floor = true
-depth = 3000
+depth = 600          # the floor's thickness
 shaft_material = "concrete.shaft"
 wall_material = "concrete.shaft"
-
-[[stair]]           # the flight rises north from below the south landing
-x = [18198, 20304]
-z = [6800, 15900]
-direction = "north"
-base = 3000
-top = 0
-steps = 16
-tread_material = "iron.stair"
-under = false
-rails = []
-[[slab]]            # main-floor platform at the north head of the flight
-box = [18198, 15900, 20304, 17964]
-top = 0
-thickness = 200
-top_material = "concrete.floor"
-bottom_material = "concrete.ceiling"
+[[zone]]            # the platform at the head of the flight
+box = [18198, 15858, 20304, 17964]
+wall_material = "concrete.shaft"
 
 # The rails (cams 0-2): thin galvanised tubes, a handrail and a mid rail on
 # plain round posts about every 900 (the art's spacing), built from pipes.
@@ -338,100 +333,9 @@ from = [17316, 0, 16560]
 to = [17316, -1600, 16560]
 radius = 25
 material = "steel"
-[[object]]          # guardrail along the east side of the stair opening, sloping with it
-kind = "pipe"
-segments = 16
-from = [20304, 1200, 6800]
-to = [20304, -1800, 15900]
-radius = 35
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 2100, 6800]
-to = [20304, -900, 15900]
-radius = 22
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 3000, 6800]
-to = [20304, 1200, 6800]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 2700, 7710]
-to = [20304, 900, 7710]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 2400, 8620]
-to = [20304, 600, 8620]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 2100, 9530]
-to = [20304, 300, 9530]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 1800, 10440]
-to = [20304, 0, 10440]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 1500, 11350]
-to = [20304, -300, 11350]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 1200, 12260]
-to = [20304, -600, 12260]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 900, 13170]
-to = [20304, -900, 13170]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 600, 14080]
-to = [20304, -1200, 14080]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 300, 14990]
-to = [20304, -1500, 14990]
-radius = 25
-material = "steel"
-[[object]]
-kind = "pipe"
-segments = 16
-from = [20304, 0, 15900]
-to = [20304, -1800, 15900]
-radius = 25
-material = "steel"
 [[object]]          # low curb under the walkway rail
 kind = "box"
-box = [17316, 6912, 18198, 16560]
+box = [17316, 6912, 17628, 16560]
 top = -150
 material = "concrete.trim"
 

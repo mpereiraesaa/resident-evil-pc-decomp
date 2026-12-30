@@ -4,19 +4,26 @@
 # shield hanging behind the glass. The north-east corner (block 0) juts out;
 # the door is on its west face, the two garden windows are on the east wall,
 # and the water pump (block 5) stands in the corner between them.
-# From ROOM10C0.RDT blocks 0-8, cameras 0-4 and the mask records; the plants,
-# hoses and the bust inside the aquarium are left out.
+# From ROOM10C0.RDT blocks 0-8 and all six original views; modern material,
+# relief and foliage work is in progress. Full visual/native acceptance open.
 room = "ROOM10C0"
 title = "Greenhouse"
 seed = 1200
+static_paint = true
+static_gain = 2.0
+door_art = true
+door_light = 2.0
+compact_obj = true
 # Camera 5 is the close-up of the shield behind the aquarium glass: its
 # paint landed across the back wall and the pond.
 backdrop = [5]
-# The planter's tall blades in cameras 2 and 3 painted flat onto its top as
-# yellow-black streaks; it tiles from the ivy on the pond curb instead.
-unpainted = ["leaves.bed", "panel.shield", "stone.shieldboss"]
+# Keep the soil out of the classic projection pass; real blades stand above it.
+unpainted = ["leaves.bed"]
 
 [shell]
+# The shield close-up camera is above the roof; it must not raise the room
+# ceiling and leave ceiling ivy floating below an artificial extra storey.
+auto_ceiling = false
 floor = 0
 ceiling = -4800
 floor_material = "stone.tiles"
@@ -28,9 +35,11 @@ cell = 700
 
 [materials]
 plaster = { color = [0.46, 0.37, 0.22], stains = 0.7, ivy = 1.0, tile = [2600, 4800] }
+"plaster.display" = [0.3, 0.32, 0.26]
 "plaster.ceiling" = { color = [0.26, 0.27, 0.18], ivy = 1.0, tile = [1500, 1500] }
 "stone.tiles" = { color = [0.36, 0.37, 0.28], tile = [1400, 1400] }
 stone = [0.30, 0.34, 0.22]
+"stone.sculpture" = [0.38, 0.39, 0.38]
 "stone.curb" = [0.24, 0.30, 0.18]
 wood = [0.40, 0.25, 0.14]
 "wood.frame" = [0.30, 0.17, 0.10]
@@ -43,9 +52,10 @@ iron = [0.12, 0.12, 0.10]
 steel = [0.30, 0.34, 0.36]
 copper = [0.56, 0.30, 0.18]
 "panel.shield" = [0.16, 0.30, 0.26]
-"stone.shieldboss" = [0.72, 0.71, 0.65]
 leaves = { color = [0.16, 0.30, 0.12] }
 "leaves.bed" = [0.16, 0.30, 0.12]
+
+"paper.notice" = [1.0, 1.0, 1.0]
 
 [lighting]
 ambient = [0.24, 0.22, 0.14]
@@ -73,6 +83,19 @@ line = 14670
 span = [7150, 8550]
 top = -3300
 material = "door"
+frame = "door"
+frame_width = 90
+frame_cap = false
+leaf_recess = 100
+leaf_thickness = 110
+art_picture = "codex-greenhouse-sage-paint-v2"
+leaf_panels = [
+ {outer=[0.10,0.06,0.46,0.71],inner=[0.14,0.08,0.42,0.69],depth=28},
+ {outer=[0.54,0.06,0.90,0.71],inner=[0.58,0.08,0.86,0.69],depth=28},
+ {outer=[0.10,0.77,0.46,0.94],inner=[0.14,0.79,0.42,0.92],depth=28},
+ {outer=[0.54,0.77,0.90,0.94],inner=[0.58,0.79,0.86,0.92],depth=28}
+]
+knob = { at = [[0.92,0.57]], material = "brass" }
 
 [[window]]          # two garden windows on the east wall
 kind = "rect"
@@ -84,7 +107,8 @@ height = 2400
 panes = 2
 transom = -2600
 frame = "wood.frame"
-glass = "leaves"
+glass = "glass"
+recess = 260
 [[window]]
 kind = "rect"
 wall = "east"
@@ -95,32 +119,51 @@ height = 2400
 panes = 2
 transom = -2600
 frame = "wood.frame"
-glass = "leaves"
+glass = "glass"
+recess = 260
 
-# The aquarium window fills the west wall: a dark wood frame round dark glass.
-[[object]]
-kind = "wall_band"
+# Deep display recess: camera 2/3 triangulation places the bust near
+# X=3350, well behind the mouth at X=5634 (evidence recorded in materials QA).
+# The back is plaster; the transparent front must not be an opaque black card.
+[[window]]
+kind = "rect"
 wall = "west"
-group = "aquarium"
-span = [2150, 8600]
-y = [-4500, -150]
-material = "wood.frame"
-rail = false
-inset = 15
+at = 5375
+half = 2875
+sill = -400
+height = 3850
+recess = 2600
+panes = 1
+bar = 100
+frame = "plaster.display"
+reveal = "plaster.display"
+glass = "plaster.display"
+strength = 0
+
 [[object]]
-kind = "wall_band"
-wall = "west"
+kind = "box"
 group = "aquarium"
-span = [2500, 8250]
-y = [-4250, -400]
-material = "glass_dark"
-rail = false
-inset = 30
-# The V4 shield follows the original inclined source plane behind the glass.
+box = [3030, 7650, 3760, 8390]
+top = -1260
+bottom = -400
+material = "stone"
+omit = []
 [[object]]
 kind = "library_mesh"
-asset = "sculpt-greenhouse-shield-v4"
+asset = "codex-greenhouse-bust-v2"
 group = "aquarium"
+at = [3390, 8200]
+base = -1260
+height = 1500
+facing = "south"
+material = "stone.sculpture"
+
+# The source shield slopes on x-0.5*y=7310. The symmetric sculpt keeps
+# its bottom-tip anchor at [6135,-2350,5500] with an inclined back plane.
+[[object]]          # Sculpted shield: inclined source plane, octagonal plaque, real scrolling relief.
+kind = "library_mesh"
+asset = "sculpt-greenhouse-shield-v4"
+group = "shield"
 at = [6135, 5500]
 base = -2350
 height = 1509.345947265625
@@ -161,79 +204,364 @@ top = -420
 material = "water"
 omit = ["bottom"]
 
-# Brass fountain: ringed base, slim stem, wide shallow basin.
+# Turned fountain, fitted to the original camera-2/3 rim and foot silhouette.
+# The bowl is open: a closed inner wall joins the rolled brass rim.
 [[object]]
-kind = "cylinder"
+kind = "lathe"
+group = "fountain"
 at = [7938, 5436]
-radius = 420
-top = -1200
-bottom = -420
 material = "brass"
-hoops = [-800, -1150]
-hoop_material = "iron"
-[[object]]
-kind = "cylinder"
-at = [7938, 5436]
-radius = 160
-top = -1850
-bottom = -1200
-material = "iron"
-[[object]]
-kind = "cylinder"
-at = [7938, 5436]
-radius = 280
-top = -1600
-bottom = -1450
-material = "brass"
-[[object]]
-kind = "cylinder"
-at = [7938, 5436]
-radius = 330
-top = -1950
-bottom = -1850
-material = "brass"
-[[object]]
-kind = "cylinder"
-at = [7938, 5436]
-radius = 650
-top = -2150
-bottom = -1950
-material = "brass"
-segments = 18
+segments = 96
+profile = [[370,-420], [430,-480], [450,-560], [430,-650], [340,-710], [365,-760], [365,-810], [310,-850], [250,-950], [130,-1080], [110,-1170], [220,-1200], [240,-1260], [180,-1320], [110,-1380], [90,-1480], [140,-1530], [300,-1640], [410,-1770], [510,-1930], [600,-2070], [650,-2110], [650,-2150]]
+inner_profile = [[0,-1760], [180,-1770], [340,-1850], [460,-1980], [540,-2080], [600,-2110], [600,-2150]]
+inner_material = "brass"
 
-[[object]]          # planter bed with the tall plants
-kind = "box"
-box = [10782, 3168, 12222, 6966]
-top = -520
-material = "stone.curb"
-omit = ["bottom"]
+# Hollow timber planter: soil recessed below its lip, never above a solid cap.
+
 [[object]]
 kind = "box"
-box = [10900, 3300, 12100, 6830]
-top = -620
-bottom = -520
-material = "leaves.bed"
-omit = ["bottom"]
-
-[[object]]          # slatted bench along the south wall
-kind = "table"
-box = [4806, 1978, 9792, 2682]
+group = "planter"
+box = [10782, 3168, 12222, 3300]
 top = -520
-thickness = 100
+bottom = 0
 material = "wood"
+omit = []
 
-[[object]]          # water pump in the corner by the windows: orange body
+[[object]]
 kind = "box"
-box = [15470, 5400, 16050, 6100]
-top = -700
+group = "planter"
+box = [10782, 6830, 12222, 6966]
+top = -520
+bottom = 0
+material = "wood"
+omit = []
+
+[[object]]
+kind = "box"
+group = "planter"
+box = [10782, 3300, 10900, 6830]
+top = -520
+bottom = 0
+material = "wood"
+omit = []
+
+[[object]]
+kind = "box"
+group = "planter"
+box = [12100, 3300, 12222, 6830]
+top = -520
+bottom = 0
+material = "wood"
+omit = []
+
+[[object]]
+kind = "box"
+group = "planter"
+box = [10900, 3300, 12100, 6830]
+top = -420
+bottom = -320
+material = "leaves.bed"
+omit = []
+
+# Three separated seat boards and two back boards, not a solid table top.
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [4806, 2020, 9792, 2210]
+top = -520
+bottom = -440
+material = "wood"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [4806, 2240, 9792, 2430]
+top = -520
+bottom = -440
+material = "wood"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [4806, 2460, 9792, 2650]
+top = -520
+bottom = -440
+material = "wood"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [5030, 2000, 5125, 2670]
+top = -440
+bottom = -330
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [5030, 2020, 5125, 2110]
+top = -440
+bottom = 0
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [5030, 2550, 5125, 2640]
+top = -440
+bottom = 0
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [5030, 2005, 5110, 2085]
+top = -1280
+bottom = -330
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [7280, 2000, 7375, 2670]
+top = -440
+bottom = -330
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [7280, 2020, 7375, 2110]
+top = -440
+bottom = 0
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [7280, 2550, 7375, 2640]
+top = -440
+bottom = 0
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [7280, 2005, 7360, 2085]
+top = -1280
+bottom = -330
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [9510, 2000, 9605, 2670]
+top = -440
+bottom = -330
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [9510, 2020, 9605, 2110]
+top = -440
+bottom = 0
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [9510, 2550, 9605, 2640]
+top = -440
+bottom = 0
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [9510, 2005, 9590, 2085]
+top = -1280
+bottom = -330
+material = "iron"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [4806, 1990, 9792, 2090]
+top = -1240
+bottom = -1020
+material = "wood"
+omit = []
+
+[[object]]
+kind = "box"
+group = "bench"
+box = [4806, 1990, 9792, 2090]
+top = -920
+bottom = -700
+material = "wood"
+omit = []
+
+# Pump assembly fitted to camera4. Omodel0 is retained: its five-vertex
+# water surface is centred at [16850,-390,6090], rotated 90 degrees, giving
+# the inner tank footprint X16397..17303 / Z5820..6360. Do not cap it.
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [15470, 5500, 16100, 6210]
+top = -650
+bottom = -180
 material = "copper"
-omit = ["bottom"]
-[[object]]          # its steel tank
+omit = []
+
+[[object]]
 kind = "box"
-box = [16060, 5660, 16850, 6200]
-top = -800
+group = "pump"
+box = [14820, 5350, 16150, 5510]
+top = -570
+bottom = -500
+material = "copper"
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [14880, 5570, 15410, 6060]
+top = -400
+bottom = -100
 material = "steel"
-omit = ["bottom"]
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [14900, 5510, 14990, 6240]
+top = -130
+bottom = 0
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [15310, 5510, 15400, 6240]
+top = -130
+bottom = 0
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [15800, 5510, 15890, 6240]
+top = -130
+bottom = 0
+material = "steel"
+omit = []
+
+[[object]]
+kind = "pipe"
+group = "pump"
+from = [15410,-300,5815]
+to = [15600,-300,5815]
+radius = 125
+material = "steel"
+segments = 20
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [16357, 5780, 17343, 5820]
+top = -420
+bottom = -20
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [16357, 6360, 17343, 6400]
+top = -420
+bottom = -20
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [16357, 5820, 16397, 6360]
+top = -420
+bottom = -20
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [17303, 5820, 17343, 6360]
+top = -420
+bottom = -20
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+group = "pump"
+box = [16397, 5820, 17303, 6360]
+top = -40
+bottom = 0
+material = "iron"
+omit = []
+
+[[object]]
+kind = "pipe"
+group = "pump"
+sweep = true
+from = [16470,-390,6100]
+via = [[16470,-640,6100],[16430,-790,6030],[16330,-830,5910],[16330,-830,5520],[16330,-730,5430]]
+to = [16330,-240,5430]
+radius = 45
+segments = 16
+material = "steel"
+
+[[object]]
+kind = "pipe"
+group = "pump"
+sweep = true
+# Camera-0 floor-plane measurements, retained in room evidence.
+from = [16028,-60,6194]
+via = [[14883,-60,6249],[13942,-60,6275]]
+to = [12830,-60,6317]
+radius = 40
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+group = "pond_hose"
+sweep = true
+from = [8950,-60,6500]
+via = [[9030,-480,6500],[9000,-700,6500],[8910,-770,6500],[8760,-770,6500],[8670,-680,6500]]
+to = [8630,-240,6500]
+radius = 45
+segments = 16
+material = "steel"
 
 # Camera 1 looks in from behind the aquarium glass (it stands west of the
 # west wall), so the window frame and glass are dropped for it.
@@ -241,24 +569,2491 @@ omit = ["bottom"]
 camera = 1
 groups = ["aquarium"]
 
-# Unseen walls (the south wall behind every camera) tiled a kaleidoscope of
-# mirrored ivy; a plain ochre square of the north wall under camera 2.
+
 [[exemplar]]
-material = "plaster"
-camera = 2
-at = [9000, -1900, 8766]
-a = [9500, -1900, 8766]
-b = [9000, -2400, 8766]
-side = 500
+material = "plaster"   # the art's stained ochre
+texture = "10b0-plaster-tan-v1"
+tile = 4800
+side = 2400
+gain = 0.6
+
+[[exemplar]]
+material = "plaster.ceiling"
+texture = "codex-greenhouse-canopy-v2"
+tile = 2200
+side = 1100
+gain = 0.85
+
+[[exemplar]]
+material = "stone.tiles"
+texture = "codex-greenhouse-olive-limestone-v1"
+tile = 2200
+side = 1100
+grout = { width = 8, color = [55, 55, 39], every = 550 }
+
+[[exemplar]]
+material = "stone"
+texture = "codex-greenhouse-olive-limestone-v1"
+tile = 2200
+side = 1100
+gain = 0.9
+
+[[exemplar]]
+material = "stone.curb"
+texture = "codex-greenhouse-olive-limestone-v1"
+tile = 2200
+side = 1100
+gain = 0.72
+
+[[exemplar]]
+material = "wood"
+texture = "oak-furniture"
+tile = 2000
+side = 1000
+gain = 0.8
+
+[[exemplar]]
+material = "wood.frame"
+texture = "oak-furniture"
+tile = 2000
+side = 1000
+gain = 0.65
+
+[[exemplar]]
+material = "door"
+texture = "codex-greenhouse-sage-paint-v2"
+tile = 2000
+side = 1000
+gain = 0.75
+
+[[exemplar]]
+material = "glass"
+texture = "night-glass"
+tile = 2000
+side = 1000
+gain = 1.5
+
+[[exemplar]]
+material = "glass_dark"
+texture = "night-glass"
+tile = 2000
+side = 1000
+gain = 0.6
+
+[[exemplar]]
+material = "water"
+texture = "jar-liquid-green"
+tile = 2000
+side = 1000
+gain = 0.85
+
+[[exemplar]]
+material = "brass"
+texture = "codex-greenhouse-brass-library-v4"
+tile = 2000
+side = 1000
+
+[[exemplar]]
+material = "iron"
+texture = "codex-stairwell-black-iron-v1"
+tile = 800
+side = 400
+
+[[exemplar]]
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+side = 600
+gain = 0.8
+
+[[exemplar]]
+material = "copper"
+texture = "codex-greenhouse-pump-enamel-v1"
+tile = 2000
+side = 1000
+gain = 0.85
+
+[[exemplar]]
+material = "panel.shield"
+# Plain source-matched cast patina; all scrolling relief is geometry.
+texture = "gh-shield-metal-v2"
+tile = 1350
+side = 675
+uv_origin = [5679,-3700,5050]
+uv_axes = "zy"
+uv_period = [900,1350]
+
+[[exemplar]]
+material = "leaves"
+texture = "codex-greenhouse-leaf-veins-v1"
+tile = 2000
+side = 1000
+
 [[exemplar]]
 material = "leaves.bed"
-camera = 2
-at = [8964, -275, 4355]
-a = [8964, -275, 4705]
-b = [8964, -625, 4355]
-side = 350
-[[exemplar]]        # floor: one clean stone tile under camera 0 (the walk's mirrored diamonds)
-material = "stone.tiles"
-camera = 0
-at = [14800, 0, 4100]
-side = 700
+texture = "codex-greenhouse-soil-v1"
+tile = 500
+side = 250
+
+[[exemplar]]
+material = "plaster.display"
+texture = "codex-greenhouse-ochre-plaster-v1"
+tile = 2200
+side = 1100
+gain = 0.65
+
+# Ceiling runners branch and turn across the room (HD cameras 1/2); their
+# former parallel east-running rows are removed. Every spur joins its parent,
+# with shallow sag and the same 18 closed, 4K-textured leaf objects.
+# The ceiling paths use smaller, denser leaves than wall ivy: the HD
+# RC10C1/RC10C2 canopy is a mesh of small overlapping silhouettes.
+# Broad spaced leaves near camera 1 previously dominated its foreground.
+# Closed sword-leaf rosettes and wall/ceiling ivy: material detail is 4K,
+# silhouettes and reverse sides are real geometry rather than painted clumps.
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11040, 3530]
+base = -420
+height = 1224
+spread = 375
+width = 75
+leaves = 5
+turn = 0
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11900, 3700]
+base = -420
+height = 1530
+spread = 375
+width = 75
+leaves = 5
+turn = 63
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11100, 4470]
+base = -420
+height = 1428
+spread = 375
+width = 75
+leaves = 5
+turn = 126
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11860, 4660]
+base = -420
+height = 1258
+spread = 375
+width = 75
+leaves = 5
+turn = 189
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11070, 5480]
+base = -420
+height = 1564
+spread = 375
+width = 75
+leaves = 5
+turn = 252
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11900, 5600]
+base = -420
+height = 1360
+spread = 375
+width = 75
+leaves = 5
+turn = 315
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11120, 6420]
+base = -420
+height = 1292
+spread = 375
+width = 75
+leaves = 5
+turn = 18
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "sword_plants"
+at = [11840, 6630]
+base = -420
+height = 1496
+spread = 375
+width = 75
+leaves = 5
+turn = 81
+material = "leaves"
+alternate_material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6020.0, -4680.0, 2030.0], [6306.24, -4290.8, 2032.0], [6092.73, -3901.6, 2034.0], [6105.82, -3512.4, 2036.0], [6393.75, -3123.2, 2038.0], [6260.0, -2734.0, 2040.0]]
+normal = [0, 0, 1]
+spacing = 71
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6430.0, 0.0, 2130.0], [6243.25, -169.2, 2130.0], [5950.07, -338.4, 2130.0], [6341.15, -507.6, 2130.0], [6269.28, -676.8, 2130.0], [6195.0, -846.0, 2130.0]]
+normal = [0, 0, 1]
+spacing = 80
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7530.0, -4680.0, 2030.0], [7591.78, -4165.92, 2032.0], [7909.34, -3651.84, 2034.0], [8070.6, -3137.76, 2036.0], [7722.26, -2623.68, 2038.0], [7840.0, -2109.6, 2040.0]]
+normal = [0, 0, 1]
+spacing = 89
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7710.0, 0.0, 2130.0], [7423.98, -183.68, 2130.0], [7596.59, -367.36, 2130.0], [7274.16, -551.04, 2130.0], [7273.57, -734.72, 2130.0], [7405.0, -918.4, 2130.0]]
+normal = [0, 0, 1]
+spacing = 98
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8950.0, -4680.0, 2030.0], [9372.05, -4276.08, 2032.0], [9422.46, -3872.16, 2034.0], [9131.21, -3468.24, 2036.0], [9403.7, -3064.32, 2038.0], [9330.0, -2660.4, 2040.0]]
+normal = [0, 0, 1]
+spacing = 82
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9360.0, 0.0, 2130.0], [9176.56, -203.68, 2130.0], [8733.69, -407.36, 2130.0], [8998.98, -611.04, 2130.0], [9253.64, -814.72, 2130.0], [9160.0, -1018.4, 2130.0]]
+normal = [0, 0, 1]
+spacing = 71
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10790.0, -4680.0, 2030.0], [10841.78, -4057.28, 2032.0], [10887.29, -3434.56, 2034.0], [11280.98, -2811.84, 2036.0], [11038.49, -2189.12, 2038.0], [11065.0, -1566.4, 2040.0]]
+normal = [0, 0, 1]
+spacing = 80
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10620.0, 0.0, 2130.0], [10307.94, -126.0, 2130.0], [10527.36, -252.0, 2130.0], [10453.57, -378.0, 2130.0], [10204.88, -504.0, 2130.0], [10350.0, -630.0, 2130.0]]
+normal = [0, 0, 1]
+spacing = 89
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12630.0, -4680.0, 2030.0], [12893.05, -4232.56, 2032.0], [13172.85, -3785.12, 2034.0], [12784.87, -3337.68, 2036.0], [12913.22, -2890.24, 2038.0], [12975.0, -2442.8, 2040.0]]
+normal = [0, 0, 1]
+spacing = 98
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12330.0, 0.0, 2130.0], [12232.78, -241.92, 2130.0], [11860.94, -483.84, 2130.0], [11767.49, -725.76, 2130.0], [12117.08, -967.68, 2130.0], [11990.0, -1209.6, 2130.0]]
+normal = [0, 0, 1]
+spacing = 82
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14010.0, -4680.0, 2030.0], [14287.89, -4355.28, 2032.0], [14140.67, -4030.56, 2034.0], [14471.79, -3705.84, 2036.0], [14389.07, -3381.12, 2038.0], [14250.0, -3056.4, 2040.0]]
+normal = [0, 0, 1]
+spacing = 71
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13650.0, 0.0, 2130.0], [13217.42, -273.36, 2130.0], [13237.34, -546.72, 2130.0], [13519.08, -820.08, 2130.0], [13279.04, -1093.44, 2130.0], [13415.0, -1366.8, 2130.0]]
+normal = [0, 0, 1]
+spacing = 80
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6040.0, -4680.0, 8710.0], [6009.64, -4257.44, 8712.0], [5800.0, -3834.88, 8714.0], [5936.44, -3412.32, 8716.0], [6087.26, -2989.76, 8718.0], [5970.0, -2567.2, 8720.0]]
+normal = [0, 0, -1]
+spacing = 89
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6210.0, 0.0, 8610.0], [6247.11, -201.6, 8610.0], [6330.06, -403.2, 8610.0], [6658.0, -604.8, 8610.0], [6341.07, -806.4, 8610.0], [6355.0, -1008.0, 8610.0]]
+normal = [0, 0, -1]
+spacing = 98
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7780.0, -4680.0, 8710.0], [7477.82, -4346.8, 8712.0], [7726.63, -4013.6, 8714.0], [7625.95, -3680.4, 8716.0], [7455.62, -3347.2, 8718.0], [7640.0, -3014.0, 8720.0]]
+normal = [0, 0, -1]
+spacing = 82
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7370.0, 0.0, 8610.0], [7625.2, -210.56, 8610.0], [7804.18, -421.12, 8610.0], [7347.2, -631.68, 8610.0], [7445.12, -842.24, 8610.0], [7410.0, -1052.8, 8610.0]]
+normal = [0, 0, -1]
+spacing = 71
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9270.0, -4680.0, 8710.0], [9200.19, -4252.32, 8712.0], [8847.8, -3824.64, 8714.0], [8891.71, -3396.96, 8716.0], [9300.87, -2969.28, 8718.0], [9235.0, -2541.6, 8720.0]]
+normal = [0, 0, -1]
+spacing = 80
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9090.0, 0.0, 8610.0], [9346.25, -219.76, 8610.0], [9218.54, -439.52, 8610.0], [9535.48, -659.28, 8610.0], [9356.86, -879.04, 8610.0], [9200.0, -1098.8, 8610.0]]
+normal = [0, 0, -1]
+spacing = 89
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11050.0, -4680.0, 8710.0], [10785.19, -4112.88, 8712.0], [10924.25, -3545.76, 8714.0], [11120.33, -2978.64, 8716.0], [10821.69, -2411.52, 8718.0], [10945.0, -1844.4, 8720.0]]
+normal = [0, 0, -1]
+spacing = 98
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10640.0, 0.0, 8610.0], [10744.71, -136.8, 8610.0], [11119.93, -273.6, 8610.0], [10797.19, -410.4, 8610.0], [10704.42, -547.2, 8610.0], [10820.0, -684.0, 8610.0]]
+normal = [0, 0, -1]
+spacing = 82
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12410.0, -4680.0, 8710.0], [12387.45, -4146.88, 8712.0], [12270.46, -3613.76, 8714.0], [12020.68, -3080.64, 8716.0], [12407.43, -2547.52, 8718.0], [12410.0, -2014.4, 8720.0]]
+normal = [0, 0, -1]
+spacing = 71
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12580.0, 0.0, 8610.0], [12881.97, -156.8, 8610.0], [12625.6, -313.6, 8610.0], [12762.65, -470.4, 8610.0], [12861.47, -627.2, 8610.0], [12655.0, -784.0, 8610.0]]
+normal = [0, 0, -1]
+spacing = 80
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13670.0, -4680.0, 8710.0], [13357.43, -4307.76, 8712.0], [13215.38, -3935.52, 8714.0], [13663.56, -3563.28, 8716.0], [13534.2, -3191.04, 8718.0], [13600.0, -2818.8, 8720.0]]
+normal = [0, 0, -1]
+spacing = 89
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13970.0, 0.0, 8610.0], [14099.43, -289.44, 8610.0], [14507.77, -578.88, 8610.0], [14408.73, -868.32, 8610.0], [14031.19, -1157.76, 8610.0], [14115.0, -1447.2, 8610.0]]
+normal = [0, 0, -1]
+spacing = 98
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5700.0, -4650.0, 2390.0], [5702.0, -4281.0, 2260.57], [5704.0, -3912.0, 2346.32], [5706.0, -3543.0, 2170.0], [5708.0, -3174.0, 2170.0], [5710.0, -2805.0, 2170.0]]
+normal = [1, 0, 0]
+spacing = 82
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5700.0, -4650.0, 3900.0], [5702.0, -4293.0, 4183.28], [5704.0, -3936.0, 3998.94], [5706.0, -3579.0, 3839.81], [5708.0, -3222.0, 4104.22], [5710.0, -2865.0, 3940.0]]
+normal = [1, 0, 0]
+spacing = 71
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5700.0, -4650.0, 4740.0], [5702.0, -4308.0, 4570.47], [5704.0, -3966.0, 4200.74], [5706.0, -3624.0, 4560.4], [5708.0, -3282.0, 4604.41], [5710.0, -2940.0, 4505.0]]
+normal = [1, 0, 0]
+spacing = 80
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5700.0, -4650.0, 6210.0], [5702.0, -4146.0, 6272.52], [5704.0, -3642.0, 6472.64], [5706.0, -3138.0, 6686.93], [5708.0, -2634.0, 6289.6], [5710.0, -2130.0, 6320.0]]
+normal = [1, 0, 0]
+spacing = 89
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5700.0, -4650.0, 7630.0], [5702.0, -4405.0, 7272.11], [5704.0, -4160.0, 7468.1], [5706.0, -3915.0, 7240.86], [5708.0, -3670.0, 7159.52], [5710.0, -3425.0, 7325.0]]
+normal = [1, 0, 0]
+spacing = 98
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5700.0, -4650.0, 8170.0], [5702.0, -4227.0, 8553.55], [5704.0, -3804.0, 8670.0], [5706.0, -3381.0, 8260.04], [5708.0, -2958.0, 8430.55], [5710.0, -2535.0, 8350.0]]
+normal = [1, 0, 0]
+spacing = 82
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 52
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5750, -4720, 2420], [7100, -4680, 2630], [9200, -4660, 3410], [11100, -4700, 3610], [13000, -4640, 4340], [14460, -4700, 5090]]
+normal = [0, 1, 0]
+spacing = 93
+leaf_length = 168
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 54
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5750, -4700, 4580], [6840, -4660, 4870], [7800, -4710, 5670], [8160, -4640, 6720], [8630, -4680, 7570], [9100, -4720, 8630]]
+normal = [0, 1, 0]
+spacing = 76
+leaf_length = 177
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5750, -4720, 7950], [7100, -4640, 7580], [8950, -4680, 7200], [10780, -4710, 7610], [12600, -4660, 7450], [14460, -4700, 7010]]
+normal = [0, 1, 0]
+spacing = 85
+leaf_length = 151
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7980, -4720, 2090], [8350, -4660, 3420], [9340, -4690, 4580], [10200, -4630, 5910], [11780, -4700, 7150], [12880, -4720, 8640]]
+normal = [0, 1, 0]
+spacing = 78
+leaf_length = 159
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 52
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11670, -4720, 2090], [11320, -4660, 3240], [11950, -4710, 4510], [12830, -4650, 5900], [13300, -4680, 7390], [13870, -4720, 8640]]
+normal = [0, 1, 0]
+spacing = 78
+leaf_length = 168
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 54
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14560, -4720, 3840], [13180, -4650, 3370], [11720, -4680, 3910], [10160, -4630, 4970], [8590, -4700, 5670], [6660, -4670, 6380]]
+normal = [0, 1, 0]
+spacing = 102
+leaf_length = 177
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14620.0, -4730.0, 7030.0], [14617.0, -4498.76, 7271.27], [14614.0, -4267.52, 7279.19], [14611.0, -4036.28, 6944.89], [14608.0, -3805.04, 7213.2], [14605.0, -3573.8, 7155.0]]
+normal = [-1, 0, 0]
+spacing = 80
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14620.0, -4730.0, 7080.0], [14617.0, -4464.32, 7026.53], [14614.0, -4198.64, 6616.25], [14611.0, -3932.96, 6783.06], [14608.0, -3667.28, 7007.9], [14605.0, -3401.6, 6860.0]]
+normal = [-1, 0, 0]
+spacing = 89
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14620.0, -4730.0, 7810.0], [14617.0, -4528.28, 7922.73], [14614.0, -4326.56, 7924.94], [14611.0, -4124.84, 8296.93], [14608.0, -3923.12, 8039.38], [14605.0, -3721.4, 8005.0]]
+normal = [-1, 0, 0]
+spacing = 98
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14620.0, -4730.0, 8000.0], [14617.0, -4479.08, 7616.2], [14614.0, -4228.16, 7795.29], [14611.0, -3977.24, 7796.36], [14608.0, -3726.32, 7550.45], [14605.0, -3475.4, 7710.0]]
+normal = [-1, 0, 0]
+spacing = 82
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14620.0, -4730.0, 8670.0], [14617.0, -4543.04, 8670.0], [14614.0, -4356.08, 8670.0], [14611.0, -4169.12, 8670.0], [14608.0, -3982.16, 8670.0], [14605.0, -3795.2, 8670.0]]
+normal = [-1, 0, 0]
+spacing = 71
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14610.0, -140.0, 6640.0], [14608.0, -534.24, 6515.81], [14606.0, -928.48, 6190.63], [14604.0, -1322.72, 6097.18], [14602.0, -1716.96, 6519.26], [14600.0, -2111.2, 6460.0]]
+normal = [-1, 0, 0]
+spacing = 80
+leaf_length = 152
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 53
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14610.0, -140.0, 8480.0], [14608.0, -386.4, 8645.97], [14606.0, -632.8, 8421.09], [14604.0, -879.2, 8670.0], [14602.0, -1125.6, 8670.0], [14600.0, -1372.0, 8645.0]]
+normal = [-1, 0, 0]
+spacing = 89
+leaf_length = 160
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 55
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -4710.0, 2330.0], [17440.0, -4275.72, 2170.0], [17440.0, -3841.44, 2170.0], [17440.0, -3407.16, 2306.14], [17440.0, -2972.88, 2170.0], [17440.0, -2538.6, 2170.0]]
+normal = [-1, 0, 0]
+spacing = 98
+leaf_length = 169
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 48
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -4710.0, 3830.0], [17440.0, -4211.04, 3933.49], [17440.0, -3712.08, 4353.81], [17440.0, -3213.12, 4120.16], [17440.0, -2714.16, 3926.52], [17440.0, -2215.2, 4060.0]]
+normal = [-1, 0, 0]
+spacing = 82
+leaf_length = 144
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.8
+radius = 3.5
+leaf_width = 50
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -4710.0, 6510.0], [17440.0, -4331.16, 6397.23], [17440.0, -3952.32, 6341.39], [17440.0, -3573.48, 6009.42], [17440.0, -3194.64, 6330.26], [17440.0, -2815.8, 6360.0]]
+normal = [-1, 0, 0]
+spacing = 71
+leaf_length = 152
+material = "leaves.ivy"
+
+# The old pipe boss and separate ivy approximations are replaced by the
+# shield asset above. The separate armor-key model stays in the RDT.
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6092.73, -3901.6, 2034.0], [5800.0, -3621.38, 2036.0], [5841.71, -3341.15, 2038.0], [5825.0, -3060.93, 2040.0]]
+normal = [0, 0, 1]
+spacing = 69
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6105.82, -3512.4, 2036.0], [6332.09, -3268.5, 2037.33], [6807.49, -3024.6, 2038.67], [6730.0, -2780.7, 2040.0]]
+normal = [0, 0, 1]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5950.07, -338.4, 2130.0], [5800.0, -460.22, 2130.0], [5874.18, -582.05, 2130.0], [5800.0, -703.87, 2130.0]]
+normal = [0, 0, 1]
+spacing = 63
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6341.15, -507.6, 2130.0], [6514.85, -613.63, 2130.0], [6837.42, -719.66, 2130.0], [6640.0, -825.7, 2130.0]]
+normal = [0, 0, 1]
+spacing = 66
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7909.34, -3651.84, 2034.0], [7546.89, -3281.7, 2036.0], [7501.56, -2911.56, 2038.0], [7315.0, -2541.43, 2040.0]]
+normal = [0, 0, 1]
+spacing = 73
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8070.6, -3137.76, 2036.0], [8388.1, -2815.6, 2037.33], [8559.86, -2493.45, 2038.67], [8400.0, -2171.29, 2040.0]]
+normal = [0, 0, 1]
+spacing = 78
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7596.59, -367.36, 2130.0], [7241.81, -499.61, 2130.0], [6927.33, -631.86, 2130.0], [6765.0, -764.11, 2130.0]]
+normal = [0, 0, 1]
+spacing = 65
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7274.16, -551.04, 2130.0], [7771.51, -666.15, 2130.0], [7862.0, -781.25, 2130.0], [7940.0, -896.36, 2130.0]]
+normal = [0, 0, 1]
+spacing = 69
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9422.46, -3872.16, 2034.0], [9188.1, -3581.34, 2036.0], [8744.44, -3290.52, 2038.0], [8715.0, -2999.69, 2040.0]]
+normal = [0, 0, 1]
+spacing = 63
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9131.21, -3468.24, 2036.0], [9729.68, -3215.12, 2037.33], [9756.52, -2961.99, 2038.67], [9980.0, -2708.87, 2040.0]]
+normal = [0, 0, 1]
+spacing = 66
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8733.69, -407.36, 2130.0], [9066.13, -554.01, 2130.0], [8980.2, -700.66, 2130.0], [9285.0, -847.31, 2130.0]]
+normal = [0, 0, 1]
+spacing = 73
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8998.98, -611.04, 2130.0], [9419.35, -738.68, 2130.0], [9359.57, -866.32, 2130.0], [9560.0, -993.96, 2130.0]]
+normal = [0, 0, 1]
+spacing = 59
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10887.29, -3434.56, 2034.0], [10674.32, -2986.2, 2036.0], [10383.07, -2537.84, 2038.0], [10585.0, -2089.48, 2040.0]]
+normal = [0, 0, 1]
+spacing = 66
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11280.98, -2811.84, 2036.0], [11526.27, -2421.6, 2037.33], [11517.57, -2031.36, 2038.67], [11580.0, -1641.13, 2040.0]]
+normal = [0, 0, 1]
+spacing = 69
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10527.36, -252.0, 2130.0], [10024.43, -342.72, 2130.0], [9755.34, -433.44, 2130.0], [9755.0, -524.16, 2130.0]]
+normal = [0, 0, 1]
+spacing = 77
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10453.57, -378.0, 2130.0], [10606.81, -456.96, 2130.0], [10822.32, -535.92, 2130.0], [10840.0, -614.88, 2130.0]]
+normal = [0, 0, 1]
+spacing = 81
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13172.85, -3785.12, 2034.0], [12618.28, -3462.96, 2036.0], [12535.62, -3140.81, 2038.0], [12405.0, -2818.65, 2040.0]]
+normal = [0, 0, 1]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12784.87, -3337.68, 2036.0], [13056.87, -3057.28, 2037.33], [13558.36, -2776.89, 2038.67], [13580.0, -2496.49, 2040.0]]
+normal = [0, 0, 1]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11860.94, -483.84, 2130.0], [11358.01, -658.02, 2130.0], [11440.28, -832.2, 2130.0], [11305.0, -1006.39, 2130.0]]
+normal = [0, 0, 1]
+spacing = 66
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11767.49, -725.76, 2130.0], [12063.56, -877.36, 2130.0], [12593.58, -1028.97, 2130.0], [12570.0, -1180.57, 2130.0]]
+normal = [0, 0, 1]
+spacing = 70
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14140.67, -4030.56, 2034.0], [13813.35, -3796.76, 2036.0], [13926.7, -3562.96, 2038.0], [13815.0, -3329.16, 2040.0]]
+normal = [0, 0, 1]
+spacing = 78
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14471.79, -3705.84, 2036.0], [14706.27, -3502.35, 2037.33], [14940.28, -3298.86, 2038.67], [14720.0, -3095.37, 2040.0]]
+normal = [0, 0, 1]
+spacing = 62
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13237.34, -546.72, 2130.0], [12985.71, -743.54, 2130.0], [12921.75, -940.36, 2130.0], [12865.0, -1137.18, 2130.0]]
+normal = [0, 0, 1]
+spacing = 69
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13519.08, -820.08, 2130.0], [13870.99, -991.39, 2130.0], [13945.53, -1162.69, 2130.0], [13860.0, -1334.0, 2130.0]]
+normal = [0, 0, 1]
+spacing = 73
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5800.0, -3834.88, 8714.0], [6049.53, -3530.64, 8716.0], [6414.25, -3226.39, 8718.0], [6495.0, -2922.15, 8720.0]]
+normal = [0, 0, -1]
+spacing = 66
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5936.44, -3412.32, 8716.0], [5800.0, -3147.52, 8717.33], [5863.7, -2882.71, 8718.67], [5800.0, -2617.91, 8720.0]]
+normal = [0, 0, -1]
+spacing = 69
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6330.06, -403.2, 8610.0], [6572.61, -548.35, 8610.0], [7050.93, -693.5, 8610.0], [6995.0, -838.66, 8610.0]]
+normal = [0, 0, -1]
+spacing = 59
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[6658.0, -604.8, 8610.0], [6106.52, -731.14, 8610.0], [6096.78, -857.47, 8610.0], [5820.0, -983.81, 8610.0]]
+normal = [0, 0, -1]
+spacing = 63
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7726.63, -4013.6, 8714.0], [7964.04, -3773.7, 8716.0], [8386.2, -3533.79, 8718.0], [8255.0, -3293.89, 8720.0]]
+normal = [0, 0, -1]
+spacing = 69
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7625.95, -3680.4, 8716.0], [7212.19, -3471.59, 8717.33], [7189.37, -3262.79, 8718.67], [6990.0, -3053.98, 8720.0]]
+normal = [0, 0, -1]
+spacing = 73
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7804.18, -421.12, 8610.0], [7631.83, -572.72, 8610.0], [7565.47, -724.33, 8610.0], [7285.0, -875.93, 8610.0]]
+normal = [0, 0, -1]
+spacing = 81
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7347.2, -631.68, 8610.0], [7166.2, -763.63, 8610.0], [7063.59, -895.58, 8610.0], [7010.0, -1027.53, 8610.0]]
+normal = [0, 0, -1]
+spacing = 65
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8847.8, -3824.64, 8714.0], [9406.94, -3516.71, 8716.0], [9607.56, -3208.78, 8718.0], [9715.0, -2900.85, 8720.0]]
+normal = [0, 0, -1]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8891.71, -3396.96, 8716.0], [8818.45, -3128.95, 8717.33], [8586.5, -2860.93, 8718.67], [8720.0, -2592.92, 8720.0]]
+normal = [0, 0, -1]
+spacing = 63
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9218.54, -439.52, 8610.0], [9739.95, -597.75, 8610.0], [9694.78, -755.97, 8610.0], [9795.0, -914.2, 8610.0]]
+normal = [0, 0, -1]
+spacing = 70
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9535.48, -659.28, 8610.0], [9262.52, -797.0, 8610.0], [8719.54, -934.71, 8610.0], [8710.0, -1072.43, 8610.0]]
+normal = [0, 0, -1]
+spacing = 73
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10924.25, -3545.76, 8714.0], [11385.66, -3137.43, 8716.0], [11320.51, -2729.11, 8718.0], [11515.0, -2320.78, 8720.0]]
+normal = [0, 0, -1]
+spacing = 62
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11120.33, -2978.64, 8716.0], [10763.0, -2623.24, 8717.33], [10282.03, -2267.85, 8718.67], [10340.0, -1912.45, 8720.0]]
+normal = [0, 0, -1]
+spacing = 66
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11119.93, -273.6, 8610.0], [11431.72, -372.1, 8610.0], [11410.34, -470.59, 8610.0], [11505.0, -569.09, 8610.0]]
+normal = [0, 0, -1]
+spacing = 73
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10797.19, -410.4, 8610.0], [10422.95, -496.13, 8610.0], [10178.86, -581.86, 8610.0], [10240.0, -667.58, 8610.0]]
+normal = [0, 0, -1]
+spacing = 77
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12270.46, -3613.76, 8714.0], [12516.68, -3229.91, 8716.0], [12749.11, -2846.07, 8718.0], [12845.0, -2462.22, 8720.0]]
+normal = [0, 0, -1]
+spacing = 69
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12020.68, -3080.64, 8716.0], [11696.09, -2746.55, 8717.33], [11803.85, -2412.46, 8718.67], [11940.0, -2078.37, 8720.0]]
+normal = [0, 0, -1]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12625.6, -313.6, 8610.0], [12838.14, -426.5, 8610.0], [13241.44, -539.39, 8610.0], [13205.0, -652.29, 8610.0]]
+normal = [0, 0, -1]
+spacing = 63
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12762.65, -470.4, 8610.0], [12284.55, -568.66, 8610.0], [12357.57, -666.92, 8610.0], [12210.0, -765.18, 8610.0]]
+normal = [0, 0, -1]
+spacing = 66
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13215.38, -3935.52, 8714.0], [13540.83, -3667.51, 8716.0], [14113.53, -3399.49, 8718.0], [14125.0, -3131.48, 8720.0]]
+normal = [0, 0, -1]
+spacing = 73
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[13663.56, -3563.28, 8716.0], [13202.85, -3330.01, 8717.33], [13240.25, -3096.74, 8718.67], [13040.0, -2863.47, 8720.0]]
+normal = [0, 0, -1]
+spacing = 78
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14507.77, -578.88, 8610.0], [14725.66, -787.28, 8610.0], [14995.93, -995.67, 8610.0], [14755.0, -1204.07, 8610.0]]
+normal = [0, 0, -1]
+spacing = 65
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14408.73, -868.32, 8610.0], [14010.19, -1049.7, 8610.0], [13838.96, -1231.08, 8610.0], [13580.0, -1412.47, 8610.0]]
+normal = [0, 0, -1]
+spacing = 69
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5704.0, -3912.0, 2346.32], [5706.0, -3646.32, 2678.69], [5708.0, -3380.64, 2792.87], [5710.0, -3114.96, 2665.0]]
+normal = [1, 0, 0]
+spacing = 63
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5706.0, -3543.0, 2170.0], [5707.33, -3311.76, 2336.0], [5708.67, -3080.52, 2222.1], [5710.0, -2849.28, 2170.0]]
+normal = [1, 0, 0]
+spacing = 66
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5704.0, -3936.0, 3998.94], [5706.0, -3678.96, 4468.18], [5708.0, -3421.92, 4440.77], [5710.0, -3164.88, 4445.0]]
+normal = [1, 0, 0]
+spacing = 73
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5706.0, -3579.0, 3839.81], [5707.33, -3355.28, 3754.08], [5708.67, -3131.56, 3415.94], [5710.0, -2907.84, 3540.0]]
+normal = [1, 0, 0]
+spacing = 59
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5704.0, -3966.0, 4200.74], [5706.0, -3719.76, 4757.74], [5708.0, -3473.52, 4751.11], [5710.0, -3227.28, 4985.0]]
+normal = [1, 0, 0]
+spacing = 66
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5706.0, -3624.0, 4560.4], [5707.33, -3409.68, 4319.0], [5708.67, -3195.36, 3867.24], [5710.0, -2981.04, 3990.0]]
+normal = [1, 0, 0]
+spacing = 69
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5704.0, -3642.0, 6472.64], [5706.0, -3279.12, 6858.14], [5708.0, -2916.24, 6785.8], [5710.0, -2553.36, 6915.0]]
+normal = [1, 0, 0]
+spacing = 77
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5706.0, -3138.0, 6686.93], [5707.33, -2822.16, 6268.64], [5708.67, -2506.32, 5834.8], [5710.0, -2190.48, 5830.0]]
+normal = [1, 0, 0]
+spacing = 81
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5704.0, -4160.0, 7468.1], [5706.0, -3983.6, 7714.68], [5708.0, -3807.2, 7800.42], [5710.0, -3630.8, 7895.0]]
+normal = [1, 0, 0]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5706.0, -3915.0, 7240.86], [5707.33, -3761.47, 6806.11], [5708.67, -3607.93, 6675.21], [5710.0, -3454.4, 6720.0]]
+normal = [1, 0, 0]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5704.0, -3804.0, 8670.0], [5706.0, -3499.44, 8609.07], [5708.0, -3194.88, 8670.0], [5710.0, -2890.32, 8670.0]]
+normal = [1, 0, 0]
+spacing = 66
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[5706.0, -3381.0, 8260.04], [5707.33, -3115.92, 7800.93], [5708.67, -2850.84, 7848.9], [5710.0, -2585.76, 7770.0]]
+normal = [1, 0, 0]
+spacing = 70
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 46
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9200, -4660, 3410], [8898.94, -4660, 4080.87], [8430.55, -4610, 4601.07], [7794.83, -4690, 4970.6]]
+normal = [0, 1, 0]
+spacing = 63
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 46
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11100, -4700, 3610], [11205.8, -4660, 4204.23], [11502.56, -4610, 4679.13], [11990.26, -4690, 5034.72]]
+normal = [0, 1, 0]
+spacing = 77
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[7800, -4710, 5670], [8130.26, -4660, 5084.56], [8608.24, -4610, 4669.06], [9233.95, -4690, 4423.49]]
+normal = [0, 1, 0]
+spacing = 82
+leaf_length = 153
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8160, -4640, 6720], [7741.75, -4660, 5983.31], [7164.28, -4610, 5405.84], [6427.59, -4690, 4987.59]]
+normal = [0, 1, 0]
+spacing = 66
+leaf_length = 153
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 42
+leaf_shape = "ovate"
+group = "ivy"
+points = [[8950, -4680, 7200], [9717.92, -4660, 7353.29], [10380.13, -4610, 7705.4], [10936.63, -4690, 8256.31]]
+normal = [0, 1, 0]
+spacing = 76
+leaf_length = 131
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 42
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10780, -4710, 7610], [10147.8, -4660, 7715.0], [9628.19, -4610, 8015.0], [9221.15, -4690, 8510.0]]
+normal = [0, 1, 0]
+spacing = 61
+leaf_length = 131
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 44
+leaf_shape = "ovate"
+group = "ivy"
+points = [[9340, -4690, 4580], [9004.96, -4660, 5089.47], [8540.78, -4610, 5414.5], [7947.44, -4690, 5555.08]]
+normal = [0, 1, 0]
+spacing = 68
+leaf_length = 138
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 44
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10200, -4630, 5910], [10908.02, -4660, 5575.48], [11465.38, -4610, 5073.64], [11872.08, -4690, 4404.46]]
+normal = [0, 1, 0]
+spacing = 79
+leaf_length = 138
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 46
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11950, -4710, 4510], [11362.13, -4660, 4123.29], [10951.68, -4610, 3597.95], [10718.68, -4690, 2933.98]]
+normal = [0, 1, 0]
+spacing = 62
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 46
+leaf_shape = "ovate"
+group = "ivy"
+points = [[12830, -4650, 5900], [13254.06, -4660, 6380.49], [13783.83, -4610, 6662.18], [14419.31, -4690, 6745.05]]
+normal = [0, 1, 0]
+spacing = 81
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[11720, -4680, 3910], [11374.33, -4660, 4630.41], [10861.33, -4610, 5200.15], [10181.0, -4690, 5619.23]]
+normal = [0, 1, 0]
+spacing = 78
+leaf_length = 153
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[10160, -4630, 4970], [9756.7, -4660, 4412.73], [9224.25, -4610, 4039.9], [8562.65, -4690, 3851.53]]
+normal = [0, 1, 0]
+spacing = 69
+leaf_length = 153
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14614.0, -4267.52, 7279.19], [14611.0, -4101.03, 6917.69], [14608.0, -3934.53, 6862.96], [14605.0, -3768.04, 6675.0]]
+normal = [-1, 0, 0]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14611.0, -4036.28, 6944.89], [14609.0, -3891.37, 7398.34], [14607.0, -3746.46, 7694.82], [14605.0, -3601.55, 7670.0]]
+normal = [-1, 0, 0]
+spacing = 63
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14614.0, -4198.64, 6616.25], [14611.0, -4007.35, 6424.89], [14608.0, -3816.06, 6263.26], [14605.0, -3624.77, 6265.0]]
+normal = [-1, 0, 0]
+spacing = 70
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14611.0, -3932.96, 6783.06], [14609.0, -3766.47, 7249.57], [14607.0, -3599.97, 7300.72], [14605.0, -3433.48, 7350.0]]
+normal = [-1, 0, 0]
+spacing = 73
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14614.0, -4326.56, 7924.94], [14611.0, -4181.32, 7763.75], [14608.0, -4036.08, 7387.97], [14605.0, -3890.84, 7435.0]]
+normal = [-1, 0, 0]
+spacing = 62
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14611.0, -4124.84, 8296.93], [14609.0, -3998.43, 8670.0], [14607.0, -3872.02, 8561.96], [14605.0, -3745.61, 8610.0]]
+normal = [-1, 0, 0]
+spacing = 66
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14614.0, -4228.16, 7795.29], [14611.0, -4047.5, 7493.89], [14608.0, -3866.84, 6967.89], [14605.0, -3686.17, 7025.0]]
+normal = [-1, 0, 0]
+spacing = 73
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14611.0, -3977.24, 7796.36], [14609.0, -3820.0, 8190.81], [14607.0, -3662.75, 8111.64], [14605.0, -3505.51, 8290.0]]
+normal = [-1, 0, 0]
+spacing = 77
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14614.0, -4356.08, 8670.0], [14611.0, -4221.47, 8423.58], [14608.0, -4086.86, 8211.81], [14605.0, -3952.25, 8435.0]]
+normal = [-1, 0, 0]
+spacing = 69
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14611.0, -4169.12, 8670.0], [14609.0, -4051.96, 8407.2], [14607.0, -3934.8, 8426.29], [14605.0, -3817.64, 8670.0]]
+normal = [-1, 0, 0]
+spacing = 59
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14606.0, -928.48, 6190.63], [14604.0, -1212.33, 5847.87], [14602.0, -1496.19, 5750.05], [14600.0, -1780.04, 5910.0]]
+normal = [-1, 0, 0]
+spacing = 63
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14604.0, -1322.72, 6097.18], [14602.67, -1569.78, 6388.12], [14601.33, -1816.83, 6751.04], [14600.0, -2063.89, 6905.0]]
+normal = [-1, 0, 0]
+spacing = 66
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14606.0, -632.8, 8421.09], [14604.0, -810.21, 8020.69], [14602.0, -987.62, 8099.21], [14600.0, -1165.02, 8120.0]]
+normal = [-1, 0, 0]
+spacing = 73
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 47
+leaf_shape = "ovate"
+group = "ivy"
+points = [[14604.0, -879.2, 8670.0], [14602.67, -1033.61, 8516.85], [14601.33, -1188.02, 8670.0], [14600.0, -1342.43, 8670.0]]
+normal = [-1, 0, 0]
+spacing = 78
+leaf_length = 139
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -3841.44, 2170.0], [17440.0, -3528.76, 2170.0], [17440.0, -3216.08, 2330.24], [17440.0, -2903.4, 2170.0]]
+normal = [-1, 0, 0]
+spacing = 65
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 49
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -3407.16, 2306.14], [17440.0, -3135.01, 2438.96], [17440.0, -2862.86, 2800.94], [17440.0, -2590.71, 2610.0]]
+normal = [-1, 0, 0]
+spacing = 69
+leaf_length = 146
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -3712.08, 4353.81], [17440.0, -3352.83, 3835.99], [17440.0, -2993.58, 3750.68], [17440.0, -2634.33, 3445.0]]
+normal = [-1, 0, 0]
+spacing = 63
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 43
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -3213.12, 4120.16], [17440.0, -2900.44, 4472.75], [17440.0, -2587.76, 4814.49], [17440.0, -2275.08, 4710.0]]
+normal = [-1, 0, 0]
+spacing = 66
+leaf_length = 125
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -3952.32, 6341.39], [17440.0, -3679.56, 6055.79], [17440.0, -3406.79, 5946.62], [17440.0, -3134.03, 5855.0]]
+normal = [-1, 0, 0]
+spacing = 73
+leaf_length = 132
+material = "leaves.ivy"
+
+[[object]]
+kind = "plant"
+style = "ivy"
+leaf_irregularity = 0.85
+thickness = 1.6
+radius = 2.7
+leaf_width = 45
+leaf_shape = "ovate"
+group = "ivy"
+points = [[17440.0, -3573.48, 6009.42], [17440.0, -3336.07, 6501.17], [17440.0, -3098.67, 6705.0], [17440.0, -2861.26, 6760.0]]
+normal = [-1, 0, 0]
+spacing = 59
+leaf_length = 132
+material = "leaves.ivy"
+
+[[exemplar]]
+material = "leaves.ivy"
+texture = "codex-greenhouse-ovate-veins-v2"
+tile = 2000
+side = 1000
+gain = 0.95
+[[exemplar]]
+material = "leaves.light"
+texture = "codex-greenhouse-leaf-veins-v1"
+tile = 2000
+side = 1000
+gain = 1.35
+
+# Shallow display mouth frame; the deep niche floor remains mineral.
+
+[[object]]
+kind = "box"
+group = "aquarium"
+box = [5634, 2150, 5804, 2500]
+top = -4500
+bottom = -150
+material = "wood.frame"
+omit = []
+
+[[object]]
+kind = "box"
+group = "aquarium"
+box = [5634, 8250, 5804, 8600]
+top = -4500
+bottom = -150
+material = "wood.frame"
+omit = []
+
+[[object]]
+kind = "box"
+group = "aquarium"
+box = [5634, 2500, 5804, 8250]
+top = -4500
+bottom = -4250
+material = "wood.frame"
+omit = []
+
+[[object]]
+kind = "box"
+group = "aquarium"
+box = [5634, 2500, 5804, 8250]
+top = -420
+bottom = -150
+material = "wood.frame"
+omit = []
+
+# The art-visible garden reeds stand beyond the garden window reveals.
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "garden_reeds"
+at = [17610, 2750]
+base = 0
+height = 3500
+spread = 60
+width = 35
+leaves = 5
+turn = 20
+material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "garden_reeds"
+at = [17610, 3200]
+base = 0
+height = 3500
+spread = 60
+width = 35
+leaves = 5
+turn = 90
+material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "garden_reeds"
+at = [17610, 4900]
+base = 0
+height = 3500
+spread = 60
+width = 35
+leaves = 5
+turn = 155
+material = "leaves.light"
+
+[[object]]
+kind = "plant"
+style = "sword"
+group = "garden_reeds"
+at = [17610, 5350]
+base = 0
+height = 3500
+spread = 60
+width = 35
+leaves = 5
+turn = 220
+material = "leaves.light"
+
+[[object]]
+kind = "box"
+group = "garden_ground"
+box = [17500, 2200, 17716, 5900]
+top = 0
+bottom = 200
+material = "stone"
+omit = []
+
+# Sculpture stone is grey in camera 3; do not reuse olive floor limestone.
+[[exemplar]]
+material = "stone.sculpture"
+texture = "codex-greenhouse-sculpture-stone-v1"
+tile = 1600
+side = 800
+gain = 1.0
+
+# The original USA camera4 notice: measured closed backing and paper, resting
+# on the pump. Wording stays deliberately worn/unreadable, not transcribed
+# from a translated HD pack. Artwork/native placement review remains open.
+
+[[object]]
+kind = "panel"
+group = "pump.notice.hazard_border"
+corners = [[15692.006, -652.0, 5874.477], [15705.333, -652.0, 5605.334], [16097.147, -652.0, 5579.674], [16070.409, -652.0, 5902.175]]
+thickness = 2
+material = "paper.notice"
+back_material = "paper.notice"
+edge_material = "paper.notice"
+
+[[object]]
+kind = "panel"
+group = "pump.notice.paper"
+corners = [[15750.764, -658.0, 5855.425], [15769.973, -658.0, 5627.868], [16024.688, -658.0, 5597.202], [15987.371, -658.0, 5857.438]]
+thickness = 6
+material = "paper.notice"
+back_material = "paper.notice"
+edge_material = "paper.notice"
+
+[[exemplar]]
+material = "paper.notice"
+texture = "codex-greenhouse-pump-notice-v1"
+tile = 405.141
+side = 202.571
+uv_origin = [15692.006, -658, 5579.674]
+uv_axes = "xz"
+uv_period = [405.141, 322.501]
+
+# The original camera5 centre is pale grey-green, not brushed dark steel.
+# Share the sculpture library map at gain1; tile scale remains independent.
+# Private material candidate; the separate gameplay armor key is unchanged.
+[[exemplar]]
+material = "stone.shieldboss"
+texture = "codex-greenhouse-sculpture-stone-v1"
+tile = 800
+side = 400
+gain = 1.0

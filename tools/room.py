@@ -8,6 +8,8 @@
 --previews also writes the camera pictures, compare.png and the edge scores.
 --draft skips the lighting bake, for a quick look at geometry; it cannot be
 installed. Without --keep, only what the installed library lacks is kept.
+install deletes the room's build folder and keeps one backup per room, the
+latest; with --keep it deletes neither.
 """
 import argparse
 import contextlib
@@ -224,6 +226,15 @@ def install_room(stem):
     return f"installed; the previous files are in {backup.relative_to(ROOT)}"
 
 
+def tidy(stem, work=None, backups=None):
+    """After an install: no build folder, and only the latest backup of the room."""
+    work, backups = work or WORK, backups or ROOT / "build/room-backups"
+    shutil.rmtree(work / stem.lower(), ignore_errors=True)
+    dated = re.compile(re.escape(stem.lower()) + r"-\d{8}-\d{6}")
+    for old in sorted(p for p in backups.glob("*") if p.is_dir() and dated.fullmatch(p.name))[:-1]:
+        shutil.rmtree(old)
+
+
 def main():
     if VENV.exists() and Path(sys.prefix).resolve() != VENV.parent.parent.resolve():
         os.execv(VENV, [str(VENV), __file__, *sys.argv[1:]])
@@ -246,6 +257,9 @@ def main():
             atomic_write_text(INSTALLED / path, text)
         if navigation:
             print(f"stair routes: {len(navigation)} files")
+        if not args.keep:
+            for stem in args.rooms:
+                tidy(stem)
         return 0
     if args.draft and args.command == "verify":
         parser.error("verify needs the lighting bake")

@@ -13,12 +13,29 @@
 #include <utility>
 
 namespace ModernLight {
-struct BakeTriangle { V p[3]; unsigned int material=0; bool caster=true; };
+struct BakeTriangle { V p[3]; unsigned int material=0; bool caster=true; bool shell=false; };
 struct BakeCorner { V normal; float ao=1; };
 static_assert(sizeof(unsigned int)==4 && sizeof(V)==12 && sizeof(BakeCorner)==16,"32-bit bake cache layout");
 // workers: threads for one bake. The game keeps 1 (a background job beside
 // the frame); the offline packer uses every core. The result does not change.
 struct BakeInput { std::vector<BakeTriangle> triangles; Frame frame; std::string cacheDirectory; unsigned int workers=1; };
+// A light source sits inside or just off its own globe, bracket and back plate,
+// so those pieces fill its view and throw hard bars up the wall. What lies
+// wholly within this reach of a source and is not wall, floor or ceiling
+// (a shell triangle could let light through) casts no shadow.
+constexpr float LampBody=450.0f;
+inline void dropLampBodies(BakeInput& input){
+    const int lights=std::min((int)input.frame.effects[2],(int)MaxLights);
+    for(auto& t:input.triangles){
+        if(!t.caster || t.shell)continue;
+        for(int i=0;i<lights && t.caster;++i){
+            bool near_=true;
+            for(const V& p:t.p){const float x=p.x-input.frame.pos[i][0],y=p.y-input.frame.pos[i][1],z=p.z-input.frame.pos[i][2];
+                if(x*x+y*y+z*z>LampBody*LampBody)near_=false;}
+            if(near_)t.caster=false;
+        }
+    }
+}
 struct BakeResult {
     unsigned int ticket=0;
     std::vector<BakeCorner> corners;
@@ -93,6 +110,7 @@ inline void writeBakeCache(const std::string& path,BakeKey key,const BakeResult&
     if(fclose(f)!=0)ok=false;
     if(ok && std::rename(temporary.c_str(),path.c_str())!=0){std::remove(path.c_str());std::rename(temporary.c_str(),path.c_str());}
     std::remove(temporary.c_str());
+    RoomCacheBudget::touch(path);   // as in TextureCacheWrite
     RoomCacheBudget::trim(std::filesystem::path(path).parent_path().string(),RoomCacheBudget::Kind::Lighting);
 }
 inline std::string bakePosition(V v,unsigned int material){char key[96];snprintf(key,sizeof(key),"%.1f,%.1f,%.1f,%u",v.x,v.y,v.z,material);return key;}

@@ -104,7 +104,7 @@ contrast = 0.3
 [[camera_shot]]     # head-on as the original, but further back: the lens touches the Tyrant there
 camera = 6
 from = [10764, -3900, 10700]
-to = [10782, -3650, 5202]
+to = [10782, -4450, 5202]
 [[camera_shot]]     # the view out of the capsule keeps its own framing: a nearer one looks through the ribs
 camera = 5
 from = [11100, -4150, 5750]

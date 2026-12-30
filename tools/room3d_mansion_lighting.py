@@ -11,7 +11,7 @@ import json
 import math
 import tomllib
 
-from room3d_modern_lighting import MAX_LIGHTS
+from room3d_modern_lighting import MAX_LIGHTS, raise_lamps
 
 
 def deep_merge(base, overlay):
@@ -259,7 +259,8 @@ def encode_resolved(profile, lights, dy=0):
     # The explicit exporter is also used by earlier profiles; pass already
     # calibrated records through it without multiplying the strengths again.
     resolved=dict(profile,light=lights)
-    return encode(resolved,{},float(profile.get('shift_y',0))+dy)
+    text=encode(resolved,{},float(profile.get('shift_y',0))+dy)
+    return raise_lamps(text,float(profile.get('lamp_gain',1)))
 
 
 def resolve_profile(path, readings, assets):

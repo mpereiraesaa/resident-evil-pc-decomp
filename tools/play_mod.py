@@ -26,7 +26,7 @@ def environment():
                WINEDEBUG='-all', DXVK_FRAME_RATE='60', DXVK_LOG_LEVEL='error', DXVK_LOG_PATH='none',
                DXVK_CONFIG='dxvk.numCompilerThreads = 2',
                DXVK_STATE_CACHE_PATH=str(PLAY / 'shader-cache'),
-               RE1_HD_MODELS='1', RE1_HD_MODELS_DIR=str(ROOT / 'assets/hd-models'))
+               RE1_HD_MODELS='1', RE1_HD_MODELS_DIR=os.environ.get('RE1_HD_MODELS_DIR', str(ROOT / 'assets/hd-models')))
     env['LD_LIBRARY_PATH'] = ':'.join(filter(None, [str(RUNTIME / 'usr/lib/i386-linux-gnu'),
                                                    str(BASE / 'i386-unix'), env.get('LD_LIBRARY_PATH', '')]))
     env['PATH'] = str(RUNTIME / 'usr/lib/wine') + ':' + env.get('PATH', '')

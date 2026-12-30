@@ -37,6 +37,8 @@ extern void Room_SetupCollisionCallbacks(void);
 extern void ModernLayout_OnRoomLoaded(void);
 extern void run_command_functions(unsigned short* scd_opcodes);
 extern void LoadEntityEMD(Entity* em, unsigned char entity_id);
+extern int FadeSpr_Count(void);                                  // FadeSprite.cpp
+extern void FadeSpr_Move(int first, const StairFrame& frame);
 extern void Entity_SetJoints(Entity* em, unsigned int param2);
 extern void InitAnimStructure(void* animHeaderValue);
 extern unsigned int SetupJointStructures(unsigned int param1);
@@ -106,6 +108,9 @@ struct Ride {
     int home[3];      // where it left its own room's floor, that room's frame
 };
 Ride s_rides[30];
+int s_holder = -1;             // the enemy that has hold of the player
+bool s_heldBefore = false;
+int s_fadesBefore = 0;         // shadows queued before the entity being updated
 const int kInterest = 600;            // 20 s after last seeing the player
 const int kReach = 300;               // height a step may take it
 // around that enemy's update
@@ -346,6 +351,7 @@ void RoomCluster_OnRoomSet(void)
     f.frame = frame; f.enemyBase = kForeignBase;
     if (!LoadForeign(f)) { Dissolve(); return; }
     s_active = true; s_player = 0;
+    s_holder = -1;
     for (int i = 0; i < 30; ++i) { memset(&s_rides[i], 0, sizeof(s_rides[i])); s_rides[i].floor = SlotOfEntity(i); }
     dbg_printf("[cluster] formed: %u:%02X (player) + %u:%02X at %+d%s\n", p.stage + 1, p.room, f.stage + 1, f.room, f.frame.y, f.frame.Turned() ? ", turned" : "");
 }
@@ -548,14 +554,19 @@ void RoomCluster_BeginEntity(int index)
     if (!s_active) return;
     Entity& e = g_EnemiesList[index];
     Ride& ride = s_rides[index];
-    if (e.id < NPC_ENTITIES_IDS) PlanRide(index, ride);
+    s_heldBefore = g_playerEntity.isBeingAttackedFlag != 0;
+    if (!s_heldBefore) s_holder = -1;
+    // Whoever has hold of the player stays with them until it lets go, however
+    // far the step they stand on: a release that is undone holds them for good.
+    const bool holds = s_holder == index;
+    if (e.id < NPC_ENTITIES_IDS && !holds) PlanRide(index, ride);
 
     int* t = e.scaMatrixData.localMatrix.t;
     int* p = g_playerEntity.scaMatrixData.localMatrix.t;
     // On another floor and not after the player: as if they were far away. The
     // original AI measures on the plan and would spit at the ceiling below them.
-    const bool unaware = !ride.aboard && !s_onTheWay && Climbs(e) && RoomCluster_OtherFloor(t[1], p[1], 800);
-    if (unaware || s_onTheWay || (e.id < NPC_ENTITIES_IDS && RoomCluster_OtherFloor(t[1], p[1]))) {
+    const bool unaware = !holds && !ride.aboard && !s_onTheWay && Climbs(e) && RoomCluster_OtherFloor(t[1], p[1], 800);
+    if (unaware || s_onTheWay || (!holds && e.id < NPC_ENTITIES_IDS && RoomCluster_OtherFloor(t[1], p[1]))) {
         s_playerGuard = g_playerEntity;
         s_playerGuarded = true;
     }
@@ -573,6 +584,7 @@ void RoomCluster_BeginEntity(int index)
     InstallFloor(index, ride.aboard && Into(ride.floor).Turned() ? s_player : ride.floor);
     MoveEntity(&e, s_entityFrame);
     MovePlayer(s_playerFrame);
+    s_fadesBefore = FadeSpr_Count();
     for (int k = 0; k < 3; ++k) s_before[k] = t[k];
     if (unaware) p[0] = t[0] > 16000 ? t[0] - 12000 : t[0] + 12000;
     if (s_onTheWay) {
@@ -662,12 +674,15 @@ void RoomCluster_EndEntity(int index)
         Ride& ride = s_rides[index];
         ENTITY = &e;
         if (ride.aboard && !s_resolved) RoomCluster_ResolveMove();   // a state that skips collision
-        MoveEntity(&e, ride.aboard ? StairFrame::Lift(ride.y) : s_entityFrame.Back());
+        const StairFrame back = ride.aboard ? StairFrame::Lift(ride.y) : s_entityFrame.Back();
+        MoveEntity(&e, back);
+        FadeSpr_Move(s_fadesBefore, back);
         MovePlayer(s_playerFrame.Back());
         g_RdtPointer = s_entityRdt; g_stageId = s_entityStage; g_roomId = s_entityRoom;
         s_entityIndex = -1;
     }
     if (s_playerGuarded) g_playerEntity = s_playerGuard;
+    else if (s_active && !s_heldBefore && g_playerEntity.isBeingAttackedFlag != 0) s_holder = index;
     s_playerGuarded = false; s_onTheWay = false; s_playerFrame = StairFrame();
 }
 

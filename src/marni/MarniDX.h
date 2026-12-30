@@ -43,6 +43,7 @@ typedef enum MarniSampler : DWORD32 {
     MARNI_SAMPLER_POINT  = 1,   // nearest-neighbour, matches original PSX pixel art
     MARNI_SAMPLER_LINEAR_WRAP = 2,   // anisotropic, mipmapped, repeating (tiled Room3D surfaces)
     MARNI_SAMPLER_LINEAR_ANISO = 3,  // anisotropic, mipmapped, clamped (Room3D pictures: doors, paintings)
+    MARNI_SAMPLER_POINT_BASE = 4,    // nearest-neighbour from level zero only (classic view of a mipmapped model page)
 } MarniSampler;
 
 // Per-sprite blend mode requested by callers (AddTintSprite/AddFadePoly/etc.).
@@ -118,6 +119,8 @@ struct MarniModelView {
     float ambient[4], tint[4], flatNormal[4];
     float focal, scaleX, scaleY, centerX, centerY, nearZ;
     int unlit;
+    float ghost;        // 0 solid .. 1 invisible: a body in front of the lens
+    bool depthOnly;     // first pass of a ghost, so its far side does not show through
 };
 
 // Port addition: one vertex of a smooth skinned character mesh (SkinnedEntity).

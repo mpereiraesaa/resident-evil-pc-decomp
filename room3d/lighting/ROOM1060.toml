@@ -16,31 +16,42 @@ color = [0.30, 0.40, 0.62]
 intensity = 2.0
 range = 20000
 
-# The high wall lamps cast coarse diagonal wedges across the gallery ceiling
-# with the 128-square point-shadow atlas. Keep their direct light and actor
-# shadows; the lower sconces still cast the gallery rail's physical shadows.
+# Each lights its own stretch of wall, bright beside the globes and falling
+# off along the paper: with a reach across the whole hall every wall was lit
+# evenly by all of them and none seemed to shine.
 [override."sconce.8"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.9"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.10"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.11"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.12"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.13"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.14"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.15"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.16"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 [override."sconce.17"]
-static_shadow = false
+range = 10000
+intensity = 7.0
 
 # Preserve the user's selected-B window source position after the reading's
 # later glass-height adjustment; this shadow pass changes no light placement.
 [override."window.1"]
 offset = [0, -62.5, 0]
+intensity = 4.0

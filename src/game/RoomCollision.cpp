@@ -636,6 +636,12 @@ unsigned int room_check_sight_blocked(VECTOR* delta, unsigned char cell)
     return 0;
 }
 
+// Port addition: set while the body tested is a pushed room object. Objects keep
+// their original coordinates in rooms whose walls moved (RoomSpace.h), so they
+// also stop at the original walls: a crate pushed all the way still lines up
+// with what the room's script waits for.
+static bool s_pushedObject = false;
+
 // ===========================================================================
 // check_room_collision_two_point (0x0047d6f0)
 // Two-point boundary push for a PRONE body: rotate both ends by the entity
@@ -718,7 +724,8 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
         RDT_Boundary* first = hdr->group[*cell];
         RDT_Boundary* last  = hdr->group[*cell + 1];
 
-        for (RDT_Boundary* rec = first; rec < last; rec++) {
+        for (RDT_Boundary* at = first; at < last; at++) {
+            RDT_Boundary* rec = s_pushedObject ? (RDT_Boundary*)ModernLayout_AuthoredBoundary(at) : at;
             unsigned char shape = (unsigned char)(rec->type & 0xFF);
             if (shape == 4 || shape == 5) continue;
 
@@ -755,7 +762,8 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
 
         RDT_Boundary* first = hdr->group[cellB - 1];
         RDT_Boundary* last  = hdr->group[cellB];
-        for (RDT_Boundary* rec = first; rec < last; rec++) {
+        for (RDT_Boundary* at = first; at < last; at++) {
+            RDT_Boundary* rec = s_pushedObject ? (RDT_Boundary*)ModernLayout_AuthoredBoundary(at) : at;
             unsigned char shape = (unsigned char)(rec->type & 0xFF);
             if (shape == 4 || shape == 5) continue;
 
@@ -1029,10 +1037,12 @@ void update_room_objects(void)
             // never needs one" (objects that cannot leave their footprint).
             int blockedByRoom = 0;
             if ((obj[0] & 0x04) == 0) {
+                s_pushedObject = true;
                 if (check_room_collision_two_point((SVECTOR*)(obj + 0x94),
                                  (SVECTOR*)(obj + 0x9c)) != 0) {
                     blockedByRoom = 1;
                 }
+                s_pushedObject = false;
             }
 
             if (blockedByRoom) {

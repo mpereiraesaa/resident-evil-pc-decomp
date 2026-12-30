@@ -97,6 +97,7 @@
 #include "../../Globals.h"
 #include "../BioCard.h"
 #include "../../DebugPrint.h"
+bool ModernCamera_Enabled(void);          // ModernCamera.cpp
 #include "../SpriteRenderer.h"           // TextureDraw queue + SPRITE_CLASS_*
 #include "../../marni/MarniSystem.h"     // MarniCreateTexture
 #include <cstring>
@@ -209,6 +210,9 @@ static SVECTOR      g_tyTrailNear      = { 0, (short)-300, 0, 0 };  // 0x004ba27
 // the arm sweep in tyrant_update pushes _DAT_004ba27a (= this vector's y) by
 // +-100 / -800 / +-1000, which only makes sense against a 1500 base.
 static SVECTOR      g_tyTrailFar       = { 0, 1500, 0, 0 };         // 0x004ba278
+
+static const Entity* s_tyHeartDue = nullptr;   // whose heart and claws the next
+static const Entity* s_tyClawsDue = nullptr;   // render_entity has to draw
 
 namespace {
 
@@ -450,6 +454,31 @@ static void tyrant_trail_submit(const VECTOR pts[4], unsigned char alphaByte)
     }
 }
 
+// Port addition: beside the follow camera the ribbon's flat sheet covers half the
+// picture, so there it thins out towards its old end and towards the wrist. The
+// fixed cameras keep the original's even one.
+static void tyrant_trail_paint(const VECTOR q[4], int segment, int count)
+{
+    if (!ModernCamera_Enabled()) {
+        tyrant_trail_submit(q, TY_TRAIL_ALPHA);
+        return;
+    }
+    const float age = 1.0f - (float)segment / (float)count;
+    const int strips = 6;
+    for (int s = 0; s < strips; s++) {
+        const int n = strips;
+        // q runs near, far, far, near: cut across it from the wrist to the tips
+        #define TY_CUT(a, b, k) VECTOR{ (a).x + ((b).x - (a).x) * (k) / n, \
+                                        (a).y + ((b).y - (a).y) * (k) / n, \
+                                        (a).z + ((b).z - (a).z) * (k) / n, 0 }
+        const VECTOR strip[4] = { TY_CUT(q[0], q[1], s), TY_CUT(q[0], q[1], s + 1),
+                                  TY_CUT(q[3], q[2], s + 1), TY_CUT(q[3], q[2], s) };
+        #undef TY_CUT
+        const float along = (float)(s + 1) / (float)strips;
+        tyrant_trail_submit(strip, (unsigned char)(0.75f * TY_TRAIL_ALPHA * age * age * along * along));
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 0x0048aef0 - push one matrix pair into the ribbon history (param_7/count==0)
 // or scroll the history and draw the tail (param_7/count != 0).
@@ -554,7 +583,7 @@ void tyrant_trail_push(void* buf, MATRIX* a, MATRIX* b,
         const VECTOR qBand[4] = { loNear, loFar, hiFar, hiNear };
 
         tyrant_trail_camera_setup(true);           // before RotAverage4 #1
-        tyrant_trail_submit(qBand, TY_TRAIL_ALPHA);
+        tyrant_trail_paint(qBand, disp, count);
 
         VECTOR curNear, curFar;                    // segment d's own B blade,
         tyrant_trail_xform(rib_matB(sd), rib_near(sd), &curNear);   // unwobbled
@@ -563,7 +592,7 @@ void tyrant_trail_push(void* buf, MATRIX* a, MATRIX* b,
         const VECTOR qFlare[4] = { loNear, loFar, curFar, curNear };
 
         tyrant_trail_camera_setup(false);          // before RotAverage4 #2
-        tyrant_trail_submit(qFlare, TY_TRAIL_ALPHA);
+        tyrant_trail_paint(qFlare, disp, count);
 
         hiNear = curNear;                          // the flare's blade pair is
         hiFar = curFar;                            // iteration d-1's band partner
@@ -827,8 +856,22 @@ void tyrant_draw_claw_ghosts(void)
         std::memcpy(block + 0x44, &g_matrixScratch, 32);      // copy 0: scaled
     }
 
-    if (ENTITY->has_enter_switch_zone == 0) return;
-    if (g_RoomCameraDataCopy == 0) return;
+    s_tyClawsDue = ENTITY->has_enter_switch_zone != 0 ? ENTITY : nullptr;
+}
+
+// The drawing half of FUN_00421790, queued with the body like the heart: on the
+// claw joint as it is drawn, which is what the two copies above are made from.
+void tyrant_queue_claw_ghosts(void)
+{
+    if (ENTITY->jointsStructs == nullptr || g_RoomCameraDataCopy == 0) return;
+    if (!tyrant_pool_pointer(g_tyClawGhostBlock, 0xf8)) return;
+    char* block = (char*)g_tyClawGhostBlock;
+    MATRIX copies[2] = { *ty_clawWorld(), *ty_clawWorld() };
+    VECTOR scale = {};
+    scale.x = scale.z = g_tyClawScaleA;
+    scale.y = g_tyClawScaleB;
+    ScaleMatrixCols(&copies[0], &scale);
+    g_entityJointPosX = *(int*)((char*)ENTITY->jointsStructs + 0x3f4);
 
     void* spriteSlot = (void*)((char*)&g_spriteAnimSlots[2] +
                                (unsigned int)g_spriteAnimActive * 0x14);
@@ -836,7 +879,7 @@ void tyrant_draw_claw_ghosts(void)
     for (int i = 1; i >= 0; i--) {
         MATRIX view;
         ApplyLVAndMul0Matrix(reinterpret_cast<void*>(static_cast<uintptr_t>(g_RoomCameraDataCopy)),
-                             block + i * 0x7c + 0x44, &view);
+                             &copies[i], &view);
         SetRotAndTransMatrix(&view);
         FUN_00483250(0, 0, 0, *(int*)(block + 0x18 + i * 0x7c), 0, 4, spriteSlot);
     }
@@ -867,8 +910,6 @@ void tyrant_draw_heart(void)
     if (!tyrant_pool_pointer(heart, sizeof(Entity))) return;
     if (!tyrant_pool_pointer((const void*)(uintptr_t)heart->unk_18, 0xb4)) return;
 
-    update_entity_lighting(reinterpret_cast<VECTOR*>(&owner->scaMatrixData.localMatrix.t[0]));
-
     g_tempVar = owner;
     ENTITY = heart;
 
@@ -889,6 +930,25 @@ void tyrant_draw_heart(void)
             if (prev == 0) ew(heart, 0xc4) = 0x15;
         }
     }
+
+    ENTITY = reinterpret_cast<Entity*>(g_tempVar);
+    s_tyHeartDue = owner;                  // tyrant_queue_heart, with the body
+}
+
+// The drawing half of FUN_00425840. The original queued the heart right here, on
+// the joints of the tick before; the port queues it with the body, on the pose the
+// body is drawn in, or it hangs in the air while the Tyrant changes motion.
+void tyrant_queue_heart(void)
+{
+    JointStruct* joints = ENTITY->jointsStructs;
+    if (joints == nullptr || g_RoomCameraDataCopy == 0) return;
+    Entity* heart = reinterpret_cast<Entity*>(static_cast<uintptr_t>(eu(ENTITY, 0x170)));
+    if (!tyrant_pool_pointer(heart, sizeof(Entity))) return;
+    if (!tyrant_pool_pointer((const void*)(uintptr_t)heart->unk_18, 0xb4)) return;
+
+    update_entity_lighting(reinterpret_cast<VECTOR*>(&ENTITY->scaMatrixData.localMatrix.t[0]));
+    g_tempVar = ENTITY;
+    ENTITY = heart;
 
     MATRIX* anchor = reinterpret_cast<MATRIX*>((char*)joints + 0xc0);   // joint 1 world
 
@@ -3288,3 +3348,18 @@ void* DAT_004ba360[4] = {
     /* 2  0x004252c0 */ (void*)player_tyrant_hit_02,
     /* 3  -          */ nullptr
 };
+
+// Port addition: the parts that ride on the Tyrant's joints, called by
+// render_entity while the body's joints hold the pose it is drawn in.
+void Tyrant_DrawFollowers(Entity* e)
+{
+    if (e != s_tyHeartDue && e != s_tyClawsDue) return;
+    Entity* const entity = ENTITY;
+    decltype(g_tempVar) const temp = g_tempVar;
+    ENTITY = e;
+    if (e == s_tyHeartDue && (ty_flags() & 8) == 0) tyrant_queue_heart();
+    if (e == s_tyClawsDue && (ty_flags() & 8) == 0) tyrant_queue_claw_ghosts();
+    s_tyHeartDue = s_tyClawsDue = nullptr;
+    ENTITY = entity;
+    g_tempVar = temp;
+}

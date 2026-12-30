@@ -169,6 +169,8 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   `(17046,-2965,19517)`, turned through normal input, and moved to its side.
   X clipped at 18364 while movement along Z continued to 18761 with Y=-2330.
   This checks grounded rail sliding, not every stair corridor/character.
+- The two laboratory entries below are history: since 2026-12-30 `5:03` and `5:05`
+  share one straight flight and one simulation (docs/STAIR_CLUSTERS.md).
 - `runtime-stairs-lab-up`: walked `5:05`, crossed slot 0 at
   `(3666,-4646,28080)`, applied the authored arrival `(19251,0,6600)` heading
   1024, and loaded `5:03`. Subsequent movement retained Y=0. Laboratory descent
@@ -1376,7 +1378,9 @@ the above. All in `src/game/ModernCamera.cpp`:
   open somebody (`PoorShot`; `KnownPoorShot` names the ones that only go wrong
   after the cut). An authored shot of a conversation gives way after 5 s
   (`kEstablishTicks`). A reading's `[[camera_shot]]` stays until somebody's
-  head leaves it (`ReadingOutgrown`).
+  head leaves it (`ReadingOutgrown`, Tyrants only). A second
+  `[[camera_shot]]` of the same camera is the one while somebody other than
+  the player speaks (`ReverseShot`; Richard in 2:0D).
 - *Where the new shot goes.* `PlaceCine` scores 13 angles, 3 pitches and 2
   distances by who is visible, whose head is cropped, whose face is shown,
   headless backs near the lens (`Looming`) and the side of the talk line. Each
@@ -1426,3 +1430,39 @@ assumptions it works around and the verification are in
 `docs/STAIR_CLUSTERS.md`; the code is `src/game/RoomCluster.cpp` with hooks
 in RoomInit, DoorSystem, EntityCommon, CmdFunctions, RoomEvents and
 ModernStairs.
+
+## Bodies and the follow camera (2026-12-30)
+
+- **See-through bodies.** An enemy between the lens and the player fades instead of
+  filling the picture: `UpdateGhosts` in `ModernCamera.cpp` decides how much,
+  `TmdRenderer.cpp` draws the body in two passes (depth only, then the picture) so
+  its inner sides do not show. Parts around the lens itself are dropped until then.
+- **Knocked down.** The view sinks with a player who lies on the floor
+  (`UpdateDownDrop`); at standing height it looked over them.
+- **Parts that ride on joints.** The original queues the Tyrant's heart and claws
+  during its update, on the joints of the tick before. The port queues them with
+  the body (`Tyrant_DrawFollowers`), on the blended pose, or they hang in the air.
+- **Claw ribbon.** With the follow camera it fades towards its old end and the
+  wrist. The fixed cameras keep the original's even sheet.
+- **Original shots.** `InsideRoom` ends a fixed camera's line of sight at the floor
+  when its target lies below ground; otherwise the shot is taken from under it.
+- **The shot that is judged is the shot that is drawn.** When `InsideRoom` pulls
+  the eye in, `UpdateCutscene` judges from the pulled eye. From behind the wall
+  nobody was "seen" and the player passed for somebody elsewhere, so the whole
+  talk with Barry in the 2F hall (7:03 camera 3) stayed in one shot that cut
+  him at the waist. `CutOff` names that fault: two or more people, one of them
+  only head and shoulders at the bottom of the letterbox.
+
+**Nobody walks through the camera (2026-12-30).** A cinematic shot is never
+placed within 900 units of anybody, and when somebody comes that near to the
+lens the scene cuts at once (`BodyAtLens` in `ModernCamera.cpp`). Seen in the
+dying scene of Barry, 5:02, where Chris walked through the shot.
+
+**Cutscene doubles (2026-12-30).** `em102b`/`em102d` (Barry), `em102c`
+(Rebecca) and `em102e` (Wesker) are the regular models byte for byte with other
+animations, so `SkinnedEntity.cpp` (`kDoubles`) gives them the smooth, lip-synced
+model. The dying Barry (`em102a`), Richard and Enrico have heads of their own,
+rigged like the rest of the cast (`tools/remaster_characters.py`; judge a face
+with `tools/preview_face_rig.py`). Forest and Kenneth are only ever corpses and
+never speak. A model without a jaw is still followed by the camera when it
+speaks (`LipSync::Candidate::still`).

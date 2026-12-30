@@ -183,7 +183,7 @@ const RoomSpace::Field& ReadSpace(unsigned int stage, unsigned int room, unsigne
     s.key = key; s.used = ++s_spaceClock;
     char relative[128], resolved[520], normalized[520];
     snprintf(relative, sizeof(relative), GAME_DATA_ROOT "Stage%X/room%X%02X%u.space",
-             stage + 1, stage + 1, room, variant);
+             stage + 1, stage + 1, ModernLayout_FileRoom(stage, room), variant);
     const char* path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
     s.field.Read(plat_normalize_path(path, normalized, sizeof(normalized)));
     if (s.field.Loaded()) {
@@ -222,11 +222,29 @@ unsigned int Variant() {
     return (g_main_state_flags & MSF_CHAR_VARIANT) ? 1u : 0u;
 }
 
+// The collision records of a room before its walls moved, for the objects that
+// are pushed about in it. Two rooms, as a stair cluster has two loaded.
+struct Authored { const RDT_Boundary* first; unsigned int used; std::vector<RDT_Boundary> records, moved; };
+Authored s_authored[2] = { { NULL, 0, {}, {} }, { NULL, 0, {}, {} } };
+unsigned int s_authoredClock = 0;
+
+Authored& KeepAuthored(const RDT_Boundary* first, const RDT_Boundary* last) {
+    Authored& a = s_authored[0].first == first ? s_authored[0] : s_authored[1].first == first ? s_authored[1]
+                : s_authored[0].used <= s_authored[1].used ? s_authored[0] : s_authored[1];
+    a.first = first;
+    a.used = ++s_authoredClock;
+    a.records.assign(first, last);
+    a.moved = a.records;
+    return a;
+}
+
 // The loaded RDT's collision and walk zones follow the drawn walls.
 void MoveWithWalls(const RoomSpace::Field& space) {
-    if (!space.Loaded()) return;
     RDT_BoundaryHeader* hdr = (RDT_BoundaryHeader*)g_RdtPointer->boundaries;
+    Authored& kept = KeepAuthored(hdr->group[0], hdr->group[4]);
+    if (!space.Loaded()) return;
     const int faces = RoomSpace::MoveBoundaries(space, hdr->group[0], hdr->group[4]);
+    kept.moved.assign(hdr->group[0], hdr->group[4]);
     const int zones = RoomSpace::GrowWalkZones(space, g_RdtPointer->walk_zones);
     dbg_printf("[layout] proportions: %d collision record(s), %d walk zone(s) moved\n", faces, zones);
 }
@@ -259,9 +277,44 @@ void ModernLayout_OnRoomLoaded(void)
     MoveWithWalls(space);
 }
 
+const RDT_Boundary* ModernLayout_AuthoredBoundary(const RDT_Boundary* record)
+{
+    for (const Authored& a : s_authored)
+        if (a.first != NULL && record >= a.first && record < a.first + a.records.size())
+            return &a.records[(size_t)(record - a.first)];
+    return record;
+}
+
+void ModernLayout_BoundarySet(RDT_Boundary* record)
+{
+    for (Authored& a : s_authored) {
+        if (a.first == NULL || record < a.first || record >= a.first + a.records.size()) continue;
+        const size_t index = (size_t)(record - a.first);
+        // Rooms set the same gate again every frame (the fountain, ROOM3050).
+        if (memcmp(&a.records[index], record, sizeof(*record)) != 0) {
+            a.records[index] = a.moved[index] = *record;
+            const RoomSpace::Field& space = ReadSpace(room_file_stage(), g_roomId, Variant());
+            if (space.Loaded()) {
+                std::vector<RDT_Boundary> moved = a.records;
+                RoomSpace::MoveBoundaries(space, moved.data(), moved.data() + moved.size());
+                a.moved[index] = moved[index];
+            }
+        }
+        *record = a.moved[index];
+        return;
+    }
+}
+
 void ModernLayout_SpaceAt(float x, float z, float* dx, float* dz)
 {
     ReadSpace(room_file_stage(), g_roomId, Variant()).At(x, z, dx, dz);
+}
+
+void ModernLayout_Authored(int* x, int* z)
+{
+    float ox, oz;
+    ReadSpace(room_file_stage(), g_roomId, Variant()).Back((float)*x, (float)*z, &ox, &oz);
+    *x = (int)floorf(ox + 0.5f); *z = (int)floorf(oz + 0.5f);
 }
 
 void RoomObject_SpaceShift(const unsigned char* obj, bool omodel, float* dx, float* dz)
@@ -272,12 +325,12 @@ void RoomObject_SpaceShift(const unsigned char* obj, bool omodel, float* dx, flo
     ModernLayout_SpaceAt((float)*(const int*)(obj + 0x34), (float)*(const int*)(obj + 0x3c), dx, dz);
 }
 
-bool ModernLayout_Shot(int camera, float from[3], float to[3])
+bool ModernLayout_Shot(int camera, float from[3], float to[3], int which)
 {
     if (!ModernCamera_Enabled()) return false;
     Read(&s_current, room_file_stage(), g_roomId, Variant());
     for (int i = 0; i < s_current.shots; ++i) {
-        if (s_current.shotCamera[i] != camera) continue;
+        if (s_current.shotCamera[i] != camera || which-- > 0) continue;
         for (int k = 0; k < 3; ++k) {
             from[k] = (float)s_current.shot[i][k];
             to[k] = (float)s_current.shot[i][k + 3];

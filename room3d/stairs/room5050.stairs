@@ -1,0 +1,8 @@
+RE1STAIRS 4
+# One straight flight up to 5:03; between the handrails less the player.
+ramp 3666 0 21800 3666 0 23184 800
+ramp 3666 0 23184 3666 -7600 31184 800
+ramp 3666 -7600 31184 3666 -7600 32700 800
+portal 0 3666 -110 23334 350
+portal 0 3666 -7600 31434 350
+seam 0 7600 shifted 15300 -15326

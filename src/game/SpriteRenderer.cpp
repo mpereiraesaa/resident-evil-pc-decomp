@@ -314,6 +314,15 @@ void FlushSpriteCommandsRange(unsigned int minDepth, unsigned int maxDepth,
         if (cmd->spriteFlags & SPRITE_FLAG_MIRROR_U) { float t = u0; u0 = u1; u1 = t; }
         if (cmd->spriteFlags & SPRITE_FLAG_MIRROR_V) { float t = v0; v0 = v1; v1 = t; }
 
+        if (cmd->sortClass == SPRITE_CLASS_EFFECT && EffectSheet_IsSmooth(texSlot)) {
+            // Half a source texel in from the cell's edge: the filter reaches
+            // that far into the neighbouring cell.
+            const float iu = 0.5f / pageW * (u1 > u0 ? 1.0f : -1.0f);
+            const float iv = 0.5f / pageH * (v1 > v0 ? 1.0f : -1.0f);
+            Marni_DX()->DrawSprite(x, y, w, h, u0 + iu, v0 + iv, u1 - iu, v1 - iv,
+                                   color, srv, MARNI_SAMPLER_LINEAR, MARNI_BLEND_ALPHA);
+            continue;
+        }
         MarniDrawSprite(x, y, w, h, u0, v0, u1, v1, color, srv);
     }
 }

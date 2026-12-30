@@ -9,10 +9,17 @@
 #include "../Globals.h"
 #include "FileLoader.h"
 #include "SpriteRenderer.h"
+#include "ModernFx.h"
+#include "SpriteSmooth.h"
 #include "../marni/MarniDX.h"
 #include "../marni/MarniSystem.h"
 #include <cstdio>
 #include <cstring>
+#include <deque>
+#include <mutex>
+#include <thread>
+#include <utility>
+#include <vector>
 #include "../system/AssetPath.h"
 #include "../DebugPrint.h"
 
@@ -458,6 +465,101 @@ static void blit_effect_tim_at(DWORD* page, const unsigned char* tim,
     }
 }
 
+// Port addition: with the modern effects on, the sheets' 16-colour cells are
+// enlarged through a smooth filter and drawn with linear sampling; stretched
+// over a full-HD view their raw texels read as a pile of squares. The page's
+// logical size stays the original's, so every UV record still applies.
+// Smoothing takes 10-25 ms a sheet, so a worker does it: the original sheet is
+// shown until EffectSheets_Update swaps the smooth one in, a frame or two on.
+static bool s_smoothEffectSheet[256];
+static unsigned int s_effectSheetSerial[256];   // the sheet now in each slot
+
+struct SmoothSheet {
+    int slot;
+    unsigned int serial;
+    int width, height;
+    std::vector<uint32_t> pixels;
+};
+// Never destroyed: the detached worker may outlive the game's own statics.
+struct SmoothSheets {
+    std::mutex lock;
+    std::deque<SmoothSheet> waiting, ready;
+    bool running = false;
+};
+static SmoothSheets& Sheets()
+{
+    static SmoothSheets* sheets = new SmoothSheets;
+    return *sheets;
+}
+
+bool EffectSheet_IsSmooth(int slot)
+{
+    return slot >= 0 && slot < 256 && s_smoothEffectSheet[slot];
+}
+
+static void SmoothSheetWorker(void)
+{
+    SmoothSheets& sheets = Sheets();
+    for (;;) {
+        SmoothSheet sheet;
+        {
+            std::lock_guard<std::mutex> hold(sheets.lock);
+            if (sheets.waiting.empty()) { sheets.running = false; return; }
+            sheet = std::move(sheets.waiting.front());
+            sheets.waiting.pop_front();
+        }
+        std::vector<uint32_t> smooth;
+        SpriteSmooth::Enlarge(sheet.pixels.data(), sheet.width, sheet.height, smooth);
+        sheet.pixels.swap(smooth);
+        std::lock_guard<std::mutex> hold(sheets.lock);
+        sheets.ready.push_back(std::move(sheet));
+    }
+}
+
+// The slot no longer holds the sheet a worker may still be smoothing.
+static void ForgetEffectSheet(int slot)
+{
+    s_effectSheetSerial[slot]++;
+    s_smoothEffectSheet[slot] = false;
+}
+
+// Between frames, when nothing queued refers to the old texture. One upload a
+// frame keeps the cost of a room with many sheets out of any single frame.
+void EffectSheets_Update(void)
+{
+    SmoothSheet sheet;
+    for (;;) {
+        SmoothSheets& sheets = Sheets();
+        std::lock_guard<std::mutex> hold(sheets.lock);
+        if (sheets.ready.empty()) return;
+        sheet = std::move(sheets.ready.front());
+        sheets.ready.pop_front();
+        if (sheet.serial == s_effectSheetSerial[sheet.slot]
+            && g_TexturePageSRV[sheet.slot] != MARNI_NULL_HANDLE) break;
+    }
+    MarniHandle smooth = MARNI_NULL_HANDLE;
+    if (!MarniCreateTexture(sheet.width * SpriteSmooth::kScale, sheet.height * SpriteSmooth::kScale,
+                            32, sheet.pixels.data(), &smooth)) return;
+    if (Marni_DX() != NULL) Marni_DX()->DestroyTexture(g_TexturePageSRV[sheet.slot]);
+    g_TexturePageSRV[sheet.slot] = smooth;
+    s_smoothEffectSheet[sheet.slot] = true;
+}
+
+static void CreateEffectSheet(int slot, int width, int height, const DWORD* rgba)
+{
+    ForgetEffectSheet(slot);
+    MarniCreateTexture(width, height, 32, (void*)rgba, &g_TexturePageSRV[slot]);
+    if (!ModernFx::Enabled()) return;
+    SmoothSheet sheet = { slot, s_effectSheetSerial[slot], width, height,
+                          std::vector<uint32_t>(rgba, rgba + (size_t)width * height) };
+    SmoothSheets& sheets = Sheets();
+    std::lock_guard<std::mutex> hold(sheets.lock);
+    sheets.waiting.push_back(std::move(sheet));
+    if (sheets.running) return;
+    try { std::thread(SmoothSheetWorker).detach(); sheets.running = true; }
+    catch (...) { sheets.waiting.clear(); }   // no thread: the original sheet stays
+}
+
 static void load_effect_sprites(void)
 {
     // The room's esp sprites use sheet slots 8-11 (the weapon FX hold 0-7),
@@ -465,6 +567,7 @@ static void load_effect_sprites(void)
     // plus the per-row variant pages at 152..167 (see below).
     for (int i = 0; i < 4; i++) {
         int slot = 11 + i;
+        ForgetEffectSheet(slot);
         if (g_TexturePageSRV[slot] != MARNI_NULL_HANDLE) {
             if (Marni_DX() != NULL) Marni_DX()->DestroyTexture(g_TexturePageSRV[slot]);
             g_TexturePageSRV[slot] = MARNI_NULL_HANDLE;
@@ -472,6 +575,7 @@ static void load_effect_sprites(void)
     }
     for (int i = 0; i < 16; i++) {
         int slot = 152 + i;
+        ForgetEffectSheet(slot);
         if (g_TexturePageSRV[slot] != MARNI_NULL_HANDLE) {
             if (Marni_DX() != NULL) Marni_DX()->DestroyTexture(g_TexturePageSRV[slot]);
             g_TexturePageSRV[slot] = MARNI_NULL_HANDLE;
@@ -532,7 +636,7 @@ static void load_effect_sprites(void)
             if (s_pageBuffer[i][px] != 0) { hasContent = true; break; }
         }
         if (hasContent) {
-            MarniCreateTexture(256, 256, 32, s_pageBuffer[i], &g_TexturePageSRV[slot]);
+            CreateEffectSheet(slot, 256, 256, s_pageBuffer[i]);
             g_TexturePageWidth[slot] = 256;
             g_TexturePageHeight[slot] = 256;
             g_TexturePageBpp[slot] = 16;
@@ -570,7 +674,7 @@ static void load_effect_sprites(void)
             }
             if (hasContent) {
                 int slot = 152 + i * 4 + (int)row - 1;
-                MarniCreateTexture(256, 256, 32, s_pageBuffer[i], &g_TexturePageSRV[slot]);
+                CreateEffectSheet(slot, 256, 256, s_pageBuffer[i]);
                 g_TexturePageWidth[slot] = 256;
                 g_TexturePageHeight[slot] = 256;
                 g_TexturePageBpp[slot] = 16;
@@ -696,11 +800,18 @@ static int BakeWeaponSheetFromPage(int slot, const char* pageName)
     }
 
     int srvSlot = 3 + slot;
+    // Port: every room load bakes these again, mostly with the same palette.
+    static unsigned int s_baked[8];
+    unsigned int hash = 2166136261u ^ height;
+    for (int i = 0; i < 256 * height; i++) hash = (hash ^ rgba[i]) * 16777619u;
+    if (g_TexturePageSRV[srvSlot] != MARNI_NULL_HANDLE && s_baked[slot] == hash
+        && ModernFx::Enabled()) return 1;
+    s_baked[slot] = hash;
     if (g_TexturePageSRV[srvSlot] != MARNI_NULL_HANDLE) {
         if (Marni_DX() != NULL) Marni_DX()->DestroyTexture(g_TexturePageSRV[srvSlot]);
         g_TexturePageSRV[srvSlot] = MARNI_NULL_HANDLE;
     }
-    MarniCreateTexture(256, height, 32, rgba, &g_TexturePageSRV[srvSlot]);
+    CreateEffectSheet(srvSlot, 256, height, rgba);
     g_TexturePageWidth[srvSlot] = 256;
     g_TexturePageHeight[srvSlot] = height;
     g_TexturePageBpp[srvSlot] = 8;

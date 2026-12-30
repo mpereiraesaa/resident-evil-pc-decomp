@@ -59,7 +59,20 @@ int main(int argc,char** argv) {
             else if (sscanf(line,"portal %d %f %f %f %f",&slot,&p.x,&p.y,&p.z,&radius)==5) portals.push_back(p);
         }
         fclose(f); printf("%s: %zu ramps, %zu portals\n",argv[i],ramps.size(),portals.size());
-        CHECK(portals.size()>=2);
+        CHECK(!portals.empty());
+        // The hall is one model with one portal: both ways between it and each
+        // end of the route (the foot of the central flight, the two galleries).
+        if (portals.size()==1) {
+            int ends=0;
+            for (const Ramp& r:ramps) for (const Vec3& e:{r.a,r.b}) {
+                bool shared=false;
+                for (const Ramp& o:ramps) if (&o!=&r) for (const Vec3& q:{o.a,o.b}) shared=shared || (Plan(q,e)<1 && fabsf(q.y-e.y)<1);
+                if (shared || Plan(e,portals[0])<1000 || fabsf(e.y-portals[0].y)<1000) continue;
+                ++ends;
+                if (Walk(ramps,portals[0],e) || Walk(ramps,e,portals[0])) return 1;
+            }
+            printf("  %d ends walked\n",ends); CHECK(ends>=2);
+        }
         for (const Vec3& a:portals) for (const Vec3& b:portals) if (Plan(a,b)>1)
             for (float dx:{-400.f,0.f,400.f}) for (float dz:{-400.f,0.f,400.f}) {
                 Vec3 from={a.x+dx,a.y,a.z+dz};

@@ -850,7 +850,7 @@ namespace {
 struct WallShift { Entity* ent; int stage, room; float x, z; };
 WallShift s_shift[31];
 const float kHandLength = 90.0f;    // past the last joint's origin
-const float kMostShift = 650.0f;
+const float kMostShift = 800.0f;
 
 WallShift& ShiftOf(const Entity* e) {
     const bool enemy = e >= g_EnemiesList && e < g_EnemiesList + 30;
@@ -891,7 +891,7 @@ void FitToWalls(Entity* e, Slot& s, int n) {
     }
     const float size = std::sqrt(x * x + z * z);
     if (size > kMostShift) { x *= kMostShift / size; z *= kMostShift / size; }
-    const float rate = size * size > shift.x * shift.x + shift.z * shift.z ? 0.6f : 0.12f;
+    const float rate = size * size > shift.x * shift.x + shift.z * shift.z ? 0.85f : 0.12f;
     shift.x += (x - shift.x) * rate; shift.z += (z - shift.z) * rate;
     if (std::fabs(shift.x) + std::fabs(shift.z) < 2.0f) { shift.x = shift.z = 0; return; }
     for (int j = 0; j < n; ++j) {
@@ -906,6 +906,33 @@ void ModernPose_WallShift(const Entity* e, float out[2]) {
     const WallShift& shift = ShiftOf(e);
     const bool here = shift.ent == e && shift.stage == g_stageId && shift.room == g_roomId;
     out[0] = here ? shift.x : 0; out[1] = here ? shift.z : 0;
+}
+
+// The joints of the last picture, for the play session's limb meter: the
+// game's own matrices are a tick ahead of it, or many when drawing is skipped.
+namespace {
+struct Drawn { const Entity* ent; int stage, room, n; float body[3], joint[20][3]; };
+Drawn s_drawn[31];
+Drawn& DrawnOf(const Entity* e) {
+    const bool enemy = e >= g_EnemiesList && e < g_EnemiesList + 30;
+    return s_drawn[enemy ? (int)(e - g_EnemiesList) : 30];
+}
+void KeepDrawn(const Entity* e, int n) {
+    Drawn& d = DrawnOf(e);
+    d.ent = e; d.stage = g_stageId; d.room = g_roomId; d.n = n < 20 ? n : 20;
+    for (int k = 0; k < 3; ++k) d.body[k] = (float)e->scaMatrixData.localMatrix.t[k];
+    for (int j = 0; j < d.n; ++j)
+        for (int k = 0; k < 3; ++k) d.joint[j][k] = (float)e->jointsStructs[j].world.t[k];
+}
+} // namespace
+
+int ModernPose_DrawnJoints(const Entity* e, float body[3], float joints[20][3]) {
+    Drawn& d = DrawnOf(e);
+    if (d.ent != e || d.stage != g_stageId || d.room != g_roomId) return 0;
+    std::memcpy(body, d.body, sizeof d.body);
+    std::memcpy(joints, d.joint, sizeof d.joint);
+    d.ent = nullptr;                    // each picture counts once
+    return d.n;
 }
 
 void ModernPose_Push(Entity* e) {
@@ -985,6 +1012,7 @@ void ModernPose_Push(Entity* e) {
     }
     static const bool fit = Enabled("RE1_WALL_FIT");
     if (fit && !s.rag.active) FitToWalls(e, s, n);
+    KeepDrawn(e, n);
     s.locoAnim = locomotion;
     s.prevGame = game;
     for (int j = 0; j < n; ++j) s.prevWorld[j] = T(s.saved[j]);

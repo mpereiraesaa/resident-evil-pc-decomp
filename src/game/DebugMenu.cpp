@@ -182,6 +182,7 @@ static int           s_dbgFlagBit = 0;          // flag editor: selected bit, AB
 static int           s_dbgPrevKeys = 0;         // edge-detect sample of the previous frame
 static int           s_dbgPrevF1 = 0;           // edge-detect sample of F1 across open/close
 static int           s_dbgRoomChangeArmed = 0;  // set on confirm, consumed by the game_loop hook
+static bool s_dbgPlaceAtDoor = true;    // false: the record carries the arrival
 static int           s_dbgRestoreVariant = 0;   // SCENARIO_FLAG_STAGE_VARIANT was cleared for the transition
 static unsigned char s_dbgDoorRecord[0x18];     // synthetic door record (must outlive the transition)
 
@@ -377,7 +378,10 @@ static void DebugRoomSkipInvalid(int dir)
     }
 }
 
-static void DebugRoomChange_Trigger(void)
+// at: x, z and angle of the arrival, written into the door record as a door of
+// the game does, so that the room's own script can still place the player
+// afterwards; NULL looks for a door once the room is loaded.
+static void DebugRoomChange_Trigger(const int* at = NULL)
 {
     int stage = s_dbgStage;
 
@@ -402,6 +406,12 @@ static void DebugRoomChange_Trigger(void)
     s_dbgDoorRecord[0x0B] = 0;      // entry camera 0; no camera-only (0x80) / silent (0x40) flags
     s_dbgDoorRecord[0x16] = 0xFF;   // no key item
 
+    if (at != NULL) {
+        *(short*)(s_dbgDoorRecord + 0x0E) = (short)at[0];
+        *(short*)(s_dbgDoorRecord + 0x12) = (short)at[1];
+        *(short*)(s_dbgDoorRecord + 0x14) = (short)at[2];
+    }
+
     // room_transition_load adds 5 to stages 0/1 when
     // SCENARIO_FLAG_STAGE_VARIANT is set (the return-mansion remap). Clear it
     // for the transition and restore it once the destination room is loaded
@@ -413,6 +423,7 @@ static void DebugRoomChange_Trigger(void)
     }
 
     s_dbgRoomChangeArmed = 1;
+    s_dbgPlaceAtDoor = at == NULL;
 
     // The door handoff, identical to door_begin_transition (0x0041b59c):
     // instant full-screen black rect, one frame of sleep, then StMask.
@@ -449,12 +460,12 @@ static void DebugRoomChange_Trigger(void)
 // Port addition for the RE1_QA autopilot (QaMode.cpp): change to (stage
 // index, room) exactly as the menu's ROOM CHANGE does. False when the room has
 // no valid RDT.
-bool DebugRoomChange_Request(int stage, int room)
+bool DebugRoomChange_Request(int stage, int room, const int* at)
 {
     if (stage < 0 || stage >= DBG_STAGE_COUNT || !DebugRoomSelectable(stage, room)) return false;
     s_dbgStage = stage;
     s_dbgRoom = room;
-    DebugRoomChange_Trigger();
+    DebugRoomChange_Trigger(at);
     return true;
 }
 
@@ -568,6 +579,7 @@ void DebugRoomChange_ApplyPendingPlacement(void)
         Flg_on((int)g_ScenarioFlags, SCENARIO_FLAG_STAGE_VARIANT);
         s_dbgRestoreVariant = 0;
     }
+    if (!s_dbgPlaceAtDoor) return;      // the record said where
 
     unsigned char* table = g_RoomActionTable;
     unsigned char* tail  = (unsigned char*)g_RoomActionTail;

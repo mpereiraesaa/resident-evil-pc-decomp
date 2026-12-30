@@ -33,5 +33,8 @@ bool ModernPose_BodyCentre(const Entity* e, float out[3]);
 
 // How far this actor is drawn from its place to keep arms out of the walls.
 void ModernPose_WallShift(const Entity* e, float out[2]);
+// The joints and body centre of the last picture, once per picture; the count,
+// 0 when nothing new was drawn.
+int ModernPose_DrawnJoints(const Entity* e, float body[3], float joints[20][3]);
 
 void ModernPose_Reset(void);       // room change

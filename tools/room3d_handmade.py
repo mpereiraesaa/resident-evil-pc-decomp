@@ -472,6 +472,53 @@ def balustrade(mesh, start, end, side=None, newels=(True, True), height=950, mat
             newel_post(mesh, pos[0], pos[1], pos[2], height, material)
 
 
+def stair_rail(mesh, line, height, material, newels=(True, True), feet=None, spacing=320, style=None,
+               string=None, clear=60, string_material=None):
+    """The rail of a whole flight, one piece however many flights it is built
+    of: `line` is [(x, y, z), ...], the line of the tread noses from the foot
+    newel to the head newel, so nothing on it cuts into a tread. On a closed
+    `string` board that many units deep (None: a board of its own is there),
+    whose top stands `clear` over the noses. `feet` are the floors the two
+    newels stand on: a newel is as tall as the rail that meets it there."""
+    scale = max(0.7, min(1.4, height / 950.0))
+    shoe = 60 * scale
+    pieces = [(a, b) for a, b in zip(line, line[1:]) if math.hypot(b[0] - a[0], b[2] - a[2]) >= 1]
+    if not pieces:
+        return
+    for a, b in pieces:
+        if string:
+            sloped_bar(mesh, a, b, 75, clear, clear + string, string_material or material)
+        sloped_bar(mesh, a, b, 60 * scale, clear + shoe, shoe, material)
+        sloped_bar(mesh, a, b, 75 * scale, height, 70 * scale, material)
+        sloped_bar(mesh, a, b, 50 * scale, height - 70 * scale, 30 * scale, material)
+    runs = [math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in pieces]
+    total = sum(runs)
+    count = max(2, round(total / spacing))
+    for i in range(1, count):
+        s, k = total * i / count, 0
+        while k < len(runs) - 1 and s > runs[k]:
+            s -= runs[k]
+            k += 1
+        (a, b), f = pieces[k], s / runs[k]
+        x, y, z = (a[j] + (b[j] - a[j]) * f for j in range(3))
+        post = height - clear - shoe - 90 * scale
+        if style == "turned":
+            import room3d_furniture
+            room3d_furniture.vase_baluster(mesh, x, y - clear - shoe, z, post, material, scale)
+        else:
+            baluster(mesh, x, y - clear - shoe, z, post, material, scale)
+    for (x, y, z), flag, foot in ((line[0], newels[0], feet and feet[0]), (line[-1], newels[1], feet and feet[1])):
+        if not flag:
+            continue
+        foot = y if foot is None else foot
+        tall = foot - y + height
+        if style == "turned":
+            import room3d_furniture
+            room3d_furniture.panelled_newel(mesh, x, foot, z, tall + 120, material, size=130)
+        else:
+            newel_post(mesh, x, foot, z, tall, material)
+
+
 def door(mesh, x0, x1, z, top, material, face, frame_depth=110, floor=0, frame="wood"):
     """Door panel recessed into a wall running along X; `face` is the room side."""
     inner = z + face * 70

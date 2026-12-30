@@ -1,3 +1,4 @@
 # 2F bedroom: authored fixture/window sources from its room reading.
 inherit = "_MANSION"
 source = "ROOM2090"
+lamp_gain = 6.0

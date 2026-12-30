@@ -387,7 +387,10 @@ std::shared_ptr<ReplacementMesh> LoadReplacementMesh(const char* filename)
             mesh->elements = fileElements;
         }
     } catch (const std::bad_alloc&) {
+        // says nothing about the file: do not remember it as a bad one
         mesh->valid = false;
+        mesh->parts = std::array<ReplacementPart, 16>();
+        return mesh;
     }
     if (!mesh->valid) { mesh->parts = std::array<ReplacementPart, 16>(); }
     std::lock_guard<std::mutex> hold(s_replacementLock);

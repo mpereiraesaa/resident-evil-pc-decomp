@@ -1,3 +1,4 @@
 # Front lesson room: authored fixture/window sources from its room reading.
 inherit = "_MANSION"
 source = "ROOM20B0"
+lamp_gain = 5.7

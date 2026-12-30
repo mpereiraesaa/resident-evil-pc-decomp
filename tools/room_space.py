@@ -42,6 +42,7 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from room3d_storage import atomic_copy2  # noqa: E402
+from world_map import commands  # noqa: E402
 
 TOOL = ROOT / "build/room3d-space"
 INSTALLED = ROOT / "assets/room3d"
@@ -199,6 +200,9 @@ def wall_samples(room, level, options):
             back = np.cos(turn - value) < -0.3
             if back.any():
                 behind[mine] = cast(points[mine, :2], -points[mine, 2:4], fronts[back], 12000.0)[0]
+    # `held`: plan boxes whose walls stay, for what another storey has behind them
+    for x0, z0, x1, z1 in options.get("held", ()):
+        behind[(points[:, 0] >= x0) & (points[:, 0] <= x1) & (points[:, 1] >= z0) & (points[:, 1] <= z1)] = 0
     return np.column_stack([points, width, behind, weights]), segments
 
 
@@ -485,7 +489,7 @@ def build(stem, workers=3):
     if not stretched:                       # a .layout stretch is applied first in the game
         solid = ((rows[:, 9] & 0x300) != 0) & np.isin(rows[:, 8] & 0xFF, (1, 3, 5))
         rows = np.unique(rows[solid], axis=0)
-        placed = reach_walls(moved, rows)
+        placed = keep_ladders(rows, reach_walls(moved, rows), ladders(stem))
         with open(space, "a") as f:
             for row, to in zip(rows, placed):
                 if (to != row[4:8]).any():
@@ -502,6 +506,22 @@ def collision(stem, field):
     rows = np.array([[int(v) for v in line.split()[1:]] for line in text.splitlines() if line.startswith("box")])
     layout = INSTALLED / f"Stage{stem[4]}" / f"{stem}.layout"
     return rows.reshape(-1, 10), layout.exists() and "_x " in layout.read_text()
+
+
+def ladders(stem):
+    """The points people walk to before they climb: action zones of kind 0x0C."""
+    rdt = ROOT / f"assets/USA/Stage{stem[4]}/{stem.upper()}.RDT"
+    return [struct.unpack_from("<2H", a, 13) for op, a in commands(rdt) if op == 0x0D and a[9] == 0x0C]
+
+
+def keep_ladders(rows, placed, points):
+    """A box that holds a ladder stays where it was: the climb starts within 900
+    units of the point inside it and ends a fixed way beyond, so a face moved
+    towards the people leaves them walking against it for ever."""
+    for row, to in zip(rows, placed):
+        if any(row[0] <= x <= row[2] and row[1] <= z <= row[3] for x, z in points):
+            to[:] = row[:4]
+    return placed
 
 
 def body_obstacles(room, low, shape, step):
@@ -602,7 +622,7 @@ def pushables(stem):
             record = data[int(match[1], 16):int(match[1], 16) + 28]
             x, _, z = struct.unpack_from("<3h", record, 4)
             size_x, size_z = struct.unpack_from("<2h", record, 24)
-            if record[2] & 0x33 == 1 and size_x and size_z:      # cmd_omodel_set: solid, free to move
+            if record[2] & 0x23 == 1 and size_x and size_z:      # cmd_omodel_set: solid, free to move
                 found.add((record[1], (x, z), (size_x / 2, size_z / 2)))
         at += size
     return sorted(found)

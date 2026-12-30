@@ -143,6 +143,7 @@ top = -1600
 steps = 4
 tread_material = "wood"
 string = true
+string_height = 460   # over the noses (400 risers): at 250 the steps stuck out over the board
 rails = [{ side = "north" }]
 [[slab]]            # landing before the door
 box = [8790, 1800, 9990, 4280]

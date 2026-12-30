@@ -4,6 +4,7 @@
 # wall lamp at the stool end is a cold blue-white (RC1113). The orb is stone, not a lamp.
 inherit = "_MANSION"
 source = "ROOM1110"
+lamp_gain = 1.5
 ambient = [0.036, 0.042, 0.046]
 exposure = 1.55
 fog = [0.000003, 0.030, 0.034, 0.038, 0.015]

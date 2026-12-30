@@ -1,0 +1,29 @@
+"""Installing a room must not fill the disk with old backups and build folders."""
+import tempfile
+import unittest
+from pathlib import Path
+
+import room
+
+
+class RoomTidy(unittest.TestCase):
+    def test_keeps_only_the_latest_backup_of_that_room(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work, backups = Path(folder, "rooms"), Path(folder, "backups")
+            for path in (work / "room1050/mods", work / "room1060", backups / "room1050-20261228-110619",
+                         backups / "room1050-20261230-080041", backups / "room1050-20261229-150428",
+                         backups / "room1060-20261228-110619", backups / "before-relight-20261230"):
+                path.mkdir(parents=True)
+            room.tidy("ROOM1050", work, backups)
+            self.assertEqual([p.name for p in work.iterdir()], ["room1060"])
+            self.assertEqual(sorted(p.name for p in backups.iterdir()),
+                             ["before-relight-20261230", "room1050-20261230-080041", "room1060-20261228-110619"])
+
+    def test_nothing_to_tidy(self):
+        with tempfile.TemporaryDirectory() as folder:
+            room.tidy("ROOM1050", Path(folder, "rooms"), Path(folder, "backups"))
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

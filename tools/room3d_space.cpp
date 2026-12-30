@@ -8,6 +8,7 @@
 // room3d-space dump  <in.r1m> <out.bin>
 // room3d-space check <room.rdt> <field.space>
 // room3d-space apply <in.r1m> <field.space> <out.r1m> [--workers N]
+//   a field of "-" moves nothing: the room only gets its lighting baked again
 #define main room3d_pack_main
 #include "room3d_pack.cpp"
 #undef main
@@ -62,7 +63,7 @@ int Apply(const char* in, const char* fieldPath, const char* out, unsigned int w
     RoomParse room;
     Field field;
     if (!ReadPackedRoom(in, &room)) { fprintf(stderr, "cannot read %s\n", in); return 1; }
-    if (!field.Read(fieldPath)) { fprintf(stderr, "cannot read %s\n", fieldPath); return 1; }
+    if (strcmp(fieldPath, "-") != 0 && !field.Read(fieldPath)) { fprintf(stderr, "cannot read %s\n", fieldPath); return 1; }
     for (Triangle& t : room.triangles) for (int k = 0; k < 3; ++k) {
         float d[2];
         field.At(t.v[k].x, t.v[k].z, &d[0], &d[1]);
@@ -73,7 +74,7 @@ int Apply(const char* in, const char* fieldPath, const char* out, unsigned int w
         field.At(0.5f * (b.min[0] + b.max[0]), 0.5f * (b.min[2] + b.max[2]), &d[0], &d[1]);
         b.min[0] += d[0]; b.max[0] += d[0]; b.min[2] += d[1]; b.max[2] += d[1];
     }
-    room.lightsRig = MoveLights(room.lightsRig, field);
+    if (field.Loaded()) room.lightsRig = MoveLights(room.lightsRig, field);   // unmoved: keep the text as authored
     ModernLight::BakeResult result;
     bool baked = false;
     const bool wanted = room.bake != nullptr;
@@ -88,10 +89,12 @@ int Apply(const char* in, const char* fieldPath, const char* out, unsigned int w
             ModernLight::BakeTriangle item;
             item.material = (unsigned int)t.material;
             // the same casters as tools/room3d_pack.cpp
-            item.caster = m.opacity >= 1 && !(strstr(m.name, "glass") || strstr(m.name, "glow") || strncmp(m.name, "forest", 6) == 0 || strcmp(m.name, "soot.open") == 0 || strncmp(m.name, "water", 5) == 0 || m.surface[3] > 0);
+            item.caster = m.opacity >= 1 && !(strstr(m.name, "glass") || strstr(m.name, "glow") || strstr(m.name, ".lamp") || strncmp(m.name, "forest", 6) == 0 || strcmp(m.name, "soot.open") == 0 || strncmp(m.name, "water", 5) == 0 || m.surface[3] > 0);
             for (int k = 0; k < 3; ++k) item.p[k] = { t.v[k].x, t.v[k].y, t.v[k].z };
+            item.shell = t.shell;
             input.triangles.push_back(item);
         }
+        ModernLight::dropLampBodies(input);
         std::atomic<unsigned int> generation(1);
         baked = ModernLight::bakeLighting(input, generation, 1, result) && !result.failed;
     }

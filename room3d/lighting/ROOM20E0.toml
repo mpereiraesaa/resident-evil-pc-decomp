@@ -7,6 +7,7 @@
 # fall short and soft on the wall.
 inherit = "_CORRIDOR"
 source = "ROOM20E0"
+lamp_gain = 5.5
 ambient = [0.014, 0.013, 0.007]
 exposure = 1.0
 fog = [0.000002, 0.025, 0.030, 0.024, 0.0]

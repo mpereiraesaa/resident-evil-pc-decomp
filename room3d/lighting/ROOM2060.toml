@@ -1,3 +1,4 @@
 # Small library: authored fixture/window sources from its room reading.
 inherit = "_MANSION"
 source = "ROOM2060"
+lamp_gain = 5.0

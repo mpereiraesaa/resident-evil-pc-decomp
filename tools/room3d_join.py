@@ -6,6 +6,7 @@ model whichever room the player is in. Works on the exported files
 (room.obj, .mtl, .cameras, .lights) before they are packed."""
 from pathlib import Path
 
+from room3d_modern_lighting import lamp_gain, raise_lamps
 from room3d_storage import atomic_copy2, atomic_write_text
 
 
@@ -89,7 +90,7 @@ def join_lights(own, other, at):
             lines.append(" ".join(["light", *_moved(words[1:4], at), *words[4:]]))
         elif words and words[0] == "spot":
             lines.append(" ".join(["spot", str(int(words[1]) + first), *words[2:]]))
-    return "\n".join(lines) + "\n"
+    return raise_lamps("\n".join(lines) + "\n", lamp_gain(own), (first, lamp_gain(other)))
 
 
 def join_room(folder, name, other_folder, other_name, at, cameras):

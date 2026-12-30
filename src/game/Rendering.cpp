@@ -812,6 +812,7 @@ void ResetSpriteQueue(void)
 {
     g_pendingSpriteCount = 0;
     SpriteQueue_Reset();
+    EffectSheets_Update();   // port-only
     TmdQueue_Reset();
 }
 

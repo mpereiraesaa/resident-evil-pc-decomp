@@ -384,9 +384,8 @@ static_assert(sizeof(ScaMatrixData) == 0x50, "ScaMatrixData size mismatch");
 #define ROOM_UNDERGROUND_SAVE_ROOM      0x0e
 #define ROOM_BOULDER_2_PASSAGE          0x0f
 #define ROOM_ELEVATOR_TO_LABORATORY     0x10 // fountain's elevator to laboratory
-#define ROOM_SCRAPPED_HELIPORT          0x11 // dev leftover, never used: stub heliport RDT (ROOM3110.RDT, also present in the PS1
-                                             // version). The shipped heliport is ROOM_HELIPORT. Special-cased in Room.cpp because its
-                                             // stub RDT has no masks/models and its bg must bypass the cache (see room3110 memory note)
+#define ROOM_HELIPORT_END               0x11 // the blast that ends the heliport Tyrant (ROOM3110.RDT, a stub without masks or models).
+                                             // Special-cased in Room.cpp because its bg must bypass the cache
 
 // Stage 4 (Guardhouse)
 #define ROOM_GUARDHOUSE_ENTRY           0x00

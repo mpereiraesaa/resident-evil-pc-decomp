@@ -1755,6 +1755,7 @@ int cmd_boundary_set(void)
     boundary[3] = scd_read_u16(0); g_ScdOpcodes += 2;
     boundary[0] = scd_read_u16(0); g_ScdOpcodes += 2;
     boundary[1] = scd_read_u16(0); g_ScdOpcodes += 2;
+    ModernLayout_BoundarySet((RDT_Boundary*)boundary);      // port addition: widened rooms
     return 1;
 }
 

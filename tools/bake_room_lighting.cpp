@@ -44,7 +44,7 @@ static BakeInput load(const std::string& path,const std::string& rig,const std::
             std::vector<size_t> face;std::string token;
             while(row>>token){long v=std::stol(token.substr(0,token.find('/')));long index=v>0?v-1:(long)positions.size()+v;if(!v||index<0||(size_t)index>=positions.size())throw std::runtime_error("invalid face index");face.push_back((size_t)index);}
             if(face.size()<3)throw std::runtime_error("short face");unsigned int index=(unsigned int)materialIndex(materials,current);
-            const bool caster=materials[index].opacity>=1 && current.find("glass")==std::string::npos && current.find("glow")==std::string::npos && !materials[index].emissive;
+            const bool caster=materials[index].opacity>=1 && current.find("glass")==std::string::npos && current.find("glow")==std::string::npos && current.find(".lamp")==std::string::npos && !materials[index].emissive;
             for(size_t i=1;i+1<face.size();++i){if(input.triangles.size()>=200000)throw std::runtime_error("triangle limit");input.triangles.push_back({{positions[face[0]],positions[face[i]],positions[face[i+1]]},index,caster});}
         }
     }

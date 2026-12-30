@@ -795,6 +795,15 @@ class DiningDetailTests(unittest.TestCase):
         # The arch's crown, on the surround's face, at the opening's middle.
         self.assertTrue(any(abs(y + 1340) < 1 and abs(z - 5400) < 1 and x > 2200 for x, y, z in verts))
 
+    def test_a_round_arch_keeps_its_curve_on_both_sides(self):
+        _, mesh = build(self.FIRE.replace('spring = -1140', 'spring = -840'))      # half a circle of radius 500
+        self.assertNotIn('open-edges', self.audit_mesh(mesh)['object.0']['failures'])
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        rim = {round(z) for x, y, z in verts if x > 2200 and -1339 < y < -841 and
+               abs(math.hypot(z - 5400, y + 840) - 500) < 2}
+        self.assertEqual(len(rim), 14)                            # seven points between crown and spring, twice
+        self.assertEqual({10800 - z for z in rim}, rim)
+
     def test_a_vase_on_its_stand_and_a_dining_chair_are_closed(self):
         _, mesh = build('[[object]]\nkind = "vase"\nat = [4000, 5000]\n'
                         '[[object]]\nkind = "chair"\nstyle = "dining"\nat = [5500, 5000]\nfacing = "north"\n')

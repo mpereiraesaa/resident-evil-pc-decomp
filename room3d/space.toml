@@ -34,3 +34,8 @@ shift = [1650, 7032]
 [room.701]
 same_as = "601"
 shift = [1650, 7032]
+[room.505]
+held = [[2200, 20250, 2450, 31300]]   # the flight's west wall: 5:03's walkway runs above it
+[room.503]          # the same for the laboratory flight, held by 5:05
+same_as = "505"
+shift = [15300, -15326]

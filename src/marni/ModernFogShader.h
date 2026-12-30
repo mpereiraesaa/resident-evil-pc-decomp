@@ -2,6 +2,37 @@
 // Material lighting, extinction, ambient fog and optical coronas stay forward.
 #pragma once
 #include "ModernLightingShader.h"
+inline std::string ModernOcclusion(){return R"(
+// Occlusion per pixel from the depth of the frame: corners, the joint of a
+// step, the floor under furniture and feet. World positions, so its reach
+// (MF_REACH units, about two thirds of a metre) does not depend on the camera.
+#define MF_REACH 1100.0
+float mfOcclusion(F2 uv,float depth){
+ F2 texel=F2(1,1)/mlPipeline.yz;F3 centre=mfWorld(uv,depth);
+ F2 dx=F2(texel.x,0),dy=F2(0,texel.y);
+ F3 right=mfWorld(uv+dx,MF_DEPTH(uv+dx))-centre,left=centre-mfWorld(uv-dx,MF_DEPTH(uv-dx));
+ F3 down=mfWorld(uv+dy,MF_DEPTH(uv+dy))-centre,up=centre-mfWorld(uv-dy,MF_DEPTH(uv-dy));
+ F3 across=dot(right,right)<dot(left,left)?right:left,along=dot(down,down)<dot(up,up)?down:up;
+ F3 normal=cross(across,along);normal/=max(length(normal),1e-6);
+ F3 eye=mlCamera[0].xyz-centre;if(dot(normal,eye)<0.0)normal=-normal;
+ float z=depth*131071.0+1.0;
+ float reach=min(MF_REACH*abs(mlScreen.x)/z*texel.x,.22);              // of the frame's width
+ float aspect=mlPipeline.y/mlPipeline.z;
+ F2 pixel=floor(uv*mlPipeline.yz);
+ float noise=52.9829189*frac1(dot(pixel,F2(.06711056,.00583715)));noise=frac1(noise);
+ float sum=0.0;
+ for(int k=0;k<20;++k){
+  float radius=(float(k)+.5+.5*noise)/20.5;float angle=float(k)*2.399963+noise*6.283185;
+  F2 at=uv+F2(cos(angle),sin(angle)*aspect)*radius*radius*reach;
+  if(at.x<=0.0||at.y<=0.0||at.x>=1.0||at.y>=1.0)continue;
+  float other=MF_DEPTH(at);if(other>=.999999)continue;
+  F3 v=mfWorld(at,other)-centre;float d2=dot(v,v);
+  float near=max(1.0-d2/(MF_REACH*MF_REACH),0.0);
+  sum+=near*max(dot(v,normal)/sqrt(d2+1.0)-.06,0.0);
+ }
+ return max(1.0-sum*(3.4/20.0),.25);
+}
+)";}
 inline std::string ModernFogCommon(bool gl) {
  return std::string(R"(
 F3 mfWorld(F2 uv,float depth){
@@ -34,21 +65,21 @@ float4 main(In i):SV_Target{float2 sampleUv=mfLowUv(i.uv);float depth=fogDepth.S
 }
 inline std::string ModernFogCompositePS(bool gl,bool uniformBlock=false){
  std::string s=(gl?"#version 330 core\n":"")+ModernLightingShader(gl,uniformBlock)+ModernFogCommon(gl);
- s+=gl?R"(
+ s+=gl?std::string(R"(
 uniform sampler2D fogScene,fogDepth,fogImage;in vec2 uv;out vec4 color;
 #define MF_SCENE(q) textureLod(fogScene,q,0.0)
 #define MF_DEPTH(q) textureLod(fogDepth,q,0.0).r
 #define MF_LOW(q) textureLod(fogImage,q,0.0)
-void main(){
-)":R"(
+#define frac1(x) fract(x)
+)")+ModernOcclusion()+"void main(){\n":std::string(R"(
 Texture2D fogScene:register(t0),fogDepth:register(t2),fogImage:register(t3);
 SamplerState fogSampler:register(s0);
 #define MF_SCENE(q) fogScene.SampleLevel(fogSampler,q,0)
 #define MF_DEPTH(q) fogDepth.SampleLevel(fogSampler,q,0).r
 #define MF_LOW(q) fogImage.SampleLevel(fogSampler,q,0)
+#define frac1(x) frac(x)
 struct In{float4 pos:SV_Position;float2 uv:TEXCOORD0;};
-float4 main(In i):SV_Target{float2 uv=i.uv;
-)";
+)")+ModernOcclusion()+"float4 main(In i):SV_Target{float2 uv=i.uv;\n";
  s+=R"(
  F4 original=MF_SCENE(uv);float depth=MF_DEPTH(uv);F3 scatter=F3(0,0,0);
  // Reciprocal view depth is affine on a perspective-projected plane. Prepare
@@ -81,7 +112,12 @@ float4 main(In i):SV_Target{float2 uv=i.uv;
   // the reduced depth samples. Its original marches remain the exact fallback.
   if(weights>.00001)scatter/=weights;else scatter=mfScatter(uv,depth);
  }
- F4 combined=F4(original.rgb+scatter,original.a);
+ // Glowing things keep their light: nothing shades a lamp's globe.
+ float shade=1.0;
+ if(depth<.999999&&mlPipeline.w>.5)shade=mfOcclusion(uv,depth);
+ float bright=clamp(max(original.r,max(original.g,original.b))-1.0,0.0,1.0);
+ shade=shade+(1.0-shade)*bright;
+ F4 combined=F4(original.rgb*shade+scatter,original.a);
 )";
  s+=gl?"color=combined;}\n":"return combined;}\n";return s;
 }

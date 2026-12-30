@@ -13,6 +13,13 @@ static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
+[[camera_cut]]     # the script takes the crank only on camera 5, whose area ends inside the crank hole's zone
+camera = 5
+x = 17200
+z = 21300
+width = 3000
+depth = 2200
+
 [[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses
 material = "rock.cave"
 texture = "cave-stack-v2"

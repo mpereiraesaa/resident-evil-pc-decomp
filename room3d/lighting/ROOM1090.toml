@@ -1,3 +1,4 @@
 # 1F east passage: authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM1090"
+lamp_gain = 5.6

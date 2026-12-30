@@ -424,12 +424,12 @@ static void ApplyBlend(MarniBlend blend)
 
 static void ApplySampler(MarniSampler sampler, bool mipmapped)
 {
-    GLint filter = (sampler == MARNI_SAMPLER_POINT) ? GL_NEAREST : GL_LINEAR;
+    GLint filter = (sampler == MARNI_SAMPLER_POINT || sampler == MARNI_SAMPLER_POINT_BASE) ? GL_NEAREST : GL_LINEAR;
     const bool smooth = mipmapped && (sampler == MARNI_SAMPLER_LINEAR_WRAP || sampler == MARNI_SAMPLER_LINEAR_ANISO);
     // Match D3D11's MIN_MAG_MIP_POINT sampler: point-filtered material textures
     // still choose a mip level. Sampling only level zero aliases thin seams
     // into black speckles on distant/grazing ceilings.
-    const GLint minFilter = !mipmapped ? filter : sampler == MARNI_SAMPLER_POINT
+    const GLint minFilter = !mipmapped || sampler == MARNI_SAMPLER_POINT_BASE ? filter : sampler == MARNI_SAMPLER_POINT
         ? GL_NEAREST_MIPMAP_NEAREST : GL_LINEAR_MIPMAP_LINEAR;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
@@ -1274,6 +1274,22 @@ bool MarniDX::HasModelMesh(int handle) const
     return false;
 }
 
+// See-through bodies (MarniModelView::ghost): by a constant factor, after a
+// pass that only writes depth.
+static void BeginGhost(const MarniModelView& view)
+{
+    ApplyBlend(MARNI_BLEND_ALPHA);
+    if (view.depthOnly) glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+    else if (view.ghost > 0.0f) {
+        glBlendColor(0.0f, 0.0f, 0.0f, 1.0f - view.ghost);
+        glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA);
+    }
+}
+static void EndGhost(const MarniModelView& view)
+{
+    if (view.depthOnly) glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+}
+
 bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle tex,
                             MarniSampler sampler, float bandMin, float bandMax)
 {
@@ -1329,7 +1345,7 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
     glBindTexture(GL_TEXTURE_2D, texture);
     ApplySampler(sampler, tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex != 0 &&
                           p->slots[tex].mipmapped);
-    ApplyBlend(MARNI_BLEND_ALPHA);
+    BeginGhost(view);
     glDisable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
@@ -1338,6 +1354,7 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
     s_denseDrawElements(GL_TRIANGLES, (GLsizei)mesh->count, GL_UNSIGNED_INT, nullptr);
     glBindVertexArray(0);
     glDisable(GL_DEPTH_TEST);
+    EndGhost(view);
     glDepthMask(GL_FALSE);
     return true;
 }
@@ -1526,7 +1543,7 @@ bool MarniDX::DrawSkinnedMesh(int handle, const MarniModelView& view, const floa
     glBindTexture(GL_TEXTURE_2D, texture);
     ApplySampler(sampler, tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex != 0 &&
                           p->slots[tex].mipmapped);
-    ApplyBlend(MARNI_BLEND_ALPHA);
+    BeginGhost(view);
     glDisable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
@@ -1535,6 +1552,7 @@ bool MarniDX::DrawSkinnedMesh(int handle, const MarniModelView& view, const floa
     s_denseDrawElements(GL_TRIANGLES, (GLsizei)mesh->count, GL_UNSIGNED_INT, nullptr);
     glBindVertexArray(0);
     glDisable(GL_DEPTH_TEST);
+    EndGhost(view);
     glDepthMask(GL_FALSE);
     return true;
 }
@@ -1825,7 +1843,7 @@ bool MarniDX::BeginModernWorld(){
   glBindFramebuffer(GL_FRAMEBUFFER,p->modernFbo);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,p->modernColor,0);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_TEXTURE_2D,p->modernDepth,0);
   if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE){glBindFramebuffer(GL_FRAMEBUFFER,0);return false;}p->modernW=p->width;p->modernH=p->height;
  }
- if(p->modernFrame.env[2]>0&&p->modernFrame.fog[3]>0)PrepareFogTargets(p);
+ PrepareFogTargets(p);
  ModernLight::configureFogPipeline(p->modernFrame,p->fogReady,true,p->width,p->height);p->modernUniformDirty=true;
  glBindFramebuffer(GL_FRAMEBUFFER,p->modernFbo);glDepthMask(GL_TRUE);if(std::getenv("RE1_QA") && std::getenv("RE1_QA")[0]=='1')glClearColor(64,0,64,1);else glClearColor(0,0,0,1);glDisable(GL_SCISSOR_TEST);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);SetPresentation(p->presentation,p->verticalPan);p->modernWorld=true;return true;
 }

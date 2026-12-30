@@ -19,6 +19,7 @@
 // offset by g_spriteAnimActive * 0x14 shorts - the double-buffered half the
 // original alternates between.
 // ============================================================================
+#include "StairFrame.h"
 #include "../Globals.h"
 #include "SpriteRenderer.h"
 #include <cstring>
@@ -351,6 +352,23 @@ void entity_add_fade_sprite(VECTOR* pos, short* quad, short yOffset, short angle
     FS_YOFS(i)  = yOffset;
     FS_ANGLE(i) = angle;
     FS_SORT(i)  = (unsigned short)((short)depth + sortBase);
+}
+
+// Port addition: an enemy on joined stairs is updated in a frame of its own
+// (RoomCluster.cpp) and moved back afterwards; its shadow or blood pool goes
+// with it.
+int FadeSpr_Count(void) { return g_FadeSprCount; }
+
+void FadeSpr_Move(int first, const StairFrame& frame)
+{
+    for (int i = first; i < g_FadeSprCount; ++i) {
+        // the quad's own offset (quad[0], quad[2]) stays: it is zero for these
+        const int x = FS_POS(i)[0], z = FS_POS(i)[2];
+        FS_POS(i)[0] = frame.X(x);
+        FS_POS(i)[2] = frame.Z(z);
+        FS_YOFS(i) = (short)frame.Y(FS_YOFS(i));
+        FS_ANGLE(i) = (short)frame.Heading(FS_ANGLE(i));
+    }
 }
 
 // ============================================================================

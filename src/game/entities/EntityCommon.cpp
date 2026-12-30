@@ -1828,7 +1828,7 @@ void update_entities(void)
             // entity's origin crosses the mirror rectangle; if it does,
             // entity_draw_mirror_reflection submits the entity again through
             // the reflected camera.
-            if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
+            if (mirror_pass_drawn()) {
                 unsigned char lightCheck = mirror_point_visible(
                     (void*)((int)g_RdtPointer[1].lights + (unsigned int)g_roomCameraId * 44 - 4),
                     (unsigned char)((g_main_state_flags & MSF_MIRROR_PLANE_X) != 0),

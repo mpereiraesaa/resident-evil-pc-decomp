@@ -195,6 +195,10 @@ extern unsigned char walk_zone_shared_edge(unsigned int zoneA, unsigned int zone
 // ============================================================================
 extern unsigned char FUN_0048ae00(MATRIX* jointMtx, VECTOR* pos, short radius, int* playerT);
 
+// Port addition (Tyrant.cpp): queues the Tyrant's heart and claws while
+// render_entity holds the pose the body is drawn in. Nothing for anyone else.
+void Tyrant_DrawFollowers(Entity* e);
+
 // ============================================================================
 // entity_ballistic_step (0x004895f0) - defined in EntityCommon.cpp
 // One frame of a projectile arc: `fwdStep` along the entity's own yaw, and a
@@ -216,6 +220,7 @@ extern void set_next_entity_data_buffer(int count);                           //
 // The mirror pass. mirror_point_visible lives in EffectSystem.cpp; the other
 // two are defined in EntityCommon.cpp.
 extern unsigned char mirror_point_visible(void* light, unsigned char param2, int param3); // 0x0048bd00
+extern bool mirror_pass_drawn(void);                                         // EffectSystem.cpp
 extern void entity_draw_mirror_reflection(void);                              // 0x0048bda0
 extern void entity_build_mirror_joints(void);                                 // 0x0048c0d0
 extern void FlipSprite(int* src, MATRIX* dst, unsigned char mirror, unsigned int width); // 0x0048bca0 - EffectSystem.cpp

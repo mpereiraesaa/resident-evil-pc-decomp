@@ -431,7 +431,15 @@ static bool ResolvePlayerMove(void) {
         // Elevated corridors have rails/edges. Never fall back to the flat
         // RDT floor merely because a sideways step left the authored ramp.
         // Connected ramps/landings were already accepted by Height above.
-        if (!Height(previousX,previousZ,(float)t[1],&previousY) || std::fabs(previousY)<300) return false;
+        if (!Height(previousX,previousZ,(float)t[1],&previousY)) return false;
+        if (std::fabs(previousY)<300) {
+            // Off the side of the first or last step: onto the room's floor,
+            // not beside it at the step's height.
+            if (std::abs(t[1])<400) {
+                t[1]=0;g_playerEntity.posY=0;g_playerEntity.position.y=0;
+            }
+            return false;
+        }
         // Clip to the corridor edge while preserving motion along it. A
         // full rollback also cancels forward travel for a tiny sideways drift
         // and can trap normal tank turns beside a stair rail.

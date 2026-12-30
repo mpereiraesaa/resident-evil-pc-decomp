@@ -1,6 +1,7 @@
 // Port addition: modern room lighting. No original executable address.
 // Shared, deterministic scene/shadow math; no OS or graphics API dependencies.
 #pragma once
+#include <cstdlib>
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -107,14 +108,15 @@ struct Frame
     float camera[4][4] = {};                     // from, right, down, forward (room basis)
     float screen[4] = {};                        // focal*scaleX, focal*scaleY, centerX, centerY
     float height[MaxActors][4] = {};             // vertical capsule half-height
-    float pipeline[4] = {};                     // deferred fog, framebuffer width/height, reserved
+    float pipeline[4] = {};                     // deferred fog, framebuffer width/height, screen occlusion
 };
 static_assert(sizeof(Frame) == (10 + MaxLights * 4 + MaxActors * 2) * 16, "shader lighting layout");
 static_assert(sizeof(Frame)<=16384,"GL3.3 minimum uniform block capacity");
 // Backend-only state: scene profiles and bake fingerprints never own it.
 inline void configureFogPipeline(Frame& frame,bool resources,bool world,int width,int height){
-    frame.pipeline[0]=resources && world && frame.env[0]>.5f && frame.env[2]>0 && frame.fog[3]>0 ? 1.f : 0.f;
-    frame.pipeline[1]=(float)width;frame.pipeline[2]=(float)height;frame.pipeline[3]=0;
+    frame.pipeline[0]=resources && world && frame.env[0]>.5f ? 1.f : 0.f;   // with no haze too: the pass carries the occlusion
+    frame.pipeline[1]=(float)width;frame.pipeline[2]=(float)height;
+    static const bool plain=std::getenv("RE1_TEST_NO_OCCLUSION")!=nullptr;frame.pipeline[3]=plain?0.f:1.f;
 }
 // Precompute fixture flicker once per frame rather than per pixel. The shared
 // shader retains its standalone animation path for offline validation tools.
@@ -270,6 +272,8 @@ class Scene
         std::string line;
         int count = 0;
         bool version = false;
+        float lampGain = 1, foreignGain = 1;
+        int foreignLamps = MaxLights;
         while (std::getline(lines, line))
         {
             line = line.substr(0, line.find('#'));
@@ -308,6 +312,14 @@ class Scene
                     }
                     frame.ambient[j] = a[j];
                 }
+            }
+            else if (key == "lamp_gain" && n == 1 && a[0] >= 1 && a[0] <= 8)
+                lampGain = a[0];
+            else if (key == "lamp_gain_from" && n == 2 && a[0] >= 0 && a[0] < count &&
+                     a[0] == std::floor(a[0]) && a[1] >= 1 && a[1] <= 8)
+            {
+                foreignLamps = (int)a[0];   // lamps of the room joined by a stair
+                foreignGain = a[1];
             }
             else if (key == "exposure" && n == 1 && a[0] >= .1f && a[0] <= 8)
                 frame.env[1] = a[0];
@@ -389,6 +401,21 @@ class Scene
         {
             error = "missing version or lights";
             return false;
+        }
+        // Lamps stronger than authored also light the walls they stand
+        // between: one bounce in the ambient, from the mean lamp so a long
+        // corridor gets what a small room with the same lamps does.
+        if (lampGain != 1 || foreignGain != 1)
+        {
+            for (int i = 0; i < count; ++i) frame.color[i][3] = std::min(20.f, frame.color[i][3] * (i < foreignLamps ? lampGain : foreignGain));
+            for (int j = 0; j < 3; ++j)
+            {
+                float mean = 0;
+                for (int i = 0; i < count; ++i) mean += frame.color[i][j] * frame.color[i][3];
+                const float bounce = std::min(.06f, .01f * mean / (float)count);
+                frame.ambient[j] = std::min(1.f, frame.ambient[j] + bounce);
+                for (CameraMode& mode : cameraModes) mode.ambient[j] = std::min(1.f, mode.ambient[j] + bounce);
+            }
         }
         frame.effects[2] = (float)count;
         frame.env[0] = 1;

@@ -34,6 +34,15 @@ Scripts, arrivals and enemies keep the original coordinates: the floor only
 grows around them. Without a `.space` file nothing changes, and one is only
 used when it lies in the same folder as the packed room that is drawn.
 
+### What does not move
+
+- A crate or statue the player pushes keeps its original coordinates and stops at
+  the original walls, so every push puzzle has its 1997 solution.
+- The collision of a ladder stays with the ladder it belongs to.
+- Camera switch areas are tested against the player's original position, because
+  room scripts ask which camera is active.
+- Walls a script moves during play (`boundary_set`) go through the same field.
+
 ## Use
 
 Settings and per-room exceptions: `room3d/space.toml`.

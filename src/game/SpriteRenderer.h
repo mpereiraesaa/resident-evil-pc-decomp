@@ -201,6 +201,9 @@ int AddTintSprite(TextureDesc* texture, unsigned short fade);
 int AddFadePoly(unsigned short alpha, int transZ, int sortZ, int tpage,
                 unsigned char* rgb, const int* px, const int* py,
                 const int* wz, const int* cu, const int* cv, int count);
+// Port: this effect sheet was enlarged smoothly (EffectSprites.cpp).
+bool EffectSheet_IsSmooth(int slot);
+void EffectSheets_Update(void);   // between frames: puts finished sheets in place
 int SubmitEffectSprite(TextureDesc* texture, int depth, int textureId,
                        unsigned char r, unsigned char g, unsigned char b,
                        int scaleX, int scaleY, int blendMode, short brightness);

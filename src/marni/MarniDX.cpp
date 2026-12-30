@@ -249,6 +249,7 @@ struct TexSlot {
     ID3D11ShaderResourceView* srv;
     int                     width;
     int                     height;
+    bool                    smooth;   // MarkSmooth
 };
 
 #define MARNI_MAX_TEXTURES 2048
@@ -1151,7 +1152,7 @@ void MarniDX::Impl::ReleaseSlot(int idx)
     TexSlot& t = slots[idx];
     if (t.srv) { t.srv->Release();   t.srv = nullptr; }
     if (t.tex) { t.tex->Release();   t.tex = nullptr; }
-    t.width = 0; t.height = 0;
+    t.width = 0; t.height = 0; t.smooth = false;
 }
 
 int MarniDX::Impl::AllocSlot(ID3D11Texture2D* t, ID3D11ShaderResourceView* s,
@@ -2085,6 +2086,11 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     return (MarniHandle)idx;
 }
 
+void MarniDX::MarkSmooth(MarniHandle tex)
+{
+    if (m_pImpl && (int)tex > 0 && (int)tex < MARNI_MAX_TEXTURES) m_pImpl->slots[(int)tex].smooth = true;
+}
+
 MarniHandle MarniDX::CreateTextureCompressed(int width, int height, int format, int mipCount,
                                              const void* blocks, unsigned int bytes)
 {
@@ -2299,6 +2305,8 @@ void MarniDX::DrawSprite(float x, float y, float w, float h,
         { x1, y,  u1, v0, r, g, b, a },
         { x1, y1, u1, v1, r, g, b, a },
     };
+    if (sampler == MARNI_SAMPLER_POINT && (int)tex > 0 && (int)tex < MARNI_MAX_TEXTURES &&
+        p->slots[(int)tex].smooth) sampler = MARNI_SAMPLER_LINEAR_ANISO;
     DrawQuadInternal(p, verts, tex, sampler, blend);
 }
 

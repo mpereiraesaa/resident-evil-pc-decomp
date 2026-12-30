@@ -175,7 +175,8 @@ BOOL  MarniLoadClassicHdTexture(const void* pixelData, const WORD* palette,
 // need to place a high-resolution replacement into a larger texture.
 BOOL  MarniLoadClassicHdPixels(const void* pixelData, const WORD* palette,
                                int width, int height, int bitDepth, int pitch,
-                               BYTE** outPixels, int* outWidth, int* outHeight);
+                               BYTE** outPixels, int* outWidth, int* outHeight,
+                               DWORD* outCrc = NULL);
 void  MarniFreeClassicHdPixels(BYTE* pixels);
 
 // STP knock-out twin of a model texture handle: a copy of the same texture

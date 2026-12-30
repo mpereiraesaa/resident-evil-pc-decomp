@@ -22,6 +22,7 @@ the bosses were fought.
   without walking. A scene that starts at one door, or whose script places the
   player, needs `room <stage> <room> <x> <z> <angle>`: the arrival out of the
   door record that leads there (`tools/dump_init_doors.py` on the room before).
+- `RE1_PLAY_SIZE=1920x1080` before `start` sets the window; the usual one is 960x540.
 - `hardy 1` keeps the player's health up, for watching enemies. `limbs 1` counts
   joints past a wall or furniture (`limbs` in the state).
 - `kill` / `autokill 1` skip bosses. `route` uses save slots 97 and 98 as scratch.

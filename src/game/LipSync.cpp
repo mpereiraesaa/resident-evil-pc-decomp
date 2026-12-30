@@ -161,17 +161,31 @@ bool Enabled()
     return on != 0;
 }
 
+// A character, then every model that plays it: the player's, the story one and
+// Barry dying (em102a). The cutscene doubles em102b..e load under the name of
+// their regular model (kDoubles in SkinnedEntity.cpp), so they need no entry.
+static const char* const kCast[][4] = {
+    {"chris", "char10", "em1020"}, {"jill", "char11", "em1021"},
+    {"barry", "char12", "em1022", "em102a"},
+    {"rebecca", "char13", "em1023"}, {"wesker", "em1024"}, {"kenneth", "em1025"},
+    {"forest", "em1026"}, {"richard", "em1027"}, {"enrico", "em1028"},
+};
+
 bool CharacterIsModel(const char* character, const char* stem)
 {
     if (!character || !stem) return false;
     if (strcmp(character, stem) == 0) return true;
-    static const char* const kCast[][3] = {
-        {"chris", "char10", "em1020"}, {"jill", "char11", "em1021"}, {"barry", "char12", "em1022"},
-        {"rebecca", "char13", "em1023"}, {"wesker", "em1024", ""}, {"kenneth", "em1025", ""},
-        {"forest", "em1026", ""}, {"richard", "em1027", ""}, {"enrico", "em1028", ""},
-    };
-    for (const auto& c : kCast)
-        if (strcmp(character, c[0]) == 0) return strcmp(stem, c[1]) == 0 || (c[2][0] && strcmp(stem, c[2]) == 0);
+    for (const auto& c : kCast) {
+        if (strcmp(character, c[0]) != 0) continue;
+        for (int i = 1; i < 4 && c[i]; ++i) if (strcmp(stem, c[i]) == 0) return true;
+        return false;
+    }
+    return false;
+}
+
+bool IsCastModel(const char* stem)
+{
+    for (const auto& c : kCast) if (CharacterIsModel(c[0], stem)) return true;
     return false;
 }
 
@@ -417,6 +431,7 @@ int ChooseSpeaker(const Candidate* c, int n)
         for (int i = 0; i < n; ++i) {
             if (c[i].head[2] <= 0.0f) continue;
             if (pass == 0 && !CharacterIsModel(s_line.who.c_str(), c[i].stem)) continue;
+            if (pass != 0 && c[i].still) continue;
             if (pass == 1 && (s_line.analysis.pitchHz <= 0.0f ||
                               IsFemaleModel(c[i].stem) != (s_line.analysis.pitchHz >= kFemalePitchHz))) continue;
             const float off = std::sqrt(c[i].head[0] * c[i].head[0] + c[i].head[1] * c[i].head[1]) / c[i].head[2];
@@ -432,6 +447,12 @@ int ChooseSpeaker(const Candidate* c, int n)
         if (log) dbg_printf("[lip-sync] %s spoken by %s\n", s_line.name.c_str(), c[best].stem ? c[best].stem : "?");
     }
     return best;
+}
+
+bool LineRunning()
+{
+    std::lock_guard<std::mutex> lock(s_lock);
+    return s_active && (!s_line.ready || Now() * 60.0 <= (double)s_line.analysis.open.size() + 30.0);
 }
 
 const void* Speaker()

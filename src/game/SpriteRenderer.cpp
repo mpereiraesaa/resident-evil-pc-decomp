@@ -9,6 +9,7 @@
 #include "../platform/platform.h"
 #include "../system/AssetPath.h"
 #include "TmdRenderer.h"
+#include "ModernCameraView.h"
 extern bool Room3D_ModernLightingActive();   // Room3D.cpp
 #include <cstdio>
 #include <cstdlib>
@@ -313,7 +314,53 @@ void FlushSpriteCommandsRange(unsigned int minDepth, unsigned int maxDepth,
         if (cmd->spriteFlags & SPRITE_FLAG_MIRROR_U) { float t = u0; u0 = u1; u1 = t; }
         if (cmd->spriteFlags & SPRITE_FLAG_MIRROR_V) { float t = v0; v0 = v1; v1 = t; }
 
+        if (cmd->sortClass == SPRITE_CLASS_EFFECT && EffectSheet_IsSmooth(texSlot)) {
+            // Half a source texel in from the cell's edge: the filter reaches
+            // that far into the neighbouring cell.
+            const float iu = 0.5f / pageW * (u1 > u0 ? 1.0f : -1.0f);
+            const float iv = 0.5f / pageH * (v1 > v0 ? 1.0f : -1.0f);
+            Marni_DX()->DrawSprite(x, y, w, h, u0 + iu, v0 + iv, u1 - iu, v1 - iv,
+                                   color, srv, MARNI_SAMPLER_LINEAR, MARNI_BLEND_ALPHA);
+            continue;
+        }
         MarniDrawSprite(x, y, w, h, u0, v0, u1, v1, color, srv);
+    }
+}
+
+// ============================================================================
+// SpriteQueue_ToDrawnView (port-only)
+// Shadows and billboards were projected for the tick's own camera. When the
+// frame being drawn sits between two ticks, move them with the room: back to
+// view space through their depth, into the drawn view, and out again.
+// ============================================================================
+void SpriteQueue_ToDrawnView(void)
+{
+    float R[9], t[3];
+    const float f = (float)g_sceneRenderParam;
+    if (f <= 0.0f || !ModernCamera_RenderDelta(R, t)) return;
+    const auto move = [&](short* x, short* y, float z, float centreX, float centreY) {
+        if (z < 1.0f) return;
+        const float v[3] = { (*x - centreX) * z / f, (*y - centreY) * z / f, z };
+        float p[3];
+        for (int r = 0; r < 3; ++r) p[r] = R[r * 3] * v[0] + R[r * 3 + 1] * v[1] + R[r * 3 + 2] * v[2] + t[r];
+        if (p[2] < 1.0f) return;
+        const float sx = p[0] * f / p[2] + centreX, sy = p[1] * f / p[2] + centreY;
+        if (fabsf(sx) > 30000.0f || fabsf(sy) > 30000.0f) return;
+        *x = (short)lroundf(sx); *y = (short)lroundf(sy);
+    };
+    for (int i = 0; i < g_SpriteQueueCount; ++i) {
+        TextureDraw& c = g_SpriteCommandBuffer[i];
+        if (c.sortClass == SPRITE_CLASS_SHADOW) {
+            move(&c.x0, &c.y0, c.wz0, 160.0f, 120.0f);
+            move(&c.x1, &c.y1, c.wz1, 160.0f, 120.0f);
+            move(&c.x2, &c.y2, c.wz2, 160.0f, 120.0f);
+            move(&c.x3, &c.y3, c.wz3, 160.0f, 120.0f);
+        } else if (c.sortClass == SPRITE_CLASS_EFFECT) {
+            const short x = (short)((c.x0 + c.x1) / 2), y = (short)((c.y0 + c.y1) / 2);
+            short nx = x, ny = y;
+            move(&nx, &ny, (float)c.depthSort, (float)g_SubpixelOffsetX, (float)g_SubpixelOffsetY);
+            c.x0 += nx - x; c.x1 += nx - x; c.y0 += ny - y; c.y1 += ny - y;
+        }
     }
 }
 

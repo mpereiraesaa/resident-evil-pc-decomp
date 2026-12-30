@@ -3,6 +3,7 @@
 # Existing sky/landing helpers approximate that spill, not added fixtures.
 inherit = "_MANSION"
 source = "ROOM3100"
+lamp_gain = 1.4
 ambient = [0.065, 0.070, 0.075]
 exposure = 1.5
 fog = [0.0000015, 0.020, 0.025, 0.035, 0.0]

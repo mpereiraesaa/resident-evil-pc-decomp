@@ -8,6 +8,8 @@
 --previews also writes the camera pictures, compare.png and the edge scores.
 --draft skips the lighting bake, for a quick look at geometry; it cannot be
 installed. Without --keep, only what the installed library lacks is kept.
+install deletes the room's build folder and keeps one backup per room, the
+latest; with --keep it deletes neither.
 """
 import argparse
 import contextlib
@@ -18,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -30,6 +33,8 @@ VENV = ROOT / "build/room3d-tools-venv/bin/python"
 PACK_PYTHON = ROOT / "build/skin-proto-venv/bin/python"
 WORK = ROOT / "build/rooms"
 INSTALLED = ROOT / "assets/room3d"
+# Rooms as authored, before tools/room_space.py moved their walls apart.
+ORIGINAL = ROOT / "assets/room3d-original"
 USA = ROOT / "assets/USA"
 SIDECARS = (".cameras", ".layout", ".lights", ".lighting.json")
 
@@ -37,7 +42,7 @@ SIDECARS = (".cameras", ".layout", ".lights", ".lighting.json")
 def export(stem, previews, verbose):
     """Reading -> OBJ, materials and rig, under build/rooms/<room>/mods."""
     from room3d_projection import project_room
-    from room3d_reading import build_reading
+    from room3d_reading import build_reading, load_reading
     from room3d_readings_batch import ensure_evidence, install
     stage, name = int(stem[4]), stem.lower()
     work, rdt = WORK / name, USA / f"Stage{stem[4]}" / f"{stem}.RDT"
@@ -55,9 +60,30 @@ def export(stem, previews, verbose):
         project_room(mesh, rdt, evidence)
         times["paint"] = time.monotonic() - started
         install(mesh.parent, name, work / "mods", stage)
+        join = load_reading(ROOT / "room3d/readings" / f"{stem}.toml").get("join")
+        if join:
+            add_joined(join, stem, work, rdt)
         for link in (work / "mods").glob(f"Stage{stage}/{name[:-1]}1.obj"):
             link.unlink()                              # Jill's name: the same mesh, linked on install
     return stem, times
+
+
+def add_joined(join, stem, work, rdt):
+    """Draws the room across the stair as well (room3d_join.py)."""
+    from survey_room3d import survey
+    from room3d_join import join_room
+    from room3d_projection import project_room
+    from room3d_reading import build_reading
+    from room3d_readings_batch import ensure_evidence, install
+    other, folder = join["reading"], work / "joined"
+    other_rdt = USA / f"Stage{other[4]}" / f"{other}.RDT"
+    mesh = build_reading(ROOT / "room3d/readings" / f"{other}.toml", other_rdt, folder / other.lower(), None,
+                         previews=False, companions=False)
+    project_room(mesh, other_rdt, ensure_evidence(USA, other, WORK / "evidence"))
+    install(mesh.parent, other.lower(), folder / "mods", int(other[4]))
+    join_room(work / "mods" / f"Stage{stem[4]}", stem.lower(), folder / "mods" / f"Stage{other[4]}", other.lower(),
+              join["at"], len(survey(rdt)["cameras"]))
+    shutil.rmtree(folder)
 
 
 def pack(stem, draft, jobs):
@@ -109,19 +135,24 @@ def same(built, installed):
                                        packed_content(installed, library))
 
 
+def authored(name, stage):
+    """The installed file a build is compared with: for a widened room, the mesh it was widened from."""
+    kept = ORIGINAL / f"Stage{stage}" / name
+    return kept if kept.exists() else INSTALLED / f"Stage{stage}" / name
+
+
 def compare(stem):
     """Names of the built files that differ from the installed ones."""
     folder, names = built_files(stem)
-    installed = INSTALLED / f"Stage{stem[4]}"
     # .lighting.json records absolute source paths: a report, not game data.
-    return [n for n in names if not n.endswith(".json") and not same(folder / n, installed / n)]
+    return [n for n in names if not n.endswith(".json") and not same(folder / n, authored(n, stem[4]))]
 
 
 def drift(stem):
     """What changed in the packed mesh. The four bytes at 12 are the source
     OBJ's hash; the texture names sit beside it as text."""
     folder, names = built_files(stem)
-    new, old = (path / f"{stem.lower()}.r1m" for path in (folder, INSTALLED / f"Stage{stem[4]}"))
+    new, old = (folder / f"{stem.lower()}.r1m", authored(f"{stem.lower()}.r1m", stem[4]))
     if not old.exists():
         return "not installed yet"
     a, b = new.read_bytes(), old.read_bytes()
@@ -129,6 +160,36 @@ def drift(stem):
     parts = (["geometry"] if a[12:16] != b[12:16] else []) + (
         [f"{len(textures[0] - textures[1])} new textures"] if textures[0] != textures[1] else [])
     return ", ".join(parts) or "lighting or materials"
+
+
+def stair_navigation(stems):
+    """The enemies' and player's routes over the stairs of these rooms, made for
+    the meshes about to be installed: {installed path: text}. They are bound to
+    the exact OBJ of both rooms of a pair, so both must be built with --keep."""
+    from build_stair_navigation_mod import build, connected_rooms
+    from export_stair_navigation import ROOMS
+    walked = [stem.lower()[4:7] for stem in stems if stem.lower()[4:7] in ROOMS
+              and (ROOT / "room3d/stairs" / f"{base_room(stem)}.stairs").exists()]
+    if not walked:
+        return {}
+    with tempfile.TemporaryDirectory(prefix="stairs-", dir=WORK) as folder:
+        meshes = Path(folder) / "meshes"
+        for code in connected_rooms(USA, walked):
+            source = WORK / f"room{code}0" / "mods" / f"Stage{code[0]}" / f"room{code}0.obj"
+            if f"ROOM{code}0".upper() not in stems or not source.exists():
+                raise SystemExit(f"The stairs join {', '.join(connected_rooms(USA, walked))}: build them all with --keep "
+                                 "and install them together.")
+            (meshes / f"Stage{code[0]}").mkdir(parents=True, exist_ok=True)
+            for player in "01":
+                os.link(source, meshes / f"Stage{code[0]}" / f"room{code}{player}.obj")
+        output = Path(folder) / "navigation"
+        build(USA, meshes, None, output, walked)
+        return {path.relative_to(output): path.read_text() for path in output.glob("Stage*/*.stairs")}
+
+
+def base_room(stem):
+    """Stages 6 and 7 are the return visits of 1 and 2: same stairs."""
+    return "room" + {"6": "1", "7": "2"}.get(stem[4], stem[4]) + stem.lower()[5:]
 
 
 def install_room(stem):
@@ -143,9 +204,6 @@ def install_room(stem):
     if (WORK / stem.lower() / "draft").exists():
         raise SystemExit(f"{stem} is a draft without lighting: build it without --draft first.")
     changed = compare(stem)
-    if any(n.endswith(".r1m") for n in changed) and list(target.glob(f"{stem.lower()}*.stairs")):
-        raise SystemExit(f"{stem} has walkable stairs bound to the installed mesh; regenerate them "
-                         "with tools/build_stair_navigation_mod.py from a --keep build first.")
     if not changed:
         return "already installed"
     backup = ROOT / "build/room-backups" / f"{stem.lower()}-{time.strftime('%Y%m%d-%H%M%S')}"
@@ -157,10 +215,46 @@ def install_room(stem):
     for name in names:
         other = name.replace(stem.lower(), stem.lower()[:-1] + "1", 1)
         for destination in (target / name, target / other) if stem.endswith("0") else (target / name,):
+            destination = authored(destination.name, stem[4])
             if destination.exists():
                 shutil.copy2(destination, backup / destination.name)
             atomic_copy2(folder / name, destination)
+    if (ORIGINAL / f"Stage{stem[4]}" / f"{stem.lower()}.r1m").exists():      # move its walls apart again
+        names = [stem.lower(), stem.lower()[:-1] + "1"] if stem.endswith("0") else [stem.lower()]
+        for step in ("build", "install"):
+            subprocess.run([sys.executable, str(ROOT / "tools/room_space.py"), step, *names], check=True)
     return f"installed; the previous files are in {backup.relative_to(ROOT)}"
+
+
+def share_copies():
+    """Chris's and Jill's rooms are mostly one file: keep it on the disk once."""
+    from room3d_storage import compact_mods
+    for root in (INSTALLED, ORIGINAL):
+        if root.exists():
+            compact_mods(root, apply=True)
+
+
+def prune_library(installed=None, *others):
+    """Delete library textures that no installed, authored or backed-up room names."""
+    if installed is None:
+        installed, others = INSTALLED, (ORIGINAL, ROOT / "build/room-backups")
+    named = set()
+    for root in (installed, *others):
+        for path in root.rglob("*.r1m"):
+            named.update(re.findall(rb"lib/([0-9a-f]{24}\.dds)", path.read_bytes()))
+    unused = [path for path in (installed / "lib").glob("*.dds") if path.name.encode() not in named] if named else []
+    for path in unused:
+        path.unlink()
+    return len(unused)
+
+
+def tidy(stem, work=None, backups=None):
+    """After an install: no build folder, and only the latest backup of the room."""
+    work, backups = work or WORK, backups or ROOT / "build/room-backups"
+    shutil.rmtree(work / stem.lower(), ignore_errors=True)
+    dated = re.compile(re.escape(stem.lower()) + r"-\d{8}-\d{6}")
+    for old in sorted(p for p in backups.glob("*") if p.is_dir() and dated.fullmatch(p.name))[:-1]:
+        shutil.rmtree(old)
 
 
 def main():
@@ -177,8 +271,25 @@ def main():
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args()
     if args.command == "install":
+        from room3d_storage import atomic_write_text
+        navigation = stair_navigation(args.rooms)          # before anything is replaced: it can refuse
         for stem in args.rooms:
             print(f"{stem}: {install_room(stem)}")
+        for path, text in navigation.items():
+            atomic_write_text(INSTALLED / path, text)
+        if navigation:
+            print(f"stair routes: {len(navigation)} files")
+        share_copies()
+        if not args.keep:
+            for stem in args.rooms:
+                tidy(stem)
+        prune_library()
+        import check_assets
+        import texture_library
+        if converted := texture_library.tidy():
+            print(f"{len(converted)} new pictures converted to the library's format")
+        for problem in check_assets.problems():
+            print(f"PROBLEM: {problem}")
         return 0
     if args.draft and args.command == "verify":
         parser.error("verify needs the lighting bake")

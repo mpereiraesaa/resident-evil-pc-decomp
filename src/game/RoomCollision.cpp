@@ -1,4 +1,6 @@
+#include "ModernLayout.h"
 #include "ModernStairs.h"
+#include "RoomCluster.h"
 // RoomCollision.cpp - room boundary collision (decompiled from Ghidra)
 //
 // The room's collision geometry lives in the RDT at +0x4C (the ".blk" block).
@@ -634,6 +636,12 @@ unsigned int room_check_sight_blocked(VECTOR* delta, unsigned char cell)
     return 0;
 }
 
+// Port addition: set while the body tested is a pushed room object. Objects keep
+// their original coordinates in rooms whose walls moved (RoomSpace.h), so they
+// also stop at the original walls: a crate pushed all the way still lines up
+// with what the room's script waits for.
+static bool s_pushedObject = false;
+
 // ===========================================================================
 // check_room_collision_two_point (0x0047d6f0)
 // Two-point boundary push for a PRONE body: rotate both ends by the entity
@@ -655,6 +663,7 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
 {
     // Status bit 2 set: entity is deactivated - nothing to push.
     if ((ENTITY->status_flags & 0x04) != 0) return 0;
+    if (RoomCluster_OnStairs()) return 0;   // Port addition: a body lying on a walked stair.
     if (g_RdtPointer == NULL || g_RdtPointer->boundaries == NULL) return 0;
 
     // World-rotated ends: identity rotated by the entity yaw (0x74), the two
@@ -715,7 +724,8 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
         RDT_Boundary* first = hdr->group[*cell];
         RDT_Boundary* last  = hdr->group[*cell + 1];
 
-        for (RDT_Boundary* rec = first; rec < last; rec++) {
+        for (RDT_Boundary* at = first; at < last; at++) {
+            RDT_Boundary* rec = s_pushedObject ? (RDT_Boundary*)ModernLayout_AuthoredBoundary(at) : at;
             unsigned char shape = (unsigned char)(rec->type & 0xFF);
             if (shape == 4 || shape == 5) continue;
 
@@ -752,7 +762,8 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
 
         RDT_Boundary* first = hdr->group[cellB - 1];
         RDT_Boundary* last  = hdr->group[cellB];
-        for (RDT_Boundary* rec = first; rec < last; rec++) {
+        for (RDT_Boundary* at = first; at < last; at++) {
+            RDT_Boundary* rec = s_pushedObject ? (RDT_Boundary*)ModernLayout_AuthoredBoundary(at) : at;
             unsigned char shape = (unsigned char)(rec->type & 0xFF);
             if (shape == 4 || shape == 5) continue;
 
@@ -846,12 +857,17 @@ int ChkEntitySlide(unsigned char* ent, unsigned char* obj, int moveObject)
     // after SetEntityScaHitData; the port has more stubbed init paths.
     if (offsets == NULL || sizes == NULL || *(short**)(obj + 4) == NULL) return 0;
 
+    // Port addition: an object fixed to a wall that moved (RoomSpace.h) is
+    // solid where it is drawn. Pushable objects have no shift.
+    float shiftX, shiftZ;
+    RoomObject_SpaceShift(obj, true, &shiftX, &shiftZ);
+
     for (;;) {
         short* entSize = *(short**)(ent + 4);   // always the base record
         short* objSize = *(short**)(obj + 4);
 
-        int objX = *(int*)(obj + 0x34);
-        int objZ = *(int*)(obj + 0x3c);
+        int objX = *(int*)(obj + 0x34) + (int)shiftX;
+        int objZ = *(int*)(obj + 0x3c) + (int)shiftZ;
 
         int dx = (objX - (int)offsets[0]) - *(int*)(ent + 0x34);
         int dy = (*(int*)(obj + 0x38) - (int)offsets[1]) - *(int*)(ent + 0x38);
@@ -1021,10 +1037,12 @@ void update_room_objects(void)
             // never needs one" (objects that cannot leave their footprint).
             int blockedByRoom = 0;
             if ((obj[0] & 0x04) == 0) {
+                s_pushedObject = true;
                 if (check_room_collision_two_point((SVECTOR*)(obj + 0x94),
                                  (SVECTOR*)(obj + 0x9c)) != 0) {
                     blockedByRoom = 1;
                 }
+                s_pushedObject = false;
             }
 
             if (blockedByRoom) {

@@ -9,10 +9,12 @@ so what the harness measures is what the player sees.
 EXE defaults to build/room3d-playtest/residentevil.exe. The run writes
 re1_debug.log, result.json and the scenario's captures under OUT_DIR (fresh).
 RE1_BUILT=1 plays the room in build/rooms (tools/room.py build) instead of the
-installed one. RUN_EXTRA_ENV="RE1_POSE_TRACE=1,..." adds environment for the game. One game
+installed one; RE1_ROOMS=DIR takes rooms from another folder first (for example
+build/room-space, tools/room_space.py build). RUN_EXTRA_ENV="RE1_POSE_TRACE=1,..." adds environment for the game. One game
 instance per Wine prefix: run scenarios one after another.
+The run's copy of the game is deleted afterwards; RE1_KEEP_RUN=1 keeps it.
 """
-import json, os, sys
+import json, os, shutil, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -38,6 +40,8 @@ def main():
     # RE1_BUILT=1: a room straight from tools/room.py build, before it is installed.
     built = ROOT / f'build/rooms/room{stage}{room:02x}0/mods'
     roots = [built, mods] if os.environ.get('RE1_BUILT') == '1' else [mods]
+    if os.environ.get('RE1_ROOMS'):
+        roots = [Path(os.environ['RE1_ROOMS']).resolve(), mods]
     mesh = roots[0] / f'Stage{stage}' / f'room{stage}{room:02x}0.obj'
     if not mesh.exists():
         mesh = mesh.with_suffix('.r1m')   # packed room
@@ -46,7 +50,20 @@ def main():
                  gameplay_driver=driver, modern_camera=True,
                  extra_env=dict({'RE1_HD_MODELS': '1', 'RE1_HD_MODELS_DIR': str(ROOT / 'assets/hd-models'), 'RE1_PROFILE': '1'}, **dict(kv.split('=',1) for kv in os.environ.get('RUN_EXTRA_ENV','').split(',') if kv)))
     result['scenario_steps_completed'] = driver.index
+    # A player killed on the way ends in the title's demo, where every later step "succeeds".
+    log = out / 're1_debug.log'
+    died = log.exists() and b'in the attract demo' in log.read_bytes()
+    if died:
+        result['passed'] = False
+        print('the player died: the later steps ran in the title demo', file=sys.stderr)
     (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
+    # The run's own copy of the game is up to 300 MB; pictures and logs stay.
+    if os.environ.get('RE1_KEEP_RUN') != '1':
+        for name in ('mods', 'texture-cache'):
+            shutil.rmtree(out / name, ignore_errors=True)
+        (out / 'residentevil.exe').unlink(missing_ok=True)
     print(json.dumps({k: result[k] for k in ('passed', 'scenario_steps_completed') if k in result}))
+    if died:
+        raise SystemExit(1)
 
 main()

@@ -48,7 +48,7 @@ bool ModernCamera_GetView(float from[3], float to[3]);
 bool ModernCamera_Active(void);                               // ModernCamera.cpp
 void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distance, float pitch);
 void ModernCamera_SetQaView(bool on, float yawOffset);        // ModernCamera.cpp
-bool DebugRoomChange_Request(int stage, int room);            // DebugMenu.cpp
+bool DebugRoomChange_Request(int stage, int room, const int* at = 0);   // DebugMenu.cpp
 void Room3D_SetSourceView(bool on);                           // Room3D.cpp
 extern int g_debugMenuOpen;                                   // DebugMenu.cpp
 
@@ -339,6 +339,8 @@ extern bool Room3D_TexturesReady(void);
 extern bool Room3D_ModernLightingActive(void); // Port-only QA readiness gate.
 void QaMode_Update(void)
 {
+    int stage, room, at[3];
+    if (PlayBot_TakeRoomChange(&stage, &room, at)) { DebugRoomChange_Request(stage, room, at[0] < 0 ? 0 : at); return; }
     if (!QaEnabled()) return;
     // Room init scripts lock the camera for the events they start (the main
     // hall's opening); with events off nothing would release it.

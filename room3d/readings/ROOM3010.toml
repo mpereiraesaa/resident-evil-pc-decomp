@@ -34,6 +34,11 @@ skirting = 0
 trim = "stone"
 cell = 1200
 
+[[camera_shot]]     # the lift comes up at the end of the west path: nobody stands there yet when the shot starts
+camera = 7
+from = [3700, -3300, 7700]
+to = [2950, -1500, 11780]
+
 [materials]
 "rock.flag" = [0.40, 0.41, 0.38]
 "brick.basin" = [0.25, 0.26, 0.24]

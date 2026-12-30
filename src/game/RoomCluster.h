@@ -12,13 +12,30 @@ void RoomCluster_OnRoomSet(void);
 // frame and dissolve the cluster (the door code then loads normally).
 void RoomCluster_BeforeDoor(void);
 // The player stepped across a stair seam into `stage`:`room` (stage
-// 1-based, as the profile writes it), `dy` up or down. True when that room
+// 1-based, as the profile writes it). True when that room
 // runs in the cluster and was entered in place, with nothing reloaded.
-bool RoomCluster_SwitchPlayer(unsigned int stage, unsigned int room, unsigned int variant, float dy);
+bool RoomCluster_SwitchPlayer(unsigned int stage, unsigned int room, unsigned int variant);
 // Around one enemy's update: a foreign room's enemy sees its own room and
 // the player in its own frame.
 void RoomCluster_BeginEntity(int index);
 void RoomCluster_EndEntity(int index);
+// Is `targetY` a floor away from an entity standing at `entityY`? Only in a
+// room joined by a walked stair, where two floors share one plan.
+// The default limit leaves room for a leap; starting an attack uses 800.
+bool RoomCluster_OtherFloor(int entityY, int targetY, int limit = 2000);
+
+// The enemy now updating walks the stairs: check_room_collision keeps it on
+// their corridors instead of its room's boundaries.
+bool RoomCluster_OnStairs(void);
+// It is following the player to another floor (its target is the way there).
+bool RoomCluster_OnTheWay(void);
+bool RoomCluster_ResolveMove(void);
+// An enemy updates now with its floor's room installed over the player's.
+bool RoomCluster_EntityInstalled(void);
+// While that enemy updates the player is in its coordinates: put them in
+// their own (false when they already are), and back.
+bool RoomCluster_PlayerToOwnFrame(void);
+void RoomCluster_PlayerFromOwnFrame(void);
 
 // CmdFunctions: the entity slot operands of the room whose script runs.
 extern int g_scdEnemyBase;

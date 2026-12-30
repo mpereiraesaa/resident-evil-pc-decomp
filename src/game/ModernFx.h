@@ -11,6 +11,7 @@
 // touches game state, timing or randomness of the original logic.
 #pragma once
 #include <vector>
+#include "StairFrame.h"
 
 struct Entity;
 
@@ -35,7 +36,7 @@ bool Enabled();
 double Clock();
 void Frame(float dt);                       // advance; dt in seconds (0 = paused)
 void ClearAll();                            // room change / reload
-void ShiftWorld(float dy);                  // the frame moved (a stair cluster crossing): every loose effect follows
+void MoveWorld(const StairFrame& frame);     // the frame moved (a stair cluster crossing): every loose effect follows
 void SetAmbient(float r, float g, float b);  // scene light for alpha-blended effects
 
 // --- blood ------------------------------------------------------------------

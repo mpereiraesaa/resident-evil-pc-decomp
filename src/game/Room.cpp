@@ -214,10 +214,16 @@ void check_camera_switch(int param_1) // 0x00462cc0
         return;
     }
 
+    // Port addition: the quads cover the original floor. Beside a wall that was
+    // moved outward the player would be in none of them, and the camera that
+    // scripts test would stay behind.
+    const int* t = (const int*)g_playerEntity.scaMatrixData.localMatrix.t;
+    VECTOR at = { t[0], t[1], t[2], 0 };
+    ModernLayout_Authored(&at.x, &at.z);
+
     // 0x00462cdb-0x00462d02: walk this camera's zones
     while ((unsigned short)zone->camFrom == (unsigned short)g_roomCameraId) {
-        if (is_entity_in_switch_zone(
-                (VECTOR*)g_playerEntity.scaMatrixData.localMatrix.t, zone) != 0)
+        if (is_entity_in_switch_zone(&at, zone) != 0)
         {
             // 0x00462d1b: enter the new camera
             g_roomCameraId = (unsigned char)zone->camTo;
@@ -788,10 +794,10 @@ void load_room_masks(int param_1) // 0x00475a90
         g_maskPathTemplate[GAME_DATA_PATH_IDX(0x13)] = (char)(g_roomId % 10 + 0x30);
 
         void* pakData;
-        // ROOM3110.RDT (scrapped dev heliport, Stage 3 + ROOM_SCRAPPED_HELIPORT) is
-        // a stub with empty camera mask blocks, so its mask pak is loaded directly
+        // ROOM3110.RDT (the end of the heliport Tyrant, Stage 3 + ROOM_HELIPORT_END)
+        // is a stub with empty camera mask blocks, so its mask pak is loaded directly
         // instead of coming from the preloaded g_bgMaskDataBuffer.
-        if ((g_stageId == STAGE_COURTYARD) && (g_roomId == ROOM_SCRAPPED_HELIPORT)) {
+        if ((g_stageId == STAGE_COURTYARD) && (g_roomId == ROOM_HELIPORT_END)) {
             LoadFile(g_maskPathTemplate, &g_bgPakLoadBuffer, 0x20);
             pakData = &g_bgPakLoadBuffer;
         } else {
@@ -946,17 +952,17 @@ void load_room_bg(void) // 0x00462b00
 // ============================================================================
 void load_room_bg_image(void) // 0x004629c0
 {
-    // ROOM3110.RDT (Courtyard 0x11) is a scrapped dev heliport stub RDT that also
-    // exists in the PS1 version - the game never enters it (the shipped heliport is
-    // ROOM_HELIPORT). Its own bg paks rc3110-2.pak are the heliport at different
-    // camera angles, loaded directly on every camera switch instead of from the cache.
-    if (g_bgCacheMode == 0 && (g_stageId != STAGE_COURTYARD || g_roomId != ROOM_SCRAPPED_HELIPORT)) {
+    // ROOM3110.RDT (Courtyard 0x11) is a stub RDT the game changes to when the
+    // rocket hits the heliport Tyrant, for the blast. Its own bg paks rc3110-2.pak
+    // are the heliport at different camera angles, loaded directly on every camera
+    // switch instead of from the cache.
+    if (g_bgCacheMode == 0 && (g_stageId != STAGE_COURTYARD || g_roomId != ROOM_HELIPORT_END)) {
         // empty_00470960(g_roomCameraId): empty in the original - call dropped
         return;
     }
 
     void* pakData;
-    if (g_stageId == STAGE_COURTYARD && g_roomId == ROOM_SCRAPPED_HELIPORT) {
+    if (g_stageId == STAGE_COURTYARD && g_roomId == ROOM_HELIPORT_END) {
         g_bgPathTemplate[GAME_DATA_PATH_IDX(0x10)] = g_hexCharTable[1];
         g_bgPathTemplate[GAME_DATA_PATH_IDX(0x11)] = g_hexCharTable[1];
         g_bgPathTemplate[GAME_DATA_PATH_IDX(0x12)] = g_hexCharTable[g_roomCameraId];

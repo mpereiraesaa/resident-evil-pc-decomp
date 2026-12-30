@@ -17,12 +17,12 @@ static bool bodyWall=false;
 bool ModernStairs_CameraGuideHeight(float* y){if(!guideAvailable)return false;*y=guideY;return true;}
 bool ModernAim_Active(){return false;}
 void ModernFxEffects_CloseUp(){}
-bool ModernLayout_Shot(int,float*,float*){return false;}
+bool ModernLayout_Shot(int,float*,float*,int){return false;}
 bool PlayBot_RightStick(float*,float*){return false;}
 bool Room3D_ScreenCloseUp(){return false;}
 RDT* g_RdtPointer=nullptr;     // no authored shots: the cutscene camera stays out
-Entity g_EnemiesList[30]={};
-namespace LipSync{const void* Speaker(){return nullptr;}}
+Entity g_EnemiesList[30]={}; void* g_omodel_table[14]={};
+namespace LipSync{const void* Speaker(){return nullptr;} bool LineRunning(){return false;}}
 bool Room3D_MeshAvailable(){return true;}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int){
     if(bodyWall && o[1]>-3500 && d[1]<-.05f && d[0]<-.7f)return limit*.5f;

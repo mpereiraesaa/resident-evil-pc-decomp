@@ -26,12 +26,15 @@
 // {x,y,z, nx,ny,nz, r,g,b, u,v}, m_pIndexBuffer holds WORD indices
 // (3 per triangle, 4 per quad in PS1 order 0,1,3,2). Both position and normal
 // have Y negated by PSXObject_Store (PS1 +Y is down, D3D +Y is up).
+#include "ModernLayout.h"
 #include "TmdRenderer.h"
 #include "ModernFx.h"
 #include "ModernSfx.h"
 #include "ModernReticle.h"
+#include "ModernCameraView.h"
 #include "ModernPose.h"
 #include "HitReaction.h"
+#include "entities/EntityCommon.h"
 #include <cstdint>
 extern bool Room3D_ModernLightingActive();
 #include "SpriteRenderer.h"
@@ -293,8 +296,10 @@ static void TmdLerpPose(const float* previous, const float* current, float alpha
 
 static void TmdPoseBeginFrame(void)
 {
-    const unsigned int cameraKey = ((unsigned int)g_stageId << 16) |
-        ((unsigned int)g_roomId << 8) | (unsigned int)g_roomCameraId;
+    // The modern camera ignores the room's camera zones and cuts on its own.
+    const unsigned int cameraKey = ((unsigned int)g_stageId << 24) |
+        ((unsigned int)g_roomId << 16) |
+        (ModernCamera_Active() ? 0x8000u | (ModernCamera_CutId() & 0x7fffu) : (unsigned int)g_roomCameraId);
     const bool inGameplayScene = g_bGameActive != 0 &&
         (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                MSF_ROOM_TRANSITION)) == 0;
@@ -592,6 +597,7 @@ void TmdInterpolationBeginFrame(void)
 
 void TmdInterpolationEndFrame(void)
 {
+    ModernCamera_Presented();
     TmdPoseEndFrame();
     g_tmdQueueCount = 0;
 }
@@ -669,6 +675,24 @@ static void TmdWorldViewAffine(float A[9], float b[3])
     g_gteRotTransMatrix = savedGte;
 }
 
+// The same affine seen from the camera being drawn (this frame's y is up).
+static void FxDrawnView(float A[9], float b[3])
+{
+    float R[9], t[3];
+    if (!ModernCamera_RenderDelta(R, t)) return;
+    float outA[9], outB[3];
+    static const float s[3] = {1.0f, -1.0f, 1.0f};
+    for (int r = 0; r < 3; ++r) {
+        outB[r] = s[r] * t[r];
+        for (int k = 0; k < 3; ++k) outB[r] += s[r] * s[k] * R[r * 3 + k] * b[k];
+        for (int c = 0; c < 3; ++c) {
+            outA[r * 3 + c] = 0.0f;
+            for (int k = 0; k < 3; ++k) outA[r * 3 + c] += s[r] * s[k] * R[r * 3 + k] * A[k * 3 + c];
+        }
+    }
+    memcpy(A, outA, sizeof outA); memcpy(b, outB, sizeof outB);
+}
+
 // Is the eye within `margin` world units of a model part's own box? `view` is
 // its row-vector model-to-view matrix, so the eye is that space's origin.
 static bool EyeInsideBox(const float* view, const float* lo, const float* hi, float margin)
@@ -684,6 +708,8 @@ static bool EyeInsideBox(const float* view, const float* lo, const float* hi, fl
     return true;
 }
 
+float ModernCamera_BodyGhost(const void* entity);   // ModernCamera.cpp
+void ModernCamera_BodyAtLens(const void* entity);
 void FlushTmdObjects(float poseAlpha)
 {
     const bool freeView = ModernCamera_Active() && !ModernCamera_Cutscene();
@@ -697,12 +723,19 @@ void FlushTmdObjects(float poseAlpha)
         MarniModelView view;
         float minZ, maxZ;
     };
-    std::vector<GpuDraw> gpuDraws;
+    std::vector<GpuDraw> gpuDraws, ghostDraws;     // ghosts: bodies between the lens and the player
     const bool useGpuModels = (s_gpuModelTestOverride < 0 ? gpuModels :
                               s_gpuModelTestOverride != 0) && !s_gpuModelDrawFailed;
     if (useGpuModels) gpuDraws.reserve((size_t)g_tmdQueueCount);
-    // The original texture pages use point sampling.
-    const MarniSampler modelSampler = MARNI_SAMPLER_POINT;
+    // The original texture pages use point sampling. Under the modern lighting
+    // the pages are filtered like the room's (they carry mips for it), or a
+    // face shows its texels up close and sparkles across a room.
+    static const bool pointModels = []() {
+        const char* value = getenv("RE1_MODEL_SAMPLING");
+        return value && strcmp(value, "point") == 0;
+    }();
+    const MarniSampler modelSampler = Room3D_ModernLightingActive() && !pointModels
+        ? MARNI_SAMPLER_LINEAR_ANISO : MARNI_SAMPLER_POINT_BASE;
 
     int queued = g_tmdQueueCount;
 
@@ -808,9 +841,13 @@ void FlushTmdObjects(float poseAlpha)
                 SkinnedMember member;
                 if (!e->elem || !e->slot || !SkinnedEntity_Lookup(e->slot, &member)) continue;
                 if (member.joint >= MARNI_MAX_SKIN_BONES) continue;
+                // The parts of one character belong together even when some of
+                // them were rebuilt later (a load frees part of the slots) and
+                // registered as a new group.
+                const void* owner = g_tmdQueueEntity[i];
                 SkinDraw* d = NULL;
                 for (SkinDraw& x : skinDraws)
-                    if (x.asset == member.asset && x.group == member.group) { d = &x; break; }
+                    if (x.asset == member.asset && x.entity == owner && (owner || x.group == member.group)) { d = &x; break; }
                 if (!d) {
                     skinDraws.emplace_back();
                     d = &skinDraws.back();
@@ -836,11 +873,13 @@ void FlushTmdObjects(float poseAlpha)
                 std::vector<LipSync::Candidate> speakers;
                 for (const SkinDraw& d : skinDraws) {
                     const int jaw = d.entity ? SkinnedEntity_FindVirtual(d.asset, kSkinVirtualJaw) : -1;
-                    if (jaw < 0) continue;
-                    const int head = SkinnedEntity_Virtual(d.asset, jaw)->root;
+                    // A cast model may be installed without a jaw, but the camera
+                    // must know that they speak.
+                    if (jaw < 0 && !(d.entity && LipSync::IsCastModel(SkinnedEntity_Stem(d.asset)))) continue;
+                    const int head = jaw >= 0 ? SkinnedEntity_Virtual(d.asset, jaw)->root : 1;
                     if (!(d.have & (1u << head))) continue;
                     LipSync::Candidate c = {d.entity, SkinnedEntity_Stem(d.asset),
-                                            {d.view[head][12], d.view[head][13], d.view[head][14]}};
+                                            {d.view[head][12], d.view[head][13], d.view[head][14]}, jaw < 0};
                     speakers.push_back(c);
                 }
                 if (!speakers.empty()) LipSync::ChooseSpeaker(speakers.data(), (int)speakers.size());
@@ -899,6 +938,7 @@ void FlushTmdObjects(float poseAlpha)
                 view.focal = fg; view.scaleX = scaleX; view.scaleY = scaleY;
                 view.centerX = cx; view.centerY = cy; view.nearZ = nearZ;
                 view.unlit = (*(DWORD*)(le->objData + 0x80) & 2) != 0 ? 1 : 0;
+                view.ghost = ModernCamera_BodyGhost(d.entity);
                 d.ready = d.maxZ >= nearZ;
                 // Only the joints the skin covers are replaced (even when culled, so
                 // the rigid parts cannot reappear); others - e.g. the player's
@@ -1080,6 +1120,11 @@ void FlushTmdObjects(float poseAlpha)
             // Dense, opaque triangle parts need no CPU vertex work. Retain
             // the exact interpolated pose and per-joint lighting; quads and
             // translucent/per-texel passes keep the original CPU path.
+            // The aquarium's shell in the original's unblended pass: its glass is
+            // see-through texels at alpha 0, and they must leave no depth, or
+            // they cut triangles out of the water behind them. Same rule as the
+            // knocked-out copy below.
+            const bool glassShell = renderStateModelActive && e->slot == g_renderStateTMD;
             bool translucentTwin = false;
             if (useGpuModels && primType == 3 && listCount >= (Room3D_ModernLightingActive()?1:200))
                 for (int q = 0; q < queued; ++q) {
@@ -1090,7 +1135,7 @@ void FlushTmdObjects(float poseAlpha)
                         break;
                     }
                 }
-            if (useGpuModels && !translucentTwin && primType == 3 && listCount >= (Room3D_ModernLightingActive()?1:200) &&
+            if (useGpuModels && !translucentTwin && !glassShell && primType == 3 && listCount >= (Room3D_ModernLightingActive()?1:200) &&
                 triAlpha >= 0.999f && knockTex == MARNI_NULL_HANDLE) {
                 const TmdGpuGeometry* mesh = TmdGpuMesh(vbuf, ibuf, vtxCount, listCount);
                 if (mesh) {
@@ -1113,6 +1158,8 @@ void FlushTmdObjects(float poseAlpha)
                     view.focal = fg; view.scaleX = scaleX; view.scaleY = scaleY;
                     view.centerX = cx; view.centerY = cy; view.nearZ = nearZ;
                     view.unlit = unlit ? 1 : 0;
+                    view.ghost = ModernCamera_BodyGhost(g_tmdQueueEntity[i]);
+                    view.depthOnly = false;
                     draw.minZ = draw.maxZ = M[14];
                     for (int axis = 0; axis < 3; ++axis) {
                         float a = M[axis * 4 + 2] * mesh->lo[axis];
@@ -1123,9 +1170,13 @@ void FlushTmdObjects(float poseAlpha)
                     // (the snake rearing over the player, a pushed statue); the
                     // part around the lens is left out instead of filling the view.
                     if (freeView && g_tmdQueueEntity[i] != &g_playerEntity &&
-                        EyeInsideBox(M, mesh->lo, mesh->hi, g_tmdQueueEntity[i] ? 350.0f : 120.0f))
-                        continue;
-                    if (draw.maxZ >= nearZ) gpuDraws.push_back(draw);
+                        EyeInsideBox(M, mesh->lo, mesh->hi, g_tmdQueueEntity[i] ? 350.0f : 120.0f)) {
+                        // An enemy fades as a whole; until it has, and for
+                        // anything else, just this part is missing.
+                        ModernCamera_BodyAtLens(g_tmdQueueEntity[i]);
+                        if (view.ghost < 0.5f) continue;
+                    }
+                    if (draw.maxZ >= nearZ) (draw.view.ghost > 0.0f ? ghostDraws : gpuDraws).push_back(draw);
                     continue;
                 }
             }
@@ -1287,7 +1338,7 @@ void FlushTmdObjects(float poseAlpha)
                     o[26] = cr[i2]; o[27] = cg[i2]; o[28] = cb[i2]; o[29] = triAlpha;
                     t3->depth = (vzArr[i0] + vzArr[i1] + vzArr[i2]) * (1.0f / 3.0f);
                     t3->tex   = tex;
-                    t3->alpha = triAlpha;
+                    t3->alpha = glassShell && triAlpha > 0.5f ? 0.5f : triAlpha;   // the depth-write class
                     t3->otDepth = e->depth;
                     if (collected <= TMD_MAX_TRIS_COLLECT)
                         g_tmdTriOrder[collected - 1] = collected - 1;
@@ -1339,6 +1390,7 @@ void FlushTmdObjects(float poseAlpha)
             float A[9], b[3];
             TmdWorldViewAffine(A, b);
             if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
+            FxDrawnView(A, b);
             const bool running = g_bGameActive != 0 &&
                 (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
             static int sfxStage = -1, sfxRoom = -1;
@@ -1399,6 +1451,7 @@ void FlushTmdObjects(float poseAlpha)
                 float A[9], b[3];
                 TmdWorldViewAffine(A, b);
                 if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
+            FxDrawnView(A, b);
                 ModernFx::Collect(A, b, quads);
             }
             if (std::getenv("RE1_GAMEPLAY_TEST_FILE") && !quads.empty()) {
@@ -1536,6 +1589,21 @@ void FlushTmdObjects(float poseAlpha)
         // opaque GPU parts first WITHIN each band, then the existing CPU
         // opaque/translucent triangles, and finally that band's sprites.
         // The GS clips by the same mean view Z as the CPU ordering table.
+        const auto drawSkin = [&](const SkinDraw& d, float lower, float upper) {
+            const int joints = SkinnedEntity_JointCount(d.asset);
+            MarniHandle fallback = MARNI_NULL_HANDLE;
+            for (int j = 0; j < joints && fallback == MARNI_NULL_HANDLE; ++j)
+                for (int el = 0; el < 16; ++el)
+                    if (d.tex[j][el]) { fallback = (MarniHandle)d.tex[j][el]; break; }
+            for (int sm = 0; sm < SkinnedEntity_SubmeshCount(d.asset); ++sm) {
+                int part = 0, element = 0;
+                const int handle = SkinnedEntity_SubmeshHandle(d.asset, sm, &part, &element);
+                MarniHandle tex = d.tex[part][element] ? (MarniHandle)d.tex[part][element] : fallback;
+                if (handle && Marni_DX()->DrawSkinnedMesh(handle, d.modelView, &d.bones[0][0],
+                                                          SkinnedEntity_BoneCount(d.asset), tex,
+                                                          modelSampler, lower, upper)) ++gpuCalls;
+            }
+        };
         for (int band = 0; band <= maskCount; ++band) {
             const float lower = band < maskCount ? (float)maskDepths[band] : 0.0f;
             const float upper = band > 0 ? (float)maskDepths[band - 1] : 1.0e30f;
@@ -1549,22 +1617,8 @@ void FlushTmdObjects(float poseAlpha)
                     s_gpuModelDrawFailed = true;
                 }
             }
-            for (const SkinDraw& d : skinDraws) {
-                if (!d.ready || d.maxZ < lower || d.minZ >= upper) continue;
-                const int joints = SkinnedEntity_JointCount(d.asset);
-                MarniHandle fallback = MARNI_NULL_HANDLE;
-                for (int j = 0; j < joints && fallback == MARNI_NULL_HANDLE; ++j)
-                    for (int el = 0; el < 16; ++el)
-                        if (d.tex[j][el]) { fallback = (MarniHandle)d.tex[j][el]; break; }
-                for (int sm = 0; sm < SkinnedEntity_SubmeshCount(d.asset); ++sm) {
-                    int part = 0, element = 0;
-                    const int handle = SkinnedEntity_SubmeshHandle(d.asset, sm, &part, &element);
-                    MarniHandle tex = d.tex[part][element] ? (MarniHandle)d.tex[part][element] : fallback;
-                    if (handle && Marni_DX()->DrawSkinnedMesh(handle, d.modelView, &d.bones[0][0],
-                                                              SkinnedEntity_BoneCount(d.asset), tex,
-                                                              modelSampler, lower, upper)) ++gpuCalls;
-                }
-            }
+            for (SkinDraw& d : skinDraws)
+                if (d.ready && d.modelView.ghost <= 0.0f && d.maxZ >= lower && d.minZ < upper) drawSkin(d, lower, upper);
             while (k < collected) {
                 const int triIndex = order[k];
                 const TmdTri* t3 = triIndex < TMD_MAX_TRIS_COLLECT ?
@@ -1603,6 +1657,18 @@ void FlushTmdObjects(float poseAlpha)
                 FlushSpriteCommandsRange(maskDepths[band], maskCursor, SPRITE_CLASS_SCENE);
                 maskCursor = maskDepths[band];
                 ++maskIdx;
+            }
+        }
+        // See-through bodies last: their depth first, then their picture.
+        for (int pass = 0; pass < 2; ++pass) {
+            for (GpuDraw& draw : ghostDraws) {
+                draw.view.depthOnly = pass == 0;
+                if (Marni_DX()->DrawModelMesh(draw.handle, draw.view, draw.texture, modelSampler, 0.0f, 1.0e30f)) ++gpuCalls;
+            }
+            for (SkinDraw& d : skinDraws) {
+                if (!d.ready || d.modelView.ghost <= 0.0f) continue;
+                d.modelView.depthOnly = pass == 0;
+                drawSkin(d, 0.0f, 1.0e30f);
             }
         }
         if (triAudit && (collected > 0 || !gpuDraws.empty())) {
@@ -1707,6 +1773,7 @@ void render_entity(Entity* ent)
     HitReaction_PushPose(ent);
     s_queueEntity = ent;
     render_entity_original(ent);
+    Tyrant_DrawFollowers(ent);
     s_queueEntity = NULL;
     HitReaction_PopPose(ent);
     ModernPose_Pop(ent);
@@ -2327,8 +2394,32 @@ static void RoomObjectRender(unsigned char* obj)
 // items and 3D objects never appeared.
 bool Room3D_HidesObjectModel(int index);   // Room3D.cpp
 
+// Port addition: rooms given real proportions (RoomSpace.h) moved the walls
+// and the furniture that these objects hang on or lie on. They are drawn with
+// that offset; their own positions, which scripts and puzzles use, stay.
+static void ShiftRoomObjects(int sign)
+{
+    static int shift[2][32][2];
+    for (int pass = 0; pass < 2; pass++) {
+        const int count = (pass == 0) ? g_RdtPointer->omodel_slot_count : g_RdtPointer->item_count;
+        for (int i = 0; i < count && i < 32; i++) {
+            unsigned char* obj = (pass == 0) ? (unsigned char*)g_omodel_table[i] : (unsigned char*)g_item_model_table[i];
+            if (obj == NULL) continue;
+            int* s = shift[pass][i];
+            if (sign > 0) {
+                float dx, dz;
+                RoomObject_SpaceShift(obj, pass == 0, &dx, &dz);
+                s[0] = (int)dx; s[1] = (int)dz;
+            }
+            *(int*)(obj + 0x34) += sign * s[0];
+            *(int*)(obj + 0x3c) += sign * s[1];
+        }
+    }
+}
+
 void render_room_objects(void)
 {
+    ShiftRoomObjects(1);
     for (int pass = 0; pass < 2; pass++) {
         int count = (pass == 0)
             ? g_RdtPointer->omodel_slot_count
@@ -2354,6 +2445,7 @@ void render_room_objects(void)
             }
         }
     }
+    ShiftRoomObjects(-1);
 }
 
 // ============================================================================

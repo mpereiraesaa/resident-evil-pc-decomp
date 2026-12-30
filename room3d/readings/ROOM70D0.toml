@@ -337,3 +337,15 @@ side = 800
 [[hide]]
 camera = 3
 groups = ["door_east"]
+
+# Richard on the floor: the original looks straight down for the whole talk.
+# The first shot is on whoever kneels beside them, the second is Richard's.
+[[camera_shot]]
+camera = 5
+from = [11900, -1500, 3500]
+to = [8300, -730, 2920]
+
+[[camera_shot]]
+camera = 5
+from = [6000, -1900, 3750]
+to = [8300, -860, 2750]

@@ -37,7 +37,10 @@
 #include "ModernFxEffects.h"
 #include "ModernStairs.h"
 #include "LipSync.h"
+#include "entities/EntityCommon.h"   // NPC_ENTITIES_IDS
 #include "../marni/MarniXInput.h"
+#include "ModernCameraView.h"
+#include "StairFrame.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -165,7 +168,23 @@ void UpdateAimFraming(bool aiming)
 }
 float ViewDistance() { return kDistance + (s_aimFraming.distance - kDistance) * s_aimBlend; }
 float ViewShoulder() { return kShoulder + (s_aimFraming.shoulder - kShoulder) * s_aimBlend; }
-float ViewEyeHeight() { return kEyeHeight + (s_aimFraming.eyeHeight - kEyeHeight) * s_aimBlend; }
+// How far the view has sunk to a player who was knocked down: at standing height
+// it looks over them, and they lie below the picture.
+float s_downDrop = 0.0f;
+void UpdateDownDrop()
+{
+    const float kStanding = 2400.0f, kLying = 1300.0f, kLowest = 1100.0f;
+    float drop = 0.0f;
+    if (g_playerEntity.jointsStructs && g_playerEntity.jointCount > 0) {
+        float top = 0.0f;                              // the highest joint over the feet
+        for (int j = 0; j < g_playerEntity.jointCount; ++j)
+            top = std::max(top, (float)(g_playerEntity.position.y - g_playerEntity.jointsStructs[j].world.t[1]));
+        if (top > 0.0f && top < kLying) drop = std::min(kStanding - top, kEyeHeight - kLowest);
+    }
+    s_downDrop += (drop - s_downDrop) * (drop > s_downDrop ? 0.14f : 0.09f);
+    if (fabsf(drop - s_downDrop) < 1.0f) s_downDrop = drop;
+}
+float ViewEyeHeight() { return kEyeHeight + (s_aimFraming.eyeHeight - kEyeHeight) * s_aimBlend - s_downDrop; }
 float ViewBaseHeight() {
     float height=(float)g_playerEntity.position.y;
     ModernStairs_CameraGuideHeight(&height);
@@ -447,9 +466,12 @@ const float kCharacterHeight = 2900.0f;
 const float kFocusShare = 0.33f;
 const float kCloseUpFrame = 3000.0f;   // world height of the authored frame at its target
 const int   kVerdictTicks = 30;
+const int   kEstablishTicks = 150;     // an authored shot of a conversation holds this long
 
 struct Shot { float from[3], to[3], focal; };
-struct Actor { const void* key; float feet[3]; bool player; };
+struct Actor { const void* key; float feet[3]; bool player; float height = kCharacterHeight; };
+
+bool s_cutWanted = false;      // a shot was placed anew this tick (ModernCamera_Update)
 
 bool s_cutscene = false;
 bool s_cutsceneWas = false;
@@ -457,6 +479,8 @@ unsigned int s_shotKey = 0xffffffffu;
 unsigned int s_shotNoRoom = 0xffffffffu;   // the cut whose replacement did not fit
 bool s_shotWide = false;
 int  s_shotDisagree = 0;
+int  s_shotTalk = 0;
+bool s_fromReading = false;    // the last tick showed one of the room reading's own shots
 bool s_shotCut = false;
 
 bool CutsceneCameraEnabled(void)
@@ -475,6 +499,32 @@ bool Scripted(void)
     return Room3D_MeshAvailable();
 }
 
+// Some conversations never take the camera: the script only holds the player
+// where she stands (the emergency tunnel, 5:01), and the follow camera would
+// show the back of her head while somebody beside her talks.
+bool s_talkScene = false;             // this tick's cutscene is one of those
+bool s_placedLooming = false;         // the last placed shot has a headless back in it (Looming)
+const void* s_noCloseUp = NULL;       // a speaker who cannot be shown alone here: the group instead
+bool s_talkNoGroup = false;           // its people do not fit one picture
+const float kTalkRadius = 7000.0f;
+
+bool TalkScene(void)
+{
+    static int silent = 1000;
+    silent = LipSync::LineRunning() ? 0 : silent + 1;
+    const bool held = (g_menu_choice_id & 0x80) != 0 || (g_message_flags & 1) == 0;
+    if (silent > 45 || !held || !Enabled() || !CutsceneCameraEnabled()) return false;
+    for (int i = 0; i < 30; ++i) {
+        const Entity& e = g_EnemiesList[i];
+        if (!(e.status_flags & 1) || e.id < NPC_ENTITIES_IDS) continue;
+        const int* at = &e.scaMatrixData.localMatrix.t[0];
+        const float dx = (float)(at[0] - g_playerEntity.position.x), dz = (float)(at[2] - g_playerEntity.position.z);
+        if ((at[0] != 0 || at[2] != 0) && abs(at[1] - g_playerEntity.position.y) < 2000 &&
+            dx * dx + dz * dz < kTalkRadius * kTalkRadius) return true;
+    }
+    return false;
+}
+
 bool AuthoredShot(Shot* shot)
 {
     if (!g_RdtPointer || (unsigned int)g_roomCameraId >= (unsigned int)g_RdtPointer->cameras_count) return false;
@@ -485,18 +535,34 @@ bool AuthoredShot(Shot* shot)
     return true;
 }
 
+// Kneeling, sitting or lying (Barry tying the rope, Enrico against the wall):
+// the head is far below where a standing one would be. Joint 1 is the head of
+// the human rigs (0 and 2 are the pelvis); it turns at the neck, some 2280 up
+// in somebody who stands.
+float PersonHeight(const JointStruct* joints, int count, float feetY)
+{
+    if (!joints || count < 3) return kCharacterHeight;
+    const float neck = feetY - (float)joints[1].world.t[1];
+    return neck > 100.0f && neck < 1900.0f ? neck + 600.0f : kCharacterHeight;
+}
+
 int Actors(Actor* out, int max)
 {
     int n = 0;
     out[n].key = &g_playerEntity; out[n].player = true;
-    out[n].feet[0] = (float)g_playerEntity.position.x; out[n].feet[1] = (float)g_playerEntity.position.y;
-    out[n].feet[2] = (float)g_playerEntity.position.z;
+    for (int k = 0; k < 3; ++k) out[n].feet[k] = (float)g_playerEntity.scaMatrixData.localMatrix.t[k];
+    out[n].height = PersonHeight(g_playerEntity.jointsStructs, g_playerEntity.jointCount, out[n].feet[1]);
     ++n;
     for (int i = 0; i < 30 && n < max; ++i) {
         const Entity& e = g_EnemiesList[i];
         if (!(e.status_flags & 1)) continue;
+        const int* at = &e.scaMatrixData.localMatrix.t[0];
+        if (at[0] == 0 && at[2] == 0) continue;           // parked by its script: nowhere
         out[n].key = &e; out[n].player = false;
-        out[n].feet[0] = (float)e.position.x; out[n].feet[1] = (float)e.position.y; out[n].feet[2] = (float)e.position.z;
+        out[n].height = e.id == 12 || e.id == 16 ? 4100.0f : kCharacterHeight;     // the Tyrants
+        // where they are drawn: a scripted walk leaves `position` at its start
+        for (int k = 0; k < 3; ++k) out[n].feet[k] = (float)e.scaMatrixData.localMatrix.t[k];
+        if (e.id >= NPC_ENTITIES_IDS) out[n].height = PersonHeight((const JointStruct*)e.jointsStructs, e.jointCount, out[n].feet[1]);
         ++n;
     }
     return n;
@@ -527,25 +593,144 @@ bool Project(const Shot& s, const float p[3], float out[3])
 // (0 when it is out of frame).
 float FrameShare(const Shot& s, const Actor& a)
 {
-    const float head[3] = { a.feet[0], a.feet[1] - kCharacterHeight, a.feet[2] };
-    const float mid[3] = { a.feet[0], a.feet[1] - 0.5f * kCharacterHeight, a.feet[2] };
+    const float head[3] = { a.feet[0], a.feet[1] - a.height, a.feet[2] };
+    const float mid[3] = { a.feet[0], a.feet[1] - 0.5f * a.height, a.feet[2] };
     float pf[3], ph[3], pm[3];
     if (!Project(s, a.feet, pf) || !Project(s, head, ph) || !Project(s, mid, pm)) return 0.0f;
     if (fabsf(pm[0]) > 160.0f || fabsf(pm[1]) > 120.0f) return 0.0f;
     return (pf[1] - ph[1]) / 240.0f;
 }
 
-bool WideShot(const Shot& s, const Actor* actors, int n)
+bool CloseUpShot(const Shot& s)
 {
     const float dx = s.to[0] - s.from[0], dy = s.to[1] - s.from[1], dz = s.to[2] - s.from[2];
-    if (240.0f * sqrtf(dx * dx + dy * dy + dz * dz) / s.focal < kCloseUpFrame) return false;
-    for (int i = 0; i < n; ++i) {
-        float pm[3];
-        const float mid[3] = { actors[i].feet[0], actors[i].feet[1] - 0.5f * kCharacterHeight, actors[i].feet[2] };
-        if (FrameShare(s, actors[i]) >= kFocusShare && Project(s, mid, pm) && fabsf(pm[0]) < 0.8f * 160.0f)
-            return false;
-    }
+    return 240.0f * sqrtf(dx * dx + dy * dy + dz * dz) / s.focal < kCloseUpFrame;
+}
+
+// Somebody the shot is about: big enough and near the middle.
+bool Focus(const Shot& s, const Actor& a)
+{
+    float pm[3];
+    const float mid[3] = { a.feet[0], a.feet[1] - 0.5f * kCharacterHeight, a.feet[2] };
+    return FrameShare(s, a) >= kFocusShare && Project(s, mid, pm) && fabsf(pm[0]) < 0.8f * 160.0f;
+}
+
+bool WideShot(const Shot& s, const Actor* actors, int n)
+{
+    if (CloseUpShot(s)) return false;
+    for (int i = 0; i < n; ++i) if (Focus(s, actors[i])) return false;
     return true;
+}
+
+// A big movable thing of the room (a statue, a cabinet) on the line of sight.
+bool ObjectBetween(const float a[3], const float b[3])
+{
+    for (int i = 0; i < 14; ++i) {
+        const unsigned char* o = (const unsigned char*)g_omodel_table[i];
+        if (!o || (o[0] & 1) == 0) continue;
+        const float half[2] = { (float)*(const short*)(o + 0x8a), (float)*(const short*)(o + 0x8e) };
+        if (half[0] < 250.0f || half[1] < 250.0f) continue;      // items and switches
+        const float at[2] = { (float)*(const int*)(o + 0x34), (float)*(const int*)(o + 0x3c) };
+        const float feet = (float)*(const int*)(o + 0x38);
+        float lo = 0.0f, hi = 1.0f;
+        for (int k = 0; k < 2 && lo < hi; ++k) {
+            const float p = a[k * 2] - at[k], d = b[k * 2] - a[k * 2];
+            if (fabsf(d) < 1.0f) { if (fabsf(p) > half[k]) lo = 2.0f; continue; }
+            float t0 = (-half[k] - p) / d, t1 = (half[k] - p) / d;
+            if (t0 > t1) { const float t = t0; t0 = t1; t1 = t; }
+            if (t0 > lo) lo = t0;
+            if (t1 < hi) hi = t1;
+        }
+        if (lo >= hi || lo > 0.98f) continue;
+        const float y = a[1] + (b[1] - a[1]) * lo;
+        // half height; 10000 stands for "to the ceiling" (the cupboards of 2:0A)
+        const float tall = 2.0f * *(const short*)(o + 0x8c);
+        const float height = tall <= 0.0f ? 2200.0f : tall < 1200.0f ? 1200.0f : tall > 3600.0f ? 3600.0f : tall;
+        if (y > feet - height && y < feet + 100.0f) return true;
+    }
+    return false;
+}
+
+// A wall stands between the eye and a character, whichever side it is drawn
+// on: the eye is outside their room, or round a corner.
+bool WalledOff(const float eye[3], const float feet[3])
+{
+    float dir[3] = { feet[0] - eye[0], feet[1] - 1900.0f - eye[1], feet[2] - eye[2] };
+    const float len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    if (len < 1.0f) return false;
+    for (int k = 0; k < 3; ++k) dir[k] /= len;
+    return Room3D_Raycast(eye, dir, len, 1) < len - 50.0f;
+}
+
+// How much of a character (feet position) the eye sees, 0 to 1: the head
+// counts for half. Walls hide only from the side they are drawn on.
+float Seen(const float eye[3], const float feet[3])
+{
+    static const float kHeight[3] = { 2600.0f, 1900.0f, 1300.0f }, kWeight[3] = { 0.5f, 0.3f, 0.2f };
+    float seen = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        const float at[3] = { feet[0], feet[1] - kHeight[i], feet[2] };
+        float dir[3] = { eye[0] - at[0], eye[1] - at[1], eye[2] - at[2] };
+        const float len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+        if (len < 1.0f) continue;
+        for (int k = 0; k < 3; ++k) dir[k] /= len;
+        if (Room3D_Raycast(at, dir, len, 3) < len || Room3D_Raycast(at, dir, len, 2) < len ||
+            ObjectBetween(eye, at)) continue;
+        seen += kWeight[i];
+    }
+    return seen;
+}
+
+// Somebody stands at the lens: the near plane cuts them open.
+bool AtTheLens(const Shot& s, const Actor& a, float limit = 1100.0f)
+{
+    const float d[2] = { a.feet[0] - s.from[0], a.feet[2] - s.from[2] };
+    const float f[2] = { s.to[0] - s.from[0], s.to[2] - s.from[2] };
+    const float away = sqrtf(d[0] * d[0] + d[1] * d[1]), flat = sqrtf(f[0] * f[0] + f[1] * f[1]);
+    return away < limit && s.from[1] < a.feet[1] + 200.0f && s.from[1] > a.feet[1] - a.height - 200.0f &&
+           away > 1.0f && d[0] * f[0] + d[1] * f[1] > 0.5f * away * flat;
+}
+
+// A large body in the picture with the head cut off by its upper edge (Chris
+// beside Rebecca in ROOM1000's camera 3).
+bool Headless(const Shot& s, const Actor& a)
+{
+    const float head[3] = { a.feet[0], a.feet[1] - 0.92f * a.height, a.feet[2] };
+    const float mid[3] = { a.feet[0], a.feet[1] - 0.5f * a.height, a.feet[2] };
+    float ph[3], pm[3];
+    return Project(s, head, ph) && Project(s, mid, pm) && ph[1] < -88.0f && pm[1] > -80.0f && pm[1] < 120.0f &&
+           fabsf(pm[0]) < 175.0f && pm[1] - ph[1] > 70.0f;
+}
+
+// An authored shot whose people cannot be seen in the 3D room: every one it
+// is about has the head outside the picture, or stands behind something; or
+// somebody fills the lens or stands there without a head.
+// Head and shoulders at the bottom of a wide shot, the rest under the frame:
+// Barry through the whole talk in the 2F hall. The letterbox takes the last
+// lines of the authored picture.
+bool CutOff(const Shot& s, const Actor& a)
+{
+    const float head[3] = { a.feet[0], a.feet[1] - a.height, a.feet[2] };
+    const float hips[3] = { a.feet[0], a.feet[1] - 0.4f * a.height, a.feet[2] };   // cut at the knees is fine
+    float ph[3], pm[3];
+    return Project(s, head, ph) && Project(s, hips, pm) && fabsf(ph[0]) < 150.0f && fabsf(ph[1]) < 92.0f && pm[1] > 92.0f;
+}
+
+bool PoorShot(const Shot& s, const Actor* actors, int n)
+{
+    for (int i = 0; i < n; ++i) if (AtTheLens(s, actors[i])) return true;
+    if (CloseUpShot(s)) return false;
+    if (n > 1) for (int i = 0; i < n; ++i) if (CutOff(s, actors[i]) && Seen(s.from, actors[i].feet) > 0.0f) return true;
+    for (int i = 0; i < n; ++i) if (Headless(s, actors[i]) && Seen(s.from, actors[i].feet) > 0.0f) return true;
+    bool any = false;
+    for (int i = 0; i < n; ++i) {
+        if (!Focus(s, actors[i])) continue;
+        any = true;
+        const float head[3] = { actors[i].feet[0], actors[i].feet[1] - 0.9f * actors[i].height, actors[i].feet[2] };
+        float p[3];
+        if (Project(s, head, p) && p[1] > -88.0f && Seen(s.from, actors[i].feet) >= 0.45f) return false;
+    }
+    return any;
 }
 
 const float kElsewhereDistance = 9000.0f;
@@ -573,29 +758,64 @@ bool SomebodyShown(const Shot& s, const Actor* actors, int n)
     return false;
 }
 
-// Judges the authored shot; true while the cinematic shot replaces it.
+// Judges the authored shot; true while the cinematic shot replaces it. Within
+// one authored shot the change is one-way: going back would be a cut nobody
+// asked for.
+// Original shots in which somebody walks into the lens moments after the cut.
+// As drawings behind a fixed picture that passed; as solid bodies they are cut
+// open. Nothing at the cut itself tells, so they are named.
+bool KnownPoorShot(unsigned int key)
+{
+    static const unsigned int kShots[] = {
+        (2u << 16) | (0x0Au << 8) | 6u,      // 3:0A camera 6: Barry kneels down to Enrico
+    };
+    for (unsigned int shot : kShots) if (shot == key) return true;
+    return false;
+}
+
 bool CutsceneShoulder(const Shot& s, const Actor* actors, int n)
 {
     const unsigned int key = ((unsigned int)g_stageId << 16) | ((unsigned int)g_roomId << 8) |
                              (unsigned int)g_roomCameraId;
-    const bool wide = WideShot(s, actors, n) && !PlayerElsewhere(s) && SomebodyShown(s, actors, n) &&
-                      key != s_shotNoRoom;
+    bool poor = PoorShot(s, actors, n) || KnownPoorShot(key);
+    // At the cut, somebody a few steps from the lens counts: a shot that is
+    // given up a moment later is a flash.
+    if (key != s_shotKey) for (int i = 0; i < n && !poor; ++i) poor = AtTheLens(s, actors[i], 1500.0f);
+    const bool wide = key != s_shotNoRoom &&
+                      (poor || (WideShot(s, actors, n) && !PlayerElsewhere(s) && SomebodyShown(s, actors, n)));
     if (key != s_shotKey || !s_cutsceneWas) {
-        if (key != s_shotKey)
+        if (key != s_shotKey) {
             dbg_printf("[modern-camera] cutscene shot stage %u room %02X camera %u: %s\n",
                        (unsigned int)g_stageId + 1, (unsigned int)g_roomId, (unsigned int)g_roomCameraId,
+                       poor ? "people hidden or cropped, cinematic shot" :
                        wide ? "wide, cinematic shot" : "framed, authored");
-        s_shotKey = key;
-        s_shotWide = wide;
-        s_shotDisagree = 0;
-        s_shotCut = true;
-    } else if (wide != s_shotWide) {
-        if (++s_shotDisagree >= kVerdictTicks) {
             s_shotWide = wide;
+            s_shotDisagree = s_shotTalk = 0;
+            s_noCloseUp = NULL;
+            s_shotCut = true;
+        }
+        s_shotKey = key;
+    }
+    // A long conversation in one held authored shot: it has set the scene; the
+    // speakers get their own shots (CoverTalk).
+    ++s_shotTalk;
+    if (!s_shotWide && key != s_shotNoRoom && s_shotTalk >= kEstablishTicks &&
+        (LipSync::Speaker() || s_fromReading) &&      // back from a reading's shot: at once
+        !CloseUpShot(s)) {
+        int shown = 0;
+        for (int i = 0; i < n; ++i) if (FrameShare(s, actors[i]) > 0.0f && Seen(s.from, actors[i].feet) > 0.5f) ++shown;
+        if (shown >= 2) { s_shotWide = s_shotCut = true; s_shotDisagree = 0; s_fromReading = false; return true; }
+    }
+    if (wide && !s_shotWide) {
+        // somebody walking into the lens cannot wait a second
+        for (int i = 0; i < n; ++i) if (AtTheLens(s, actors[i])) { s_shotDisagree += kVerdictTicks / 3; break; }
+        if ((s_shotDisagree += poor ? 2 : 1) >= kVerdictTicks) {
+            s_shotWide = true;
             s_shotDisagree = 0;
             s_shotCut = true;
         }
     } else s_shotDisagree = 0;
+    s_fromReading = false;
     return s_shotWide;
 }
 
@@ -606,29 +826,125 @@ bool CutsceneShoulder(const Shot& s, const Actor* actors, int n)
 // player's head and read as camera noise. The replacement is now one fixed
 // camera per cut, placed on the authored shot's line of sight but dollied in
 // to a medium shot of the people in it: the player, whoever the authored shot
-// shows, and the line's speaker. It holds still for the cut; the aim only
-// pans, slowly, when a subject walks out of the middle of the frame.
+// shows, and the line's speaker. Of the angles that fit the room it takes the
+// one that sees them best, preferring the authored one and their faces. It
+// holds still for the cut, but for a barely visible push in; the aim pans,
+// easing in and out, when a subject walks out of the middle of the frame.
 const float kCineShare = 0.48f;       // a subject's height as a share of the frame
 const float kCineLeastRoom = 0.6f;    // of the wanted distance; closer crops the people
+const float kCineNearRoom = 0.36f;    // the same for one person talking
 const float kCineMinDistance = 1500.0f;
 const float kCineMaxDistance = 9000.0f;
 const float kCinePitch = 0.10f;       // radians, positive looks down
 
-struct Cine { float from[3]; bool valid; };
+const float kCinePush = 0.04f;        // how far the push in goes, of the distance
+const float kCineSpring = 2.6f;       // 1/s: a pan settles in about two seconds
+
+struct Cine { float from[3]; bool valid; float clip; };
 Cine s_cine = {};
 float s_cineAim[3];
+float s_cineFromGoal[3], s_cineAimGoal[3], s_cineFromSpeed[3], s_cineAimSpeed[3];
+bool  s_cinePanning = false, s_cineRecut = false;
+bool  s_cineHeld = false;             // the group has no room: the authored shot stands in for it
+int   s_cineAge = 0;                  // ticks since the last cut
+unsigned int s_cineRoom = 0;
+const void* s_lastSpeaker = NULL;     // the pauses between two lines keep the framing
+
+// A long conversation in one authored shot is covered as a film would: the
+// group first, then whoever talks, from beside the listener's shoulder. Every
+// view stays on one side of the line between the two, so nobody swaps sides.
+const int   kCoverTicks = 90;         // the least a shot holds before the next speaker's
+const int   kReverseTicks = 60;       // the same for a reading's own pair of shots
+const int   kCoverSilence = 75;       // nobody talks: back to the group
+const float kCoverShare = 0.68f;      // the speaker's height as a share of the frame
+const void* s_cineFocus = NULL;       // the actor this shot is on; NULL: the group
+const void* s_talker = NULL;
+int   s_talkTicks = 0, s_silentTicks = 0;
+struct TalkLine { bool on; float at[2], dir[2], side; };
+TalkLine s_talkLine = {};
+
+float LineSide(const TalkLine& l, const float p[3])
+{
+    return l.dir[0] * (p[2] - l.at[1]) - l.dir[1] * (p[0] - l.at[0]);
+}
+
+// Somebody else's body between the eye and a point of a character?
+bool BodyBetween(const float eye[3], const float at[3], const float self[3], const Actor* others, int n)
+{
+    const float d[2] = { at[0] - eye[0], at[2] - eye[2] }, l2 = d[0] * d[0] + d[1] * d[1];
+    if (l2 < 1.0f) return false;
+    for (int i = 0; i < n; ++i) {
+        const float* o = others[i].feet;
+        if (fabsf(o[0] - self[0]) + fabsf(o[2] - self[2]) < 1.0f) continue;
+        const float t = ((o[0] - eye[0]) * d[0] + (o[2] - eye[2]) * d[1]) / l2;
+        if (t <= 0.0f || t >= 0.97f) continue;
+        const float x = eye[0] + d[0] * t - o[0], z = eye[2] + d[1] * t - o[2], y = eye[1] + (at[1] - eye[1]) * t;
+        if (x * x + z * z < 420.0f * 420.0f && y > o[1] - kCharacterHeight && y < o[1]) return true;
+    }
+    return false;
+}
+
+// Somebody at the lens: a step more and the picture is of their inside, cut
+// open by the near plane (Chris crosses in front of the dying Barry, 5:02).
+const float kLensRoom = 900.0f;
+bool BodyAtLens(const float eye[3], const Actor* actors, int n)
+{
+    for (int i = 0; i < n; ++i) {
+        const float* o = actors[i].feet;
+        const float dx = o[0] - eye[0], dz = o[2] - eye[2];
+        if (dx * dx + dz * dz < kLensRoom * kLensRoom && eye[1] > o[1] - actors[i].height - 300.0f && eye[1] < o[1] + 300.0f)
+            return true;
+    }
+    return false;
+}
+
+// Seen(), and not behind another character either.
+float SeenPast(const float eye[3], const float feet[3], const Actor* others, int n)
+{
+    float seen = Seen(eye, feet);
+    const float head[3] = { feet[0], feet[1] - 2600.0f, feet[2] }, chest[3] = { feet[0], feet[1] - 1900.0f, feet[2] };
+    if (BodyBetween(eye, head, feet, others, n)) seen -= 0.5f;
+    if (BodyBetween(eye, chest, feet, others, n)) seen -= 0.3f;
+    return seen > 0.0f ? seen : 0.0f;
+}
+
+// Critically damped: starts and stops without a jerk.
+void Ease(float* x, float* speed, float goal)
+{
+    const float dt = 1.0f / 30.0f, most = 1500.0f;        // a long way does not start faster
+    float ahead = goal - *x;
+    if (ahead > most) ahead = most;
+    if (ahead < -most) ahead = -most;
+    *speed += (kCineSpring * kCineSpring * ahead - 2.0f * kCineSpring * *speed) * dt;
+    *x += *speed * dt;
+}
+
+bool IsYawn(int id) { return id == ENEMY_YAWN_1 || id == ENEMY_YAWN_2; }
 
 // The people this cut is about, at chest height (-Y up).
 int CineSubjects(const Shot& s, const Actor* actors, int n, float out[][3], const float** speakerOut)
 {
     const void* speaker = LipSync::Speaker();
+    if (!speaker) speaker = s_lastSpeaker;
     int count = 0;
     *speakerOut = NULL;
+    bool snake = false;
     for (int i = 0; i < n && count < 32; ++i) {
+        // The great snake is a chain of entities, most of them still in the wall
+        // when it appears: its head, the first of them, is who the shot is about.
+        if (!actors[i].player && IsYawn(((const Entity*)actors[i].key)->id)) {
+            if (snake) continue;
+            snake = true;
+            if (((const Entity*)actors[i].key)->health < 0) continue;       // dissolving on the floor
+        }
         const bool talking = speaker && actors[i].key == speaker;
-        if (!actors[i].player && !talking && FrameShare(s, actors[i]) <= 0.0f) continue;
+        if (s_talkScene) {                     // the player and the people beside them
+            if (!actors[i].player && ((const Entity*)actors[i].key)->id < NPC_ENTITIES_IDS) continue;
+            const float dx = actors[i].feet[0] - actors[0].feet[0], dz = actors[i].feet[2] - actors[0].feet[2];
+            if (dx * dx + dz * dz > kTalkRadius * kTalkRadius) continue;
+        } else if (!talking && FrameShare(s, actors[i]) <= 0.0f && (!actors[i].player || PlayerElsewhere(s))) continue;
         out[count][0] = actors[i].feet[0];
-        out[count][1] = actors[i].feet[1] - 0.62f * kCharacterHeight;
+        out[count][1] = actors[i].feet[1] - 0.62f * actors[i].height;
         out[count][2] = actors[i].feet[2];
         if (talking) *speakerOut = out[count];
         ++count;
@@ -647,18 +963,21 @@ void CineAim(const float (*subjects)[3], int n, const float* speaker, float aim[
 
 void ApplyCine(void)
 {
-    float dir[3] = { s_cine.from[0] - s_cineAim[0], s_cine.from[1] - s_cineAim[1], s_cine.from[2] - s_cineAim[2] };
-    const float len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
-    // furniture between the camera and the subjects is cut by the near plane
-    s_wallClip = 0.0f;
-    if (len > 1.0f) {
-        for (int i = 0; i < 3; ++i) dir[i] /= len;
-        const float hit = Room3D_Raycast(s_cineAim, dir, len, 2);
-        if (hit < len) s_wallClip = len - hit + kWallMargin;
-        if (s_wallClip > len - 200.0f) s_wallClip = len - 200.0f;
-        if (s_wallClip < 0.0f) s_wallClip = 0.0f;
+    // The push in runs over about ten seconds of a held shot.
+    const float t = s_cineAge < 300 ? (float)s_cineAge / 300.0f : 1.0f;
+    const float push = kCinePush * t * t * (3.0f - 2.0f * t);
+    float len = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        s_from[i] = s_cine.from[i] + (s_cineAim[i] - s_cine.from[i]) * push;
+        s_to[i] = s_cineAim[i];
+        len += (s_to[i] - s_from[i]) * (s_to[i] - s_from[i]);
     }
-    for (int i = 0; i < 3; ++i) { s_from[i] = s_cine.from[i]; s_to[i] = s_cineAim[i]; }
+    len = sqrtf(len);
+    // Furniture in front of the people is cut by the near plane. The depth is
+    // the cut's own: measured every tick, things blinked in and out.
+    s_wallClip = s_cine.clip;
+    if (s_wallClip > len - 200.0f) s_wallClip = len - 200.0f;
+    if (s_wallClip < 0.0f) s_wallClip = 0.0f;
     s_distance = len;
     s_valid = true;
     int cam[8] = { (int)lroundf(s_from[0]), (int)lroundf(s_from[1]), (int)lroundf(s_from[2]),
@@ -669,30 +988,123 @@ void ApplyCine(void)
 
 // Place the cut's camera: on the authored line of sight, dollied in until
 // the subjects fill the frame, pulled back out of walls, level with a slight
-// downward tilt. The authored direction is tried first, then its neighbours.
-bool PlaceCine(const Shot& s, const float (*subjects)[3], int n, const float aim[3])
+// downward tilt. The authored direction is tried first, then the angles round
+// it, a higher camera and a closer one, until everybody is in clear view.
+// `facing` (optional): each subject's heading, for a view of their faces.
+// The height of the character a subject point belongs to (a Tyrant is half as
+// tall again as a person, somebody kneeling much lower).
+float SubjectHeight(const float subject[3], const Actor* others, int n)
+{
+    for (int i = 0; i < n; ++i)
+        if (fabsf(others[i].feet[0] - subject[0]) + fabsf(others[i].feet[2] - subject[2]) < 1.0f) return others[i].height;
+    return kCharacterHeight;
+}
+
+// A bystander in front of the subject or right behind them (somebody standing over
+// a kneeling speaker), large, their head cut off by the frame: a headless body
+// beside the face that speaks. At the very edge it is an
+// ordinary shoulder.
+bool Looming(const Shot& view, const float subject[3], const Actor* others, int n)
+{
+    const float dx = subject[0] - view.from[0], dz = subject[2] - view.from[2];
+    for (int i = 0; i < n; ++i) {
+        const Actor& a = others[i];
+        if (fabsf(a.feet[0] - subject[0]) + fabsf(a.feet[2] - subject[2]) < 1.0f) continue;
+        const float ox = a.feet[0] - view.from[0], oz = a.feet[2] - view.from[2];
+        if (ox * ox + oz * oz >= 1.8f * (dx * dx + dz * dz)) continue;
+        const float head[3] = { a.feet[0], a.feet[1] - 0.97f * a.height, a.feet[2] };
+        float ph[3];
+        if (Project(view, head, ph) && ph[1] < -66.0f && fabsf(ph[0]) < 125.0f) return true;
+    }
+    return false;
+}
+
+// The listener's hair at the lower edge and nothing more of them: the lens
+// looks down over their head (Chris against the end wall of 4:08's corridor,
+// Rebecca two steps in front of him).
+bool HairOnly(const Shot& view, const float subject[3], const Actor* others, int n)
+{
+    for (int i = 0; i < n; ++i) {
+        const Actor& a = others[i];
+        if (fabsf(a.feet[0] - subject[0]) + fabsf(a.feet[2] - subject[2]) < 1.0f) continue;
+        const float head[3] = { a.feet[0], a.feet[1] - a.height, a.feet[2] };
+        const float chest[3] = { a.feet[0], a.feet[1] - 0.7f * a.height, a.feet[2] };
+        float ph[3], pc[3];
+        if (Project(view, head, ph) && ph[1] > 10.0f && ph[1] < 92.0f && fabsf(ph[0]) < 150.0f &&
+            (!Project(view, chest, pc) || pc[1] > 84.0f)) return true;
+    }
+    return false;
+}
+
+// Share of the frame taken by things close to the lens: a cupboard's side, the
+// lid of a tank. The people may well be seen past them, and yet the shot is of
+// the cupboard. Close: nearer than `reach`, short of the people.
+float Foreground(const Shot& view, float reach)
+{
+    float f[3], len = 0.0f;
+    for (int i = 0; i < 3; ++i) { f[i] = view.to[i] - view.from[i]; len += f[i] * f[i]; }
+    len = sqrtf(len);
+    if (len < 1.0f) return 0.0f;
+    for (int i = 0; i < 3; ++i) f[i] /= len;
+    const float flat = sqrtf(f[0] * f[0] + f[2] * f[2]);
+    if (flat < 0.1f) return 0.0f;
+    const float r[3] = { f[2] / flat, 0.0f, -f[0] / flat };
+    const float d[3] = { f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0] };
+    int hits = 0;
+    for (int y = -1; y <= 1; ++y) for (int x = -2; x <= 2; ++x) {
+        const float u = 60.0f * x / view.focal, v = 55.0f * y / view.focal;       // of 160 and 90
+        float dir[3], n = 0.0f;
+        for (int i = 0; i < 3; ++i) { dir[i] = f[i] + u * r[i] + v * d[i]; n += dir[i] * dir[i]; }
+        n = sqrtf(n);
+        for (int i = 0; i < 3; ++i) dir[i] /= n;
+        const float past[3] = { view.from[0] + dir[0] * reach, view.from[1] + dir[1] * reach, view.from[2] + dir[2] * reach };
+        if (Room3D_Raycast(view.from, dir, reach, 0) < reach || ObjectBetween(view.from, past)) ++hits;
+    }
+    return (float)hits / 15.0f;
+}
+
+bool PlaceCine(const Shot& s, const float (*subjects)[3], int n, const float aim[3],
+               const float* speaker = NULL, const float* facing = NULL,
+               const Actor* others = NULL, int othersCount = 0, float share = kCineShare)
 {
     float f[3] = { s.to[0] - s.from[0], 0.0f, s.to[2] - s.from[2] };
     float fl = sqrtf(f[0] * f[0] + f[2] * f[2]);
     if (fl < 1.0f) { const float h = PlayerHeading(); f[0] = cosf(h); f[2] = -sinf(h); fl = 1.0f; }
     f[0] /= fl; f[2] /= fl;
     const float base = atan2f(-f[2], f[0]);
-    float bestFrom[3] = { aim[0], aim[1], aim[2] }, bestScore = -1.0f, bestShare = 0.0f;
-    const float offsets[5] = { 0.0f, 0.45f, -0.45f, 0.9f, -0.9f };
-    for (int o = 0; o < 5; ++o) {
+    float heights[32], tallest = kCharacterHeight;
+    for (int i = 0; i < n && i < 32; ++i) {
+        heights[i] = SubjectHeight(subjects[i], others, othersCount);
+        if (heights[i] > tallest) tallest = heights[i];
+    }
+    float bestFrom[3] = { aim[0], aim[1], aim[2] }, bestScore = -1e9f, bestShare = 0.0f, bestSeen = 0.0f, bestWalled = 0.0f, bestLift = 0.0f;
+    static const float offsets[13] = { 0.0f, 0.35f, -0.35f, 0.7f, -0.7f, 1.05f, -1.05f, 1.4f, -1.4f,
+                                       1.9f, -1.9f, 2.4f, -2.4f };
+    static const float pitches[3] = { kCinePitch, 0.24f, 0.40f };
+    // the two near ones are for whoever talks: from the waist up, the lens in
+    // front of a listener there is no seeing past
+    static const float reaches[4] = { 1.0f, 0.75f, 0.52f, 0.4f };
+    const bool alone = n == 1 && share == kCoverShare;
+    const float leastRoom = alone ? kCineNearRoom : kCineLeastRoom;
+    for (int o = 0; o < 13; ++o) {
         const float yaw = base + offsets[o];
         const float fw[3] = { cosf(yaw), 0.0f, -sinf(yaw) };
         const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
         // the group's extent across and along the view
-        float minR = 0.0f, maxR = 0.0f, minD = 0.0f;
+        float minR = 0.0f, maxR = 0.0f, minD = 0.0f, faces = 0.0f, facesOf = 0.0f;
         for (int i = 0; i < n; ++i) {
             const float ox = subjects[i][0] - aim[0], oz = subjects[i][2] - aim[2];
             const float r = ox * right[0] + oz * right[2], d = ox * fw[0] + oz * fw[2];
             if (i == 0 || r < minR) minR = r;
             if (i == 0 || r > maxR) maxR = r;
             if (i == 0 || d < minD) minD = d;
+            if (facing) {
+                const float weight = subjects[i] == speaker ? 2.0f : 1.0f;
+                faces -= weight * (cosf(facing[i]) * fw[0] - sinf(facing[i]) * fw[2]);
+                facesOf += weight;
+            }
         }
-        float want = (float)kFocal * kCharacterHeight / (240.0f * kCineShare);
+        float want = (float)kFocal * tallest / (240.0f * share);
         const float across = (float)kFocal * (maxR - minR + 1400.0f) / (320.0f * 0.8f);
         if (across > want) want = across;
         want -= minD;                        // the nearest subject sets the distance
@@ -700,23 +1112,125 @@ bool PlaceCine(const Shot& s, const float (*subjects)[3], int n, const float aim
         if (want > kCineMaxDistance) want = kCineMaxDistance;
         const float back[3] = { -fw[0], 0.0f, -fw[2] };
         const float clear = Room3D_Raycast(aim, back, want + kWallMargin, 1) - kWallMargin;
-        float distance = clear < want ? clear : want;
-        if (distance < kCineMinDistance) distance = kCineMinDistance;
-        const float score = distance / want - 0.12f * fabsf(offsets[o]);   // prefer the authored angle
-        if (score > bestScore) {
-            bestScore = score;
-            bestShare = distance / want;
-            bestFrom[0] = aim[0] + back[0] * distance;
-            bestFrom[1] = aim[1] - distance * tanf(kCinePitch);   // -Y up: a little above the chest line
-            bestFrom[2] = aim[2] + back[2] * distance;
+        // k 2: aimed a little higher, for people standing over somebody who lies
+        for (int p = 0; p < 3; ++p) for (int k = 0; k < (n > 1 ? 3 : alone ? 4 : 2); ++k) {
+            float distance = want * reaches[n > 1 ? k % 2 : k];
+            if (clear < distance) distance = clear;
+            if (distance < kCineMinDistance) distance = kCineMinDistance;
+            if (k == 1 && distance / want < leastRoom) continue;
+            const float from[3] = { aim[0] + back[0] * distance, aim[1] - distance * tanf(pitches[p]),
+                                    aim[2] + back[2] * distance };   // -Y up
+            // under the ceiling
+            if (p > 0) {
+                const float level[3] = { from[0], aim[1], from[2] }, up[3] = { 0.0f, -1.0f, 0.0f };
+                const float rise = aim[1] - from[1];
+                if (Room3D_Raycast(level, up, rise + kWallMargin, 1) < rise + kWallMargin) continue;
+            }
+            const float lift = n > 1 && k == 2 ? 0.13f * distance : 0.0f;
+            const Shot view = { { from[0], from[1], from[2] }, { aim[0], aim[1] - lift, aim[2] }, (float)kFocal };
+            float seen = 0.0f, seenOf = 0.0f, cropped = 0.0f, walled = 0.0f;
+            for (int i = 0; i < n; ++i) {
+                const float weight = subjects[i] == speaker ? 2.0f : 1.0f;
+                const float feet[3] = { subjects[i][0], subjects[i][1] + 0.62f * heights[i], subjects[i][2] };
+                const float head[3] = { feet[0], feet[1] - 0.93f * heights[i], feet[2] };
+                float ph[3];
+                seen += weight * SeenPast(from, feet, others, othersCount);
+                seenOf += weight;
+                if (WalledOff(from, feet)) walled += weight;
+                if (!Project(view, head, ph) || ph[1] < -72.0f || fabsf(ph[0]) > 146.0f) cropped += weight;
+            }
+            if (seenOf > 0.0f) { seen /= seenOf; cropped /= seenOf; walled /= seenOf; } else seen = 1.0f;
+            const bool crossed = s_talkLine.on && LineSide(s_talkLine, from) * s_talkLine.side < 0.0f;
+            const bool looming = n == 1 && Looming(view, subjects[0], others, othersCount);
+            const bool hair = n == 1 && HairOnly(view, subjects[0], others, othersCount);
+            // What stands in the way is cut by the near plane. Little of it goes
+            // unnoticed; most of the way to the people slices the room open.
+            float sliced = 0.0f;
+            if (seen < 0.95f) {
+                float dir[3] = { from[0] - aim[0], from[1] - aim[1], from[2] - aim[2] };
+                const float len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+                for (int i = 0; i < 3; ++i) dir[i] /= len;
+                const float hit = Room3D_Raycast(aim, dir, len, 2);
+                if (hit < len) sliced = 1.0f - hit / len;
+            }
+            float score = distance / want - 0.8f * sliced + 1.6f * seen - (looming ? 0.6f : 0.0f) - (hair ? 1.0f : 0.0f) - (crossed ? 0.5f : 0.0f) - 1.2f * walled - 0.7f * cropped
+                              - (BodyAtLens(from, others, othersCount) ? 2.5f : 0.0f)
+                              - 0.12f * fabsf(offsets[o]) - 0.05f * p - (n > 1 && k == 2 ? 0.05f : 0.0f)
+                              + (facesOf > 0.0f ? 0.18f * faces / facesOf : 0.0f);
+            if (score > bestScore + 1e-4f) score -= 1.2f * Foreground(view, 0.55f * distance);   // only what may win
+            if (score > bestScore + 1e-4f) {
+                bestScore = score;
+                bestShare = distance / want;
+                bestSeen = seen;
+                bestLift = lift;
+                bestWalled = walled;
+                s_placedLooming = looming;
+                for (int i = 0; i < 3; ++i) bestFrom[i] = from[i];
+            }
         }
-        if (bestScore >= 0.999f) break;
     }
-    if (bestShare < kCineLeastRoom) return false;
+    if (bestShare < leastRoom || bestSeen < 0.3f) return false;
+    if (s_talkScene && bestWalled > 0.0f) return false;      // the follow camera is better than a view from outside
     for (int i = 0; i < 3; ++i) { s_cine.from[i] = bestFrom[i]; s_cineAim[i] = aim[i]; }
+    s_cineAim[1] -= bestLift;
     s_cine.valid = true;
-    dbg_printf("[modern-camera] cinematic shot from=(%.0f,%.0f,%.0f) aim=(%.0f,%.0f,%.0f) subjects=%d\n",
-               bestFrom[0], bestFrom[1], bestFrom[2], aim[0], aim[1], aim[2], n);
+    // Still something in front of them: the near plane cuts it away.
+    s_cine.clip = 0.0f;
+    if (bestSeen < 0.95f) {
+        float dir[3] = { bestFrom[0] - aim[0], bestFrom[1] - aim[1], bestFrom[2] - aim[2] };
+        const float len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+        for (int i = 0; i < 3; ++i) dir[i] /= len;
+        const float hit = Room3D_Raycast(aim, dir, len, 2);
+        if (hit < len) s_cine.clip = len - hit + kWallMargin;
+    }
+    dbg_printf("[modern-camera] cinematic shot from=(%.0f,%.0f,%.0f) aim=(%.0f,%.0f,%.0f) subjects=%d seen=%.2f clip=%.0f\n",
+               bestFrom[0], bestFrom[1], bestFrom[2], aim[0], aim[1], aim[2], n, bestSeen, s_cine.clip);
+    return true;
+}
+
+// Whom a held shot pans with. Somebody walking up past the lens, or right out
+// of the side of the shot, leaves it: following them would turn the camera
+// away from everybody else, to a wall.
+int StillInShot(const float (*subjects)[3], int n, const float** speaker, float kept[][3])
+{
+    float axis[2] = { s_cineAim[0] - s_cine.from[0], s_cineAim[2] - s_cine.from[2] };
+    const float len = sqrtf(axis[0] * axis[0] + axis[1] * axis[1]);
+    int count = 0;
+    const float* talking = NULL;
+    for (int i = 0; i < n; ++i) {
+        const float d[2] = { subjects[i][0] - s_cine.from[0], subjects[i][2] - s_cine.from[2] };
+        const float away = sqrtf(d[0] * d[0] + d[1] * d[1]);
+        if (len > 1.0f && (away < 0.45f * len || d[0] * axis[0] + d[1] * axis[1] < 0.76f * away * len)) continue;
+        for (int k = 0; k < 3; ++k) kept[count][k] = subjects[i][k];
+        if (subjects[i] == *speaker) talking = kept[count];
+        ++count;
+    }
+    if (count > 0) *speaker = talking;
+    return count;
+}
+
+// The new placement is so close to the shot on screen that a cut would only
+// look like a jump: travel there instead. Returns false when it is a cut.
+bool GlideCine(const Cine& was, const float wasAim[3])
+{
+    float a = 0.0f, b = 0.0f, dot = 0.0f, travel = 0.0f, aimTravel = 0.0f, dir[3];
+    for (int i = 0; i < 3; ++i) {
+        const float u = wasAim[i] - was.from[i], v = s_cineAim[i] - s_cine.from[i];
+        dir[i] = s_cine.from[i] - was.from[i];
+        a += u * u; b += v * v; dot += u * v;
+        travel += dir[i] * dir[i];
+        aimTravel += (s_cineAim[i] - wasAim[i]) * (s_cineAim[i] - wasAim[i]);
+    }
+    travel = sqrtf(travel);
+    if (dot < 0.82f * sqrtf(a * b) || travel > 3000.0f || aimTravel > 2500.0f * 2500.0f) return false;
+    if (travel > 1.0f) {
+        for (int i = 0; i < 3; ++i) dir[i] /= travel;
+        if (Room3D_Raycast(was.from, dir, travel, 0) < travel) return false;
+    }
+    for (int i = 0; i < 3; ++i) {
+        s_cineFromGoal[i] = s_cine.from[i]; s_cineAimGoal[i] = s_cineAim[i];
+        s_cine.from[i] = was.from[i]; s_cineAim[i] = wasAim[i];
+    }
     return true;
 }
 
@@ -730,7 +1244,7 @@ int   s_cineStill = 0;
 float s_cineLast[32][3];
 int   s_cineLastCount = 0;
 
-bool CineOutgrown(const float (*subjects)[3], int n)
+bool CineOutgrown(const float (*subjects)[3], int n, const float* speaker, const Actor* others, int othersCount)
 {
     bool still = n == s_cineLastCount;
     for (int i = 0; i < n; ++i) for (int k = 0; k < 3; k += 2) {
@@ -745,21 +1259,239 @@ bool CineOutgrown(const float (*subjects)[3], int n)
     for (int i = 0; i < n; ++i) {
         const float dx = subjects[i][0] - s_cine.from[0], dz = subjects[i][2] - s_cine.from[2];
         float p[3];
+        const float height = SubjectHeight(subjects[i], others, othersCount);
+        const float feet[3] = { subjects[i][0], subjects[i][1] + 0.62f * height, subjects[i][2] };
+        const float crown[3] = { feet[0], feet[1] - 0.93f * height, feet[2] };
+        if (height > kCharacterHeight && Project(view, crown, p) && p[1] < -76.0f) return true;
+        if (s_cine.clip <= 0.0f && SeenPast(s_cine.from, feet, others, subjects[i] == speaker ? othersCount : 0) < 0.3f)
+            return true;                         // walked behind something or somebody
         if (dx * dx + dz * dz < kCineCrowded * kCineCrowded) return true;
         if (!Project(view, subjects[i], p) || fabsf(p[0]) > 150.0f || fabsf(p[1]) > 90.0f) return true;
     }
     return false;
 }
 
+// The authored eye was outside the room and the art simply left the ceiling
+// out (camera 0 of the main hall, 18000 up). In the 3D room the ceiling is
+// there: move the eye along its own line of sight to just inside. False when
+// the shot is not blocked.
+bool InsideRoom(const Shot& authored, float from[3])
+{
+    Shot s = authored;
+    // Many aim at a point below the ground (3:03 camera 5, the helicopter's
+    // view of the pad): the sight line ends where it meets the floor.
+    const float floor = (float)g_playerEntity.position.y;
+    if (s.to[1] > floor && s.from[1] < floor) {
+        const float t = (floor - s.from[1]) / (s.to[1] - s.from[1]);
+        for (int k = 0; k < 3; ++k) s.to[k] = s.from[k] + (s.to[k] - s.from[k]) * t;
+    }
+    float axis[3], len = 0.0f;
+    for (int i = 0; i < 3; ++i) { axis[i] = s.to[i] - s.from[i]; len += axis[i] * axis[i]; }
+    len = sqrtf(len);
+    const float flat = sqrtf(axis[0] * axis[0] + axis[2] * axis[2]);
+    // looking well down: a level or rising view past the room's edge is meant
+    if (len < 4000.0f || flat < 1.0f || axis[1] < 0.35f * len) return false;
+    const float right[3] = { axis[2] / flat, 0.0f, -axis[0] / flat };
+    float nearest = len;
+    static const float kAcross[5] = { 0.0f, 0.22f, -0.22f, 0.0f, 0.0f }, kDown[5] = { 0.0f, 0.0f, 0.0f, 0.2f, -0.2f };
+    for (int r = 0; r < 5; ++r) {
+        // from a little in front of the target back to the eye
+        float at[3], dir[3], reach = 0.0f;
+        for (int i = 0; i < 3; ++i) {
+            at[i] = s.to[i] - axis[i] * 0.1f + right[i] * kAcross[r] * len + (i == 1 ? kDown[r] * len * 0.5f : 0.0f);
+            dir[i] = s.from[i] - at[i];
+            reach += dir[i] * dir[i];
+        }
+        reach = sqrtf(reach);
+        for (int i = 0; i < 3; ++i) dir[i] /= reach;
+        const float hit = Room3D_Raycast(at, dir, reach, 3);
+        if (hit > reach - 300.0f) return false;           // seen past it: only something in the way
+        if (r == 0) nearest = hit + 0.1f * len;
+    }
+    const float distance = nearest - 400.0f;
+    if (distance < 2500.0f) return false;
+    for (int i = 0; i < 3; ++i) from[i] = s.to[i] - axis[i] / len * distance;
+    return true;
+}
+
+float Heading(const Actor& a)
+{
+    const int angle = a.player ? g_playerEntity.directionAngle : ((const Entity*)a.key)->angle;
+    return (float)(angle & 0xfff) * (2.0f * kPi / 4096.0f);
+}
+
+// A shot written for the room, and then somebody taller walks into it (the
+// Tyrant, free of his capsule): the rest of that cut is framed here instead.
+bool ReadingOutgrown(const Shot& s, const Actor* actors, int n)
+{
+    static unsigned int outgrown = 0xffffffffu;
+    static int ticks = 0;
+    const unsigned int key = ((unsigned int)g_stageId << 16) | ((unsigned int)g_roomId << 8) |
+                             (unsigned int)g_roomCameraId;
+    if (key == outgrown) return true;
+    outgrown = 0xffffffffu;
+    bool cropped = false;
+    for (int i = 0; i < n; ++i) {
+        const float head[3] = { actors[i].feet[0], actors[i].feet[1] - 0.97f * actors[i].height, actors[i].feet[2] };
+        float p[3];
+        // A person who stands before they kneel into a low shot is no reason.
+        if (actors[i].height > 1.1f * kCharacterHeight && Focus(s, actors[i]) && Project(s, head, p) && p[1] < -76.0f)
+            cropped = true;
+    }
+    ticks = cropped ? ticks + 1 : 0;
+    if (ticks < 12) return false;
+    ticks = 0;
+    outgrown = key;
+    return true;
+}
+
+// A reading may give a camera a second framing, for while somebody other than
+// the player speaks: shot and reverse shot. Each holds for a while, so a quick
+// answer does not cut back and forth, and stays through the pauses.
+void ReverseShot(Shot* s, const void* player)
+{
+    static unsigned int shown = 0xffffffffu;
+    static bool other = false;
+    static int held = 0;
+    const unsigned int key = ((unsigned int)g_stageId << 16) | ((unsigned int)g_roomId << 8) |
+                             (unsigned int)g_roomCameraId;
+    if (key != shown || !s_fromReading) { shown = key; other = false; held = 0; }
+    Shot second;
+    second.focal = s->focal;
+    if (!ModernLayout_Shot((int)g_roomCameraId, second.from, second.to, 1)) return;
+    const void* speaker = LipSync::Speaker();
+    if (++held >= kReverseTicks && speaker && (speaker != player) != other) {
+        other = !other;
+        held = 0;
+        s_cutWanted = true;
+    }
+    if (other) *s = second;
+}
+
+// Follows the conversation; true when this tick should cut to somebody else.
+bool CoverTalk(const Actor* actors, int n, int shown)
+{
+    const void* talker = LipSync::Speaker();
+    s_talkTicks = talker && talker == s_talker ? s_talkTicks + 1 : 0;
+    s_silentTicks = talker ? 0 : s_silentTicks + 1;
+    s_talker = talker;
+    if (!s_talkScene && (s_shotCut || !s_cutsceneWas || !s_cine.valid)) {         // a new authored shot: the group
+        s_cineFocus = NULL;
+        s_talkLine.on = false;
+        return false;
+    }
+    const Actor* who = NULL;
+    const Actor* focus = NULL;
+    for (int i = 0; i < n; ++i) {
+        if (actors[i].key == talker) who = &actors[i];
+        if (actors[i].key == s_cineFocus) focus = &actors[i];
+    }
+    if (s_cineFocus && !focus) { s_cineFocus = NULL; s_talkLine.on = false; return true; }
+    if (s_cineAge < kCoverTicks) return false;
+    if (s_cineFocus && s_silentTicks > kCoverSilence && !(s_talkScene && s_talkNoGroup)) { s_cineFocus = NULL; return true; }
+    if (!who || talker == s_cineFocus || talker == s_noCloseUp || s_talkTicks < 6 || shown < 2) return false;
+    // the listener: whoever stands nearest
+    const Actor* listener = NULL;
+    float nearest = 6000.0f;
+    for (int i = 0; i < n; ++i) {
+        if (&actors[i] == who) continue;
+        const float dx = actors[i].feet[0] - who->feet[0], dz = actors[i].feet[2] - who->feet[2];
+        const float d = sqrtf(dx * dx + dz * dz);
+        if (d > 300.0f && d < nearest) { nearest = d; listener = &actors[i]; }
+    }
+    if (!listener) return false;
+    TalkLine line = { true, { listener->feet[0], listener->feet[2] },
+                      { (who->feet[0] - listener->feet[0]) / nearest, (who->feet[2] - listener->feet[2]) / nearest }, 0.0f };
+    line.side = LineSide(line, s_cine.from) < 0.0f ? -1.0f : 1.0f;
+    s_talkLine = line;
+    s_cineFocus = talker;
+    return true;
+}
+
+// A conversation in place whose group does not fit the room (a bend of the
+// corridor between them): the speaker, else the nearest companion.
+bool FocusCompanion(const Actor* actors, int n)
+{
+    const Actor* best = NULL;
+    float nearest = kTalkRadius;
+    for (int i = 1; i < n; ++i) {
+        if (((const Entity*)actors[i].key)->id < NPC_ENTITIES_IDS) continue;
+        const float dx = actors[i].feet[0] - actors[0].feet[0], dz = actors[i].feet[2] - actors[0].feet[2];
+        const float d = actors[i].key == s_lastSpeaker ? 1.0f : sqrtf(dx * dx + dz * dz);
+        if (d < nearest) { nearest = d; best = &actors[i]; }
+    }
+    if (!best) return false;
+    s_cineFocus = best->key;
+    s_talkLine.on = false;
+    return true;
+}
+
+// Enemies a script keeps for later stand outside the room (the hunters of
+// ROOM30B0, behind its corner): the art never shows them, so no shot is about
+// them. Walled off from the original camera alone is not enough, as that often
+// stood outside the walls itself. People come in through doors and wait behind
+// corners, so they must also have no floor under them (4:0C parks Barry past the
+// wall until the plant holds the player up).
+bool OffTheFloor(const Actor& a)
+{
+    const float chest[3] = { a.feet[0], a.feet[1] - 0.6f * a.height, a.feet[2] }, down[3] = { 0.0f, 1.0f, 0.0f };
+    return Room3D_Raycast(chest, down, 6000.0f, 3) >= 6000.0f;
+}
+
+int OnStage(const Shot& s, Actor* actors, int n)
+{
+    int kept = 0;
+    const float eye[3] = { actors[0].feet[0], actors[0].feet[1] - 0.93f * actors[0].height, actors[0].feet[2] };
+    for (int i = 0; i < n; ++i) {
+        if (!actors[i].player && (((const Entity*)actors[i].key)->id < NPC_ENTITIES_IDS || OffTheFloor(actors[i])) &&
+            WalledOff(s.from, actors[i].feet) && WalledOff(eye, actors[i].feet)) continue;
+        actors[kept++] = actors[i];
+    }
+    return kept;
+}
+
 // One tick of the cutscene camera; false when the authored shot stays.
-bool UpdateCutscene(void)
+// The authored shot as it stands on screen: the room's own camera, or the eye
+// InsideRoom pulled in. True when this draws it.
+bool ShowAuthored(const Shot& shot, bool pulled)
+{
+    if (!pulled) return false;
+    for (int i = 0; i < 3; ++i) { s_from[i] = shot.from[i]; s_to[i] = shot.to[i]; }
+    s_wallClip = 0.0f;
+    s_valid = true;
+    int cam[8] = { (int)lroundf(s_from[0]), (int)lroundf(s_from[1]), (int)lroundf(s_from[2]),
+        (int)lroundf(s_to[0]), (int)lroundf(s_to[1]), (int)lroundf(s_to[2]), 0, 0 };
+    set_scene_render_param(kFocal);
+    MatrixToCamera((MATRIX*)cam);
+    return true;
+}
+
+bool UpdateCutscene(bool talk)
 {
     Shot shot;
     Actor actors[32];
-    if (!Scripted() || !AuthoredShot(&shot)) { s_cine.valid = false; return false; }
-    if (ModernLayout_Shot((int)g_roomCameraId, s_from, s_to)) {   // the room's reading frames this one
+    if ((!talk && !Scripted()) || !AuthoredShot(&shot)) { s_cine.valid = false; return false; }
+    // A script without the player parks them far overhead (3:11, the end of the
+    // Tyrant): there is nobody here to frame.
+    if (!talk && (float)g_playerEntity.position.y < shot.from[1] - 10000.0f) { s_cine.valid = false; return false; }
+    // Judge the shot that is drawn: from an eye behind a wall nobody is seen and
+    // the player passes for somebody elsewhere (the 2F hall, camera 3).
+    float inside[3];
+    const bool pulled = !talk && InsideRoom(shot, inside);
+    if (pulled) {
+        for (int i = 0; i < 3; ++i) shot.from[i] = inside[i];
+        shot.focal = (float)kFocal;
+    }
+    const int n = OnStage(shot, actors, Actors(actors, 32));
+    Shot reading;
+    reading.focal = (float)kFocal;
+    if (!talk && ModernLayout_Shot((int)g_roomCameraId, reading.from, reading.to) &&
+        !ReadingOutgrown(reading, actors, n)) {                   // the room's reading frames this one
+        ReverseShot(&reading, actors[0].key);
+        for (int i = 0; i < 3; ++i) { s_from[i] = reading.from[i]; s_to[i] = reading.to[i]; }
         ModernFxEffects_CloseUp();
         s_cine.valid = false;
+        s_fromReading = true;
         s_wallClip = 0.0f;
         const float d[3] = { s_to[0] - s_from[0], s_to[1] - s_from[1], s_to[2] - s_from[2] };
         s_distance = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
@@ -769,26 +1501,113 @@ bool UpdateCutscene(void)
         MatrixToCamera((MATRIX*)cam);
         return true;
     }
-    const int n = Actors(actors, 32);
-    if (!CutsceneShoulder(shot, actors, n)) { s_cine.valid = false; return false; }
-    float subjects[32][3];
+    if (const void* speaker = LipSync::Speaker()) s_lastSpeaker = speaker;
+    if (s_shotKey != ((unsigned int)g_stageId << 16 | (unsigned int)g_roomId << 8 | (unsigned int)g_roomCameraId))
+        s_lastSpeaker = LipSync::Speaker();
+    if (talk) {
+        // the view of whoever plays, not the zone's own corner camera
+        const float h = PlayerHeading();
+        shot.from[0] = shot.from[1] = shot.from[2] = 0.0f;
+        shot.to[0] = cosf(h); shot.to[1] = 0.0f; shot.to[2] = -sinf(h);
+        const unsigned int key = ((unsigned int)g_stageId << 16) | ((unsigned int)g_roomId << 8) |
+                                 (unsigned int)g_roomCameraId;
+        if (key == s_shotNoRoom) { s_cine.valid = false; return false; }
+        if (!s_cutsceneWas) s_shotCut = true;
+        s_shotKey = key;
+    } else if (!CutsceneShoulder(shot, actors, n)) {
+        s_cine.valid = false;
+        return ShowAuthored(shot, pulled);
+    }
+    float subjects[32][3], facing[32];
     const float* speaker = NULL;
-    const int count = CineSubjects(shot, actors, n, subjects, &speaker);
+    int count = CineSubjects(shot, actors, n, subjects, &speaker);
+    for (int i = 0; i < count; ++i) {
+        facing[i] = 0.0f;
+        for (int k = 0; k < n; ++k)
+            if (actors[k].feet[0] == subjects[i][0] && actors[k].feet[2] == subjects[i][2]) facing[i] = Heading(actors[k]);
+    }
+    ++s_cineAge;
+    const bool covered = CoverTalk(actors, n, count);
     float aim[3];
     CineAim(subjects, count, speaker, aim);
-    const bool outgrown = CineOutgrown(subjects, count);
-    if (s_shotCut || !s_cutsceneWas || !s_cine.valid || outgrown) {
-        if (!PlaceCine(shot, subjects, count, aim)) {   // no room to stand back: the authored shot is better
+    Shot sight = shot;
+    if (s_cineFocus) {
+        for (int i = 0; i < n; ++i) if (actors[i].key == s_cineFocus) {
+            for (int k = 0; k < 3; ++k) subjects[0][k] = aim[k] = actors[i].feet[k];
+            subjects[0][1] -= 0.62f * actors[i].height;
+            aim[1] -= 0.76f * actors[i].height;
+            facing[0] = Heading(actors[i]);
+        }
+        speaker = subjects[0];
+        count = 1;
+        // over the listener's shoulder, from the side the scene is seen from
+        const float turn = s_talkLine.side > 0.0f ? -0.45f : 0.45f, c = cosf(turn), sn = sinf(turn);
+        if (s_talkLine.on) for (int k = 0; k < 3; ++k) {
+            const float flat[3] = { s_talkLine.dir[0] * c - s_talkLine.dir[1] * sn, 0.0f,
+                                    s_talkLine.dir[0] * sn + s_talkLine.dir[1] * c };
+            sight.from[k] = 0.0f; sight.to[k] = flat[k] * 1000.0f;
+        }
+    }
+    if (!s_cineHeld && CineOutgrown(subjects, count, speaker, actors, n)) s_cineRecut = true;
+    const bool first = !s_cutsceneWas || !s_cine.valid || s_cineRoom != (s_shotKey >> 8);
+    if (s_cineHeld && !s_shotCut && !first && !covered) return ShowAuthored(shot, pulled);
+    // Two cuts within a second and a half read as a mistake.
+    // But nobody walks through the camera: that cut does not wait.
+    const bool atLens = !first && !s_cineHeld && s_cineAge >= 8 && BodyAtLens(s_cine.from, actors, n);
+    if (s_shotCut || first || covered || atLens || (s_cineRecut && s_cineAge >= 45)) {
+        const Cine was = s_cine;
+        const float wasAim[3] = { s_cineAim[0], s_cineAim[1], s_cineAim[2] };
+        s_cineRecut = false;
+        if (!PlaceCine(sight, subjects, count, aim, speaker, facing, actors, n, s_cineFocus ? kCoverShare : kCineShare)) {
+            if (s_talkScene && !s_cineFocus && FocusCompanion(actors, n)) {
+                s_talkNoGroup = true;            // the group does not fit: whoever talks
+                return UpdateCutscene(talk);
+            }
+            if (!s_shotCut && !first) {          // the shot on screen is still the best there is
+                if (covered) s_cineFocus = NULL;
+                if (s_cineHeld) return ShowAuthored(shot, pulled);
+                ApplyCine();
+                return true;
+            }
+            // No room to stand back: the authored shot is better, and in a scene
+            // it is the group's until somebody speaks and gets their own.
+            if (!s_talkScene) {
+                for (int i = 0; i < 3; ++i) { s_cine.from[i] = shot.from[i]; s_cineAim[i] = shot.to[i]; }
+                s_cine.valid = s_cineHeld = true;
+                s_cine.clip = 0.0f;
+                s_cineRoom = s_shotKey >> 8;
+                s_shotCut = s_cinePanning = false;
+                s_cineAge = 0;
+                return ShowAuthored(shot, pulled);
+            }
             s_shotNoRoom = s_shotKey;
             s_shotWide = false;
             s_cine.valid = false;
             return false;
         }
-        s_shotCut = false;
+        if (s_cineFocus && s_placedLooming && !s_talkScene) {   // both of them, then
+            s_noCloseUp = s_cineFocus;
+            s_cineFocus = NULL;
+            s_talkLine.on = false;
+            s_shotCut = true;
+            return UpdateCutscene(talk);
+        }
+        const bool held = s_cineHeld;
+        s_shotCut = s_cineHeld = false;
+        s_cineRoom = s_shotKey >> 8;
+        s_cinePanning = false;
+        if (first || covered || held || atLens || !GlideCine(was, wasAim)) {
+            for (int i = 0; i < 3; ++i) {
+                s_cineFromGoal[i] = s_cine.from[i]; s_cineAimGoal[i] = s_cineAim[i];
+                s_cineFromSpeed[i] = s_cineAimSpeed[i] = 0.0f;
+            }
+            s_cineAge = 0;
+            s_cutWanted = true;
+        }
     } else {
         // a subject has left the middle of the frame: pan, slowly
         Shot view = { { s_cine.from[0], s_cine.from[1], s_cine.from[2] },
-                      { s_cineAim[0], s_cineAim[1], s_cineAim[2] }, (float)kFocal };
+                      { s_cineAimGoal[0], s_cineAimGoal[1], s_cineAimGoal[2] }, (float)kFocal };
         float p[3];
         // Never towards somebody at the lens: that ends in a view of the floor.
         bool crowded = false;
@@ -796,13 +1615,121 @@ bool UpdateCutscene(void)
             const float dx = subjects[i][0] - s_cine.from[0], dz = subjects[i][2] - s_cine.from[2];
             if (dx * dx + dz * dz < kCineCrowded * kCineCrowded) crowded = true;
         }
-        bool pan = !Project(view, aim, p) || fabsf(p[0]) > 56.0f || fabsf(p[1]) > 48.0f;
-        for (int i = 0; i < count && !pan; ++i)
-            pan = !Project(view, subjects[i], p) || fabsf(p[0]) > 140.0f || fabsf(p[1]) > 105.0f;
-        if (pan && !crowded) for (int i = 0; i < 3; ++i) s_cineAim[i] += (aim[i] - s_cineAim[i]) * 0.05f;
+        float kept[32][3];
+        const float* keptSpeaker = speaker;
+        const int left = StillInShot(subjects, count, &keptSpeaker, kept);
+        if (left > 0 && left < count) CineAim(kept, left, keptSpeaker, aim);
+        const float (*shown)[3] = left > 0 ? kept : subjects;
+        const int shownCount = left > 0 ? left : count;
+        const bool ahead = Project(view, aim, p);
+        bool pan = !ahead || fabsf(p[0]) > (s_cinePanning ? 6.0f : 50.0f) || fabsf(p[1]) > (s_cinePanning ? 6.0f : 34.0f);
+        for (int i = 0; i < shownCount && !pan; ++i)
+            pan = !Project(view, shown[i], p) || fabsf(p[0]) > 135.0f || fabsf(p[1]) > 80.0f;
+        // Somebody who lay in bed has got up: the head leaves the frame before
+        // the middle of the body is far enough from the middle of the picture.
+        if (!pan && fabsf(aim[1] - s_cineAimGoal[1]) > 350.0f) pan = true;
+        s_cinePanning = pan && !crowded;
+        if (s_cinePanning) for (int i = 0; i < 3; ++i) s_cineAimGoal[i] = aim[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+        Ease(&s_cine.from[i], &s_cineFromSpeed[i], s_cineFromGoal[i]);
+        Ease(&s_cineAim[i], &s_cineAimSpeed[i], s_cineAimGoal[i]);
     }
     ApplyCine();
     return true;
+}
+
+// ---- The scene ends: travel to the follow camera ---------------------------
+const int kHandoverTicks = 26;
+int   s_handover = 0;                 // ticks left
+float s_handFrom[3], s_handTo[3];
+
+void StartHandover(const float from[3], const float to[3])
+{
+    float dir[3], len = 0.0f, a = 0.0f, b = 0.0f, dot = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        dir[i] = s_from[i] - from[i]; len += dir[i] * dir[i];
+        const float u = to[i] - from[i], v = s_to[i] - s_from[i];
+        a += u * u; b += v * v; dot += u * v;
+    }
+    len = sqrtf(len);
+    s_handover = 0;
+    // From across the room or from in front of the player it would fly
+    // through them: that stays a cut.
+    if (len < 1.0f || len > 5000.0f || dot < 0.35f * sqrtf(a * b)) return;
+    for (int i = 0; i < 3; ++i) dir[i] /= len;
+    if (Room3D_Raycast(from, dir, len, 0) < len) return;
+    for (int i = 0; i < 3; ++i) { s_handFrom[i] = from[i]; s_handTo[i] = to[i]; }
+    s_handover = kHandoverTicks;
+}
+
+void ApplyHandover(void)
+{
+    if (s_handover <= 0) return;
+    if (!s_active || !s_valid || s_cutscene || ModernAim_Active()) { s_handover = 0; return; }
+    const float t = 1.0f - (float)--s_handover / (float)kHandoverTicks;
+    const float w = t * t * t * (t * (6.0f * t - 15.0f) + 10.0f);
+    for (int i = 0; i < 3; ++i) {
+        s_from[i] = s_handFrom[i] + (s_from[i] - s_handFrom[i]) * w;
+        s_to[i] = s_handTo[i] + (s_to[i] - s_handTo[i]) * w;
+    }
+    int cam[8] = { (int)lroundf(s_from[0]), (int)lroundf(s_from[1]), (int)lroundf(s_from[2]),
+        (int)lroundf(s_to[0]), (int)lroundf(s_to[1]), (int)lroundf(s_to[2]), 0, 0 };
+    MatrixToCamera((MATRIX*)cam);
+}
+
+// RE1_CINE_LOG=file: one line per tick of a scripted scene, for
+// tools/check_cutscene_camera.py. Stage, room, camera, cut, kind (0 authored,
+// 1 cinematic, 2 play), eye, target, focal, clip, then x, y (of the head, on
+// the 320 x 240 frame) and visibility of the player and the speaker.
+void LogCine(unsigned int cutId)
+{
+    static FILE* file = [] { const char* e = std::getenv("RE1_CINE_LOG"); return e && e[0] ? fopen(e, "w") : (FILE*)NULL; }();
+    static int after = 0;
+    if (!file) return;
+    Shot s;
+    const bool scripted = (Scripted() || s_talkScene) && AuthoredShot(&s);
+    if (scripted) after = 60; else if (after > 0) --after; else return;
+    const int kind = s_cutscene ? 1 : (s_active ? 2 : 0);
+    if (kind != 0) {
+        for (int i = 0; i < 3; ++i) { s.from[i] = s_from[i]; s.to[i] = s_to[i]; }
+        s.focal = (float)kFocal;
+    } else if (!scripted) return;
+    fprintf(file, "%u %u %u %u %d %.2f %.2f %.2f %.2f %.2f %.2f %.0f %.0f", (unsigned int)g_stageId + 1,
+            (unsigned int)g_roomId, (unsigned int)g_roomCameraId, cutId, kind,
+            s.from[0], s.from[1], s.from[2], s.to[0], s.to[1], s.to[2], s.focal, s_wallClip);
+    Actor actors[32];
+    const int n = Actors(actors, 32);
+    const void* speaker = LipSync::Speaker();
+    for (int who = 0; who < 2; ++who) {
+        float p[3] = { 999.0f, 999.0f, 0.0f }, seen = -1.0f;
+        for (int i = 0; i < n; ++i) {
+            if (who == 0 ? !actors[i].player : actors[i].key != speaker) continue;
+            const float head[3] = { actors[i].feet[0], actors[i].feet[1] - 0.9f * actors[i].height, actors[i].feet[2] };
+            seen = Seen(s.from, actors[i].feet);
+            if (!Project(s, head, p)) { p[0] = p[1] = 999.0f; }
+        }
+        fprintf(file, " %.0f %.0f %.1f", p[0], p[1], seen);
+    }
+    for (int i = 1; i < n; ++i) {            // everybody else: id, head, share of the frame
+        const float head[3] = { actors[i].feet[0], actors[i].feet[1] - 0.9f * actors[i].height, actors[i].feet[2] };
+        float p[3];
+        if (Project(s, head, p) && fabsf(p[0]) < 200.0f)
+            fprintf(file, " %d:%.0f,%.0f,%.2f", (int)((const Entity*)actors[i].key)->id, p[0], p[1], FrameShare(s, actors[i]));
+    }
+    fprintf(file, "\n");
+    fflush(file);
+    // RE1_CINE_SHOTS=1: a picture shortly after each change of shot and every
+    // three seconds of a held one.
+    static const bool pictures = std::getenv("RE1_CINE_SHOTS") != NULL;
+    static unsigned int last = 0, number = 0;
+    static int held = 0;
+    const unsigned int shotOf = cutId * 32u + (unsigned int)g_roomCameraId;
+    held = shotOf == last ? held + 1 : 0;
+    last = shotOf;
+    if (pictures && kind != 2 && held % 90 == 12 && g_testShotName[0] == 0)
+        snprintf(g_testShotName, sizeof(g_testShotName), "cine-%04u-%u%02X-c%u-%s.ppm", number++,
+                 (unsigned int)g_stageId + 1, (unsigned int)g_roomId, (unsigned int)g_roomCameraId, kind ? "cine" : "fixed");
 }
 
 } // namespace
@@ -825,6 +1752,19 @@ void ModernCamera_ContinueSharedModel(void)
     s_wasActive=true;
     dbg_printf("[modern-camera] shared-model view continued stage=%u room=%02X yaw=%.3f pitch=%.3f\n",
                (unsigned int)g_stageId+1,(unsigned int)g_roomId,s_yaw,s_pitch);
+}
+
+// Port-only: the shared model's other room lies differently in the plan (a
+// stair pair turned half round): the view keeps its place in the model.
+void ModernCamera_MoveFrame(const StairFrame& frame)
+{
+    if (!Enabled()) return;
+    const float turn = frame.Turned() ? 3.14159265f : 0.0f;
+    s_yaw = WrapAngle(s_yaw + turn);
+    s_bodyYaw = WrapAngle(s_bodyYaw + turn);
+    for (float* p : { s_from, s_to }) {
+        p[0] = frame.sign * p[0] + frame.x; p[1] += frame.y; p[2] = frame.sign * p[2] + frame.z;
+    }
 }
 
 // RE1_QA play-test views: hold the camera at `yawOffset` around the player's
@@ -863,9 +1803,107 @@ bool ModernCamera_GetView(float from[3], float to[3])
     return true;
 }
 
-// Called once per game tick after the room's camera-zone check, before the
-// actors are transformed.
-void ModernCamera_Update(void)
+// Port addition: an enemy standing between the camera and the player hides
+// both the player and what the enemy does. The camera rises to look over its
+// head, holds a moment and settles back. Judged from where the camera would
+// be without the rise, so the rise cannot undo its own reason.
+static float s_crowdPitch = 0.0f;
+static int   s_crowdHold = 0;
+static void UpdateCrowdPitch(bool allowed)
+{
+    const float kRise = 0.55f;
+    static const bool on = [] { const char* e = std::getenv("RE1_CROWD_CAMERA"); return !(e && e[0] == '0'); }();
+    if (!allowed || !on) s_crowdHold = 0;
+    else {
+        if (s_crowdHold > 0) --s_crowdHold;
+        const float yaw = s_yaw, right[2] = { -sinf(yaw), -cosf(yaw) };
+        const float feet[3] = { (float)g_playerEntity.position.x, ViewBaseHeight(), (float)g_playerEntity.position.z };
+        const float pivot[3] = { feet[0] + right[0] * s_lastShoulder, feet[1] - ViewEyeHeight(), feet[2] + right[1] * s_lastShoulder };
+        const auto along = [&](float pitch, float out[3]) {
+            out[0] = -cosf(pitch) * cosf(yaw); out[1] = -sinf(pitch); out[2] = cosf(pitch) * sinf(yaw);
+        };
+        float back[3], eye[3];
+        along(s_pitch, back);
+        for (int i = 0; i < 3; ++i) eye[i] = pivot[i] + back[i] * s_distance;
+        Actor others[31];
+        int n = 0;
+        for (int i = 0; i < 30; ++i) {
+            const Entity& e = g_EnemiesList[i];
+            if (!(e.status_flags & 1) || e.health < 0 || e.id >= NPC_ENTITIES_IDS) continue;
+            others[n].key = &e; others[n].player = false;
+            for (int k = 0; k < 3; ++k) others[n].feet[k] = (float)e.scaMatrixData.localMatrix.t[k];
+            if (fabsf(others[n].feet[1] - feet[1]) < 1500.0f) ++n;
+        }
+        const float head[3] = { feet[0], feet[1] - 2600.0f, feet[2] }, chest[3] = { feet[0], feet[1] - 1900.0f, feet[2] };
+        if (n > 0 && (BodyBetween(eye, head, feet, others, n) || BodyBetween(eye, chest, feet, others, n))) {
+            // no use under a low ceiling: the boom would only get shorter
+            along(s_pitch + kRise, back);
+            if (Room3D_Raycast(pivot, back, s_distance + kWallMargin, 1) >= s_distance * 0.8f + kWallMargin) s_crowdHold = 25;
+        }
+    }
+    const float goal = s_crowdHold > 0 ? kRise : 0.0f;
+    s_crowdPitch += (goal - s_crowdPitch) * (goal > s_crowdPitch ? 0.14f : 0.08f);
+    if (goal == 0.0f && s_crowdPitch < 0.004f) s_crowdPitch = 0.0f;
+}
+
+// Port addition: a body the camera cannot look around - the Tyrant is taller
+// than the camera goes, anyone can walk into the lens - turns see-through, so
+// the player stays in sight. Judged from the camera as placed; eased, because
+// it is on screen when it changes.
+static float s_ghost[30] = {};
+static int   s_atLens[30] = {};     // ticks since the renderer found a part of it around the lens
+static int GhostSlot(const void* entity)
+{
+    const char* first = (const char*)&g_EnemiesList[0];
+    const char* at = (const char*)entity;
+    if (at < first || at >= first + 30 * sizeof(g_EnemiesList[0])) return -1;
+    return (int)((at - first) / sizeof(g_EnemiesList[0]));
+}
+static void UpdateGhosts(void)
+{
+    const float kSeeThrough = 0.72f;
+    const float feet[3] = { (float)g_playerEntity.position.x, ViewBaseHeight(), (float)g_playerEntity.position.z };
+    const float eyeAt = feet[1] - 2200.0f;
+    const float d[2] = { feet[0] - s_from[0], feet[2] - s_from[2] }, l2 = d[0] * d[0] + d[1] * d[1];
+    for (int i = 0; i < 30; ++i) {
+        const Entity& e = g_EnemiesList[i];
+        bool blocks = false;
+        if ((e.status_flags & 1) && e.health >= 0 && !IsYawn(e.id) && l2 > 1.0f) {
+            const bool tyrant = e.id == ENEMY_TYRANT_1 || e.id == ENEMY_TYRANT_2;
+            const float radius = tyrant ? 750.0f : 330.0f, height = tyrant ? 4200.0f : kCharacterHeight;
+            const float at[3] = { (float)e.scaMatrixData.localMatrix.t[0], (float)e.scaMatrixData.localMatrix.t[1],
+                                  (float)e.scaMatrixData.localMatrix.t[2] };
+            const float x = at[0] - s_from[0], z = at[2] - s_from[2];
+            float t = (x * d[0] + z * d[1]) / l2;
+            const float lx = x - d[0] * t, lz = z - d[1] * t, y = s_from[1] + (eyeAt - s_from[1]) * (t < 0.0f ? 0.0f : t);
+            const bool level = y > at[1] - height && y < at[1];
+            // between the lens and the player, but not the one holding the player
+            const bool between = t > 0.0f && t < 0.88f && lx * lx + lz * lz < radius * radius;
+            const bool atLens = x * x + z * z < (radius + 250.0f) * (radius + 250.0f);
+            // people are small: the camera rises over them, so only at the lens
+            blocks = s_atLens[i] > 0 || (level && (tyrant ? between || atLens : between && x * x + z * z < 1100.0f * 1100.0f));
+        }
+        if (s_atLens[i] > 0) --s_atLens[i];
+        const float goal = blocks ? kSeeThrough : 0.0f;
+        s_ghost[i] += (goal - s_ghost[i]) * (blocks ? 0.4f : 0.2f);
+        if (s_ghost[i] < 0.02f && goal == 0.0f) s_ghost[i] = 0.0f;
+    }
+}
+
+float ModernCamera_BodyGhost(const void* entity)
+{
+    if (!s_active || !s_valid) return 0.0f;
+    const int slot = GhostSlot(entity);
+    return slot < 0 ? 0.0f : s_ghost[slot];
+}
+
+void ModernCamera_BodyAtLens(const void* entity)
+{
+    const int slot = GhostSlot(entity);
+    if (slot >= 0) s_atLens[slot] = 10;
+}
+
+static void UpdateView(void)
 {
     static const bool trace = dbg_verbose();
     static int traceTick = 0;
@@ -878,14 +1916,20 @@ void ModernCamera_Update(void)
                    (g_main_state_flags & MSF_CAMERA_LOCK) ? 1 : 0,
                    (unsigned int)g_main_state_flags);
     s_active = Allowed();
+    const bool talk = s_active && TalkScene();
+    if (s_talkScene && !talk) s_shotKey = s_shotNoRoom = 0xffffffffu;   // judged as talk, not as a shot
+    if (talk && !s_talkScene) { s_cineFocus = NULL; s_talkLine.on = s_talkNoGroup = false; }
+    s_talkScene = talk;
     // a wide shot of a scripted scene: a cinematic shot stands in for it
     const bool wasCutscene = s_cutsceneWas;
-    s_cutscene = !s_active && UpdateCutscene();
-    s_cutsceneWas = s_cutscene;
+    s_cutscene = (!s_active || talk) && UpdateCutscene(talk);
+    s_cutsceneWas = s_cutscene || (s_cineHeld && s_cine.valid);
     if (s_cutscene) {
         s_active = true;
         s_wasActive = true;
         s_aimBlend = 0.0f;
+        s_lastStage = g_stageId;
+        s_lastRoom = g_roomId;
         return;
     }
     // back in the player's hands: start behind them again
@@ -911,6 +1955,7 @@ void ModernCamera_Update(void)
         s_pitch = kDefaultPitch;
         s_distance = kDistance;
         s_justEntered = true;
+        s_crowdPitch = 0.0f; s_crowdHold = 0;
         s_sideShift = 0.0f;
         s_snapSide = true;
         s_bodyFit = false;
@@ -1013,6 +2058,7 @@ void ModernCamera_Update(void)
         s_pitch = kDefaultPitch;
     }
 
+    UpdateDownDrop();
     // Boom along (yaw, pitch).
     const float head[3] = {
         (float)g_playerEntity.position.x,
@@ -1024,7 +2070,10 @@ void ModernCamera_Update(void)
     s_recoilYaw += (s_kickYaw - s_recoilYaw) * 0.6f;
     s_kickPitch *= 0.84f; s_kickYaw *= 0.84f;
     if (!aiming) s_recoilPitch = s_recoilYaw = s_kickPitch = s_kickYaw = 0.0f;
-    const float pitch = s_pitch - s_recoilPitch;
+    UpdateCrowdPitch(!aiming && !stick && !s_qaView);
+    float lifted = s_pitch + s_crowdPitch;
+    if (lifted > kMaxPitch) lifted = s_pitch > kMaxPitch ? s_pitch : kMaxPitch;
+    const float pitch = lifted - s_recoilPitch;
     const float cosP = cosf(pitch), sinP = sinf(pitch);
     float viewYaw = WrapAngle(s_yaw + s_recoilYaw);
     float fwd[3] = { cosP * cosf(viewYaw), sinP, -cosP * sinf(viewYaw) };
@@ -1244,9 +2293,9 @@ void ModernCamera_Update(void)
         }
     }
     const float hit = shellHit;
-    // Out through the wall behind: its door frame stands proud of it on both
+    // At the wall behind or out through it: its door frame stands proud on both
     // sides of the view, where no probe passes.
-    if (!s_bodyFit && shellHit + 380.0f < s_distance && s_wallClip < s_distance - shellHit + 380.0f)
+    if (!s_bodyFit && shellHit - 150.0f < s_distance && s_wallClip < s_distance - shellHit + 380.0f)
         s_wallClip = s_distance - shellHit + 380.0f;
     if (s_wallClip > s_distance - 200.0f) s_wallClip = s_distance - 200.0f;   // never past the player
     if (s_wallClip < 0.0f) s_wallClip = 0.0f;
@@ -1280,6 +2329,7 @@ void ModernCamera_Update(void)
     }
     s_to[1] += tilt;
     s_valid = true;
+    UpdateGhosts();
     if (trace && traceTick % 3 == 0)
         dbg_printf("[modern-camera] aim framing active=%d blend=%.3f distance=%.1f shoulder=%.1f focal=%d\n",
             aiming ? 1 : 0, s_aimBlend, s_distance, s_lastShoulder, ViewFocal());
@@ -1297,6 +2347,100 @@ void ModernCamera_Update(void)
     set_scene_render_param(ViewFocal());
     MatrixToCamera((MATRIX*)cam);
     s_wasActive = true;
+}
+
+// ---- The view as drawn (ModernCameraView.h) --------------------------------
+static unsigned int s_cutId = 1;
+static float s_renderAlpha = 1.0f;
+static float s_shownFrom[3], s_shownTo[3];
+static unsigned int s_shownCut = 0;            // 0: nothing of this kind on screen
+
+// A view that moved this far in one tick was not panned there.
+static bool Jumped(const float a[3], const float aTo[3], const float b[3], const float bTo[3])
+{
+    float d2 = 0.0f, dot = 0.0f, la = 0.0f, lb = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        const float u = aTo[i] - a[i], v = bTo[i] - b[i];
+        d2 += (a[i] - b[i]) * (a[i] - b[i]);
+        dot += u * v; la += u * u; lb += v * v;
+    }
+    return d2 > 1500.0f * 1500.0f || dot < 0.85f * sqrtf(la * lb);
+}
+
+// Called once per game tick after the room's camera-zone check, before the
+// actors are transformed.
+void ModernCamera_Update(void)
+{
+    const bool had = s_active && s_valid;
+    const int stage = s_lastStage, room = s_lastRoom;
+    float from[3], to[3];
+    for (int i = 0; i < 3; ++i) { from[i] = s_from[i]; to[i] = s_to[i]; }
+    s_cutWanted = false;
+    const bool scene = s_cutscene;
+    UpdateView();
+    const bool has = s_active && s_valid;
+    if (scene && had && has && !s_cutscene && stage == (int)g_stageId && room == (int)g_roomId) StartHandover(from, to);
+    ApplyHandover();
+    if (s_cutWanted || had != has || stage != s_lastStage || room != s_lastRoom ||
+        (had && has && Jumped(from, to, s_from, s_to)))
+        ++s_cutId;
+    LogCine(s_cutId);
+}
+
+unsigned int ModernCamera_CutId(void) { return s_cutId; }
+void ModernCamera_SetRenderAlpha(float alpha) { s_renderAlpha = alpha; }
+
+bool ModernCamera_RenderView(float from[3], float to[3])
+{
+    if (!ModernCamera_GetView(from, to)) return false;
+    if (s_renderAlpha >= 1.0f || s_shownCut != s_cutId) return true;
+    // Aim along the blended direction, at the current distance.
+    float a[3], b[3], la = 0.0f, lb = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        a[i] = s_shownTo[i] - s_shownFrom[i]; b[i] = to[i] - from[i];
+        la += a[i] * a[i]; lb += b[i] * b[i];
+    }
+    la = sqrtf(la); lb = sqrtf(lb);
+    if (la < 1.0f || lb < 1.0f) return true;
+    for (int i = 0; i < 3; ++i) {
+        from[i] = s_shownFrom[i] + (from[i] - s_shownFrom[i]) * s_renderAlpha;
+        to[i] = from[i] + (a[i] / la + (b[i] / lb - a[i] / la) * s_renderAlpha) * lb;
+    }
+    return true;
+}
+
+// Rows right, down, forward (Room3D's BasisFromPoints).
+static bool ViewRows(const float from[3], const float to[3], float r[9])
+{
+    const float x = to[0] - from[0], y = to[1] - from[1], z = to[2] - from[2];
+    const float length = sqrtf(x * x + y * y + z * z), flat = sqrtf(x * x + z * z);
+    if (length < 1.0f || flat < 1.0f) return false;
+    r[6] = x / length; r[7] = y / length; r[8] = z / length;
+    r[0] = z / flat; r[1] = 0.0f; r[2] = -x / flat;
+    r[3] = r[7] * r[2]; r[4] = r[8] * r[0] - r[6] * r[2]; r[5] = -r[7] * r[0];
+    return true;
+}
+
+bool ModernCamera_RenderDelta(float R[9], float t[3])
+{
+    float from[3], to[3], now[9], drawn[9], atNow[3], atTo[3];
+    if (s_renderAlpha >= 1.0f || s_shownCut != s_cutId ||
+        !ModernCamera_GetView(atNow, atTo) || !ModernCamera_RenderView(from, to) ||
+        !ViewRows(atNow, atTo, now) || !ViewRows(from, to, drawn)) return false;
+    for (int r = 0; r < 3; ++r) {
+        t[r] = 0.0f;
+        for (int k = 0; k < 3; ++k) t[r] += drawn[r * 3 + k] * (atNow[k] - from[k]);
+        for (int c = 0; c < 3; ++c) {
+            R[r * 3 + c] = 0.0f;
+            for (int k = 0; k < 3; ++k) R[r * 3 + c] += drawn[r * 3 + k] * now[c * 3 + k];
+        }
+    }
+    return true;
+}
+
+void ModernCamera_Presented(void)
+{
+    s_shownCut = ModernCamera_GetView(s_shownFrom, s_shownTo) ? s_cutId : 0;
 }
 
 // Explicit test-only view setup; production input still drives firing.

@@ -1,3 +1,4 @@
 # Trap room: authored fixture/window sources from its room reading.
 inherit = "_MANSION"
 source = "ROOM1150"
+lamp_gain = 3.2

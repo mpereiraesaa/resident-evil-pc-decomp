@@ -1,0 +1,41 @@
+# Real-world proportions (tools/room_space.py). Lengths in game units; a
+# person of 1.75 m is 2900, so a metre is 1657.
+[default]
+target = 4100       # free width a narrow passage gets: 2.5 m, room for two people and the camera
+clearance = 160     # every wall moves at least this far, so arms stay out of it
+most = 1250         # no wall moves farther than this (0.75 m)
+narrowest = 1500    # less than this is a jamb, a recess or a gap, not a passage
+shortest_wall = 900 # a pillar or a corner on its own does not count as a wall
+partition = 160     # wall left standing between two rooms or corridors
+largest_prop = 3200 # longer things (pipes, beams, counters along a wall) bend with it
+stiff = 10000.0     # how much doors and furniture resist losing their shape
+hold = 600.0        # how firmly the walls follow
+reach = 4000        # the push fades over about this distance
+
+[room.510]
+most = 350           # tanks and boilers stand on every wall
+
+[room.717]
+narrowest = 900      # a crate is pushed through the 0.6 m gap between the blocks
+
+# Objects are pushed right up to the walls here and the rooms gain little: left as authored.
+[room.202]
+skip = "pushed objects reach the walls"
+[room.702]
+skip = "pushed objects reach the walls"
+[room.715]
+skip = "pushed objects reach the walls"
+
+# The model of 1:01 drawn from 2F: the same field, moved to this room's origin
+# (readings' [join]).
+[room.201]
+same_as = "101"
+shift = [1650, 7032]
+[room.701]
+same_as = "601"
+shift = [1650, 7032]
+[room.505]
+held = [[2200, 20250, 2450, 31300]]   # the flight's west wall: 5:03's walkway runs above it
+[room.503]          # the same for the laboratory flight, held by 5:05
+same_as = "505"
+shift = [15300, -15326]

@@ -223,6 +223,8 @@ python3 tools/room.py build --draft --previews ROOM1050   # geometry and picture
 python3 tools/room.py build ROOM1050                      # full build with lighting
 RE1_BUILT=1 python3 tools/play_scenario.py S.json OUT 1 05   # play the built room before installing
 python3 tools/room.py install ROOM1050                    # game closed; backs up to build/room-backups
+# rooms joined by a walked stair (1:01 2:01 6:01 7:01; 5:03 5:05): build with --keep and install together;
+# install then refreshes their stair routes
 python3 tools/room.py verify ROOM1050                     # rebuild and compare with the installed room
 ```
 
@@ -235,6 +237,14 @@ python3 tools/room.py verify ROOM1050                     # rebuild and compare 
   geometry and texture authoring stays Python.
 - Inside a build, textures live in memory (`tools/room3d_images.py`) and only
   the final set is written. Do not read or write them behind its back.
+
+- Installed rooms are widened to real proportions by `tools/room_space.py`; the
+  authored rooms are kept in `assets/room3d-original`, and `room.py` compares
+  with and installs to those. Never edit a `.r1m` without its `.space`. See
+  `docs/ROOM_PROPORTIONS.md`.
+
+- Lamp strength is changed without a rebuild by `tools/room_light.py` (the
+  `lamp_gain` of the profiles in `room3d/lighting`); see `docs/MODERN_LIGHTING.md`.
 
 ## Playing the game from the command line
 
@@ -269,6 +279,21 @@ the best-ending route and `RE1_WATCH`, the write watchpoint for memory bugs.
 - Texture caches default to 4096 MiB; lighting caches to 1024 MiB. Both evict
   oldest used entries on preparation workers. Preserve `.r1p` previews when
   clearing caches. Caches are generated locally and are excluded from releases.
+
+- One format and one size limit per kind of asset: `docs/ASSET_FORMATS.md`.
+  `python3 tools/check_assets.py` enforces them (also in the tests and after a
+  room install). Open source pictures with `tools/texture_library.py`.
+
+## Tests
+
+`build/room3d-tools-venv/bin/python tests/run_parallel.py` runs the whole Python
+suite in about three minutes on six low-priority workers, safe beside other
+work, and lists the slowest tests; add parts of file names to run only those. A
+class of independent slow tests can set `parallel_tests = True`.
+
+Scenario runs delete their copy of the game (`RE1_KEEP_RUN=1` keeps it), and
+`room.py install` deletes the room's build folder and keeps one backup per room
+(`--keep` keeps all). Do not leave whole-game or whole-library copies behind.
 
 ## Build
 

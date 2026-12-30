@@ -1,3 +1,4 @@
 # 2F left stairs (above ROOM1010): authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM2010"
+lamp_gain = 1.9

@@ -133,6 +133,46 @@ int main() {
     assert(read.bake && read.bake->corners.size() == 12 && read.bake->corners[5].ao == 0.5f && read.bake->atlas.size() == bake.atlas.size());
     assert(read.bake->atlas[0] == 7 && read.bake->atlas[1] == 255 && read.bake->cached);
 
+    assert(read.bake->atlas == bake.atlas);
+    // What the baker writes: 16-bit distances, and white for a lamp without shadows.
+    const size_t light = 6u * ModernLight::ShadowSize * ModernLight::ShadowSize;
+    unsigned int noise = 1;
+    for (size_t i = 0; i < 3 * light; ++i) {
+        if (i / light == 1) { memset(&bake.atlas[i * 4], 255, 4); continue; }
+        noise = noise * 1664525u + 1013904223u;
+        const unsigned int z = i % 7 ? (unsigned int)(i * 3) & 0xffffu : i % 14 ? noise >> 16 : 0xffffu;
+        bake.atlas[i * 4] = (unsigned char)(z >> 8); bake.atlas[i * 4 + 1] = (unsigned char)z; bake.atlas[i * 4 + 2] = 0; bake.atlas[i * 4 + 3] = 255;
+    }
+    std::vector<unsigned char> steps;
+    assert(EncodeAtlas(bake.atlas.data(), 3, &steps) && steps.size() == 3 + 2 * light * 2);
+    std::vector<unsigned char> undone(3 * light * 4, 255);
+    assert(DecodeAtlas(steps, 3, undone.data()) && memcmp(undone.data(), bake.atlas.data(), undone.size()) == 0);
+    steps.pop_back();
+    assert(!DecodeAtlas(steps, 3, undone.data()));
+    // Corners that differ only in their bake stay apart; equal ones are stored once.
+    unsigned int plain = 0, baked = 0;
+    EncodeMesh(parsed.triangles, nullptr, &plain);
+    bake.corners[0].ao = 0.25f;
+    std::vector<unsigned char> mesh = EncodeMesh(parsed.triangles, &bake.corners, &baked);
+    assert(plain == 8 && baked == 9);
+    assert(WritePackedRoom(packedPath.c_str(), parsed, &bake));
+    RoomParse shadows;
+    assert(ReadPackedRoom(packedPath.c_str(), &shadows) && shadows.bake->atlas == bake.atlas);
+    assert(memcmp(shadows.triangles.data(), parsed.triangles.data(), 4 * sizeof(Triangle)) == 0);
+    assert(memcmp(shadows.bake->corners.data(), bake.corners.data(), 12 * sizeof(ModernLight::BakeCorner)) == 0);
+    std::vector<Triangle> faces;
+    std::vector<ModernLight::BakeCorner> corners;
+    mesh[0] = 1;                            // the first corner cannot point back
+    assert(!DecodeMesh(mesh, 4, baked, &faces, &corners) && !DecodeMesh(mesh, 4, baked + 1, &faces, &corners));
+    // A compressed library texture gives the loader the same DDS; a damaged one is refused.
+    std::vector<unsigned char> texture(8 + LZ4_compressBound((int)dds.size()));
+    const unsigned int ddsSize = (unsigned int)dds.size();
+    memcpy(texture.data(), "R1LZ", 4); memcpy(&texture[4], &ddsSize, 4);
+    texture.resize(8 + LZ4_compress_default(dds.data(), (char*)&texture[8], (int)ddsSize, (int)texture.size() - 8));
+    WriteFile(s_root + "/lib/abc.dds", std::string(texture.begin(), texture.end()));
+    std::vector<unsigned char> cut(texture.begin(), texture.end() - 3);
+    assert(!InflateTextureFile(&cut));
+
     // The loader takes the packed file over the OBJ (same age or newer) and
     // the fingerprint survives without the OBJ.
     RoomParse viaLoader;

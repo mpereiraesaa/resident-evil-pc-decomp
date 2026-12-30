@@ -173,7 +173,10 @@ static bool WriteCachePacked(const std::string& directory,TextureCacheKey key,
         if(TextureCacheRead(directory,key,existing,w,y))ok=true;
         else {std::remove(path.c_str());ok=std::rename(temporary.c_str(),path.c_str())==0;}
     }
-    std::remove(temporary.c_str());if(ok)RoomCacheBudget::trim(directory,RoomCacheBudget::Kind::Texture);return ok;
+    std::remove(temporary.c_str());if(!ok)return false;
+    // The file system's own stamp runs a few ms behind the clock touch() uses:
+    // without this the new entry could look older than one just read.
+    RoomCacheBudget::touch(path);RoomCacheBudget::trim(directory,RoomCacheBudget::Kind::Texture);return true;
 }
 
 // Caches are optional: allocation/I/O failure must retain the authored PNG path.

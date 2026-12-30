@@ -10,14 +10,14 @@
       [
         38,
         100,
-        14000
+        5000
       ]
     ],
     "after": 0.2
   },
   {
     "command": "inspect",
-    "after": 15,
+    "after": 6,
     "current": true
   },
   {
@@ -29,7 +29,7 @@
       [
         38,
         100,
-        14000
+        5000
       ]
     ],
     "after": 0.2
@@ -37,7 +37,7 @@
   {
     "command": "inspect",
     "current": true,
-    "after": 15
+    "after": 6
   },
   {
     "command": "capture",

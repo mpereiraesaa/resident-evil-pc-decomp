@@ -169,6 +169,8 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   `(17046,-2965,19517)`, turned through normal input, and moved to its side.
   X clipped at 18364 while movement along Z continued to 18761 with Y=-2330.
   This checks grounded rail sliding, not every stair corridor/character.
+- The two laboratory entries below are history: since 2026-12-30 `5:03` and `5:05`
+  share one straight flight and one simulation (docs/STAIR_CLUSTERS.md).
 - `runtime-stairs-lab-up`: walked `5:05`, crossed slot 0 at
   `(3666,-4646,28080)`, applied the authored arrival `(19251,0,6600)` heading
   1024, and loaded `5:03`. Subsequent movement retained Y=0. Laboratory descent
@@ -897,6 +899,7 @@ g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
   tests/modern_layout_zone_test.cpp -Wl,--gc-sections -o build/modern-layout-zone-test
 ./build/modern-layout-zone-test
+python3 -m unittest tests.test_stair_rooms   # frames, enemy routes, joined models
 ```
 
 
@@ -1172,6 +1175,27 @@ OBJ/PNG/`.r1p` plus 5 GB of caches, and nothing is cached at runtime any
 more. The hall seam on packed data measured 86 ms with a 132 ms worst frame;
 the arrival frame was reviewed for texture and lighting integrity.
 
+### Compact storage (2026-12-30)
+
+The set had grown to 2.3 GB, because more lamps mean larger baked shadows and
+because the two players' rooms were separate copies. It is now 0.7 GB with
+every vertex, shadow and texel identical:
+
+- `.r1m` revision 2 keeps each distinct triangle corner once, in byte planes of
+  the difference to the corner before, and the shadow atlas as 16-bit distances
+  stored as differences to their neighbours (it used 32 bits for 16). Revision 1
+  still loads.
+- `lib/*.dds` files are LZ4-compressed (`R1LZ`, size, block) and reach the GPU as
+  the same blocks. Other DDS viewers need the plain file.
+- The packer compresses with LZ4's slow mode; the game only needs the LZ4
+  decoder it already had. `room3d-pack repack` and `squeeze` convert single
+  files and check that the result reads back the same.
+- Chris's and Jill's identical rooms are one file on the disk (hard links),
+  renewed by every tool that installs or relights rooms.
+
+Reading the main hall takes about 70 ms instead of 60 from memory, and 10 MB
+less from the disk; lamp-heavy rooms read faster than before.
+
 The OBJ/PNG sets under `assets/room3d` (0.8 GB of meshes, 8.6 GB of unique
 PNGs) and the generator outputs in `assets/room3d-textures` are authoring
 data the game no longer reads; keep them where rooms are still being
@@ -1368,6 +1392,35 @@ stop and the hold; the opening was reviewed with a half-second capture of
 the real new game (`scratchpad/opening_capture.py` pattern: title keys,
 `story-command.txt` captures, Wine prefix copy).
 
+**Cutscene camera: coverage and smoothness (2026-12-29).** Replaces parts of
+the above. All in `src/game/ModernCamera.cpp`:
+
+- *Which shots are replaced.* Besides wide ones, those that hide, crop or cut
+  open somebody (`PoorShot`; `KnownPoorShot` names the ones that only go wrong
+  after the cut). An authored shot of a conversation gives way after 5 s
+  (`kEstablishTicks`). A reading's `[[camera_shot]]` stays until somebody's
+  head leaves it (`ReadingOutgrown`, Tyrants only). A second
+  `[[camera_shot]]` of the same camera is the one while somebody other than
+  the player speaks (`ReverseShot`; Richard in 2:0D).
+- *Where the new shot goes.* `PlaceCine` scores 13 angles, 3 pitches and 2
+  distances by who is visible, whose head is cropped, whose face is shown,
+  headless backs near the lens (`Looming`) and the side of the talk line. Each
+  character is framed at their own height (`PersonHeight`: joint 1 is the head
+  of the human rigs, 0 and 2 the pelvis; the Tyrants are 4100).
+- *Conversations.* `CoverTalk` shows the group, then cuts to each speaker over
+  the listener's shoulder, never crossing the line between them. `TalkScene`
+  does the same where the script only holds the player in place (5:01).
+- *Motion.* Moves follow a critically damped spring (`Ease`), a slow push-in,
+  at least 1.5 s between recuts, and a 26-tick travel back to the follow camera
+  when the way is clear. `ModernCameraView.h` gives rooms, actors, shadows and
+  effects one shared half-way camera at 60 Hz; a cut is never blended.
+- *Positions* come from `scaMatrixData.localMatrix`: `position` stays at the
+  start of a scripted walk.
+
+`RE1_CINE_LOG=file` writes the camera of every scripted tick,
+`tools/check_cutscene_camera.py file` lists the shots with jerks, very short
+shots and people out of frame, and `RE1_CINE_SHOTS=1` saves pictures of them.
+
 **RoomHeightScale and props.** The stretch scaled every non-walkable
 vertex, so a dining table top at waist height rose to chest height. The
 mesh tags architecture (`Triangle::shell`) and groups props by `object`:
@@ -1398,3 +1451,39 @@ assumptions it works around and the verification are in
 `docs/STAIR_CLUSTERS.md`; the code is `src/game/RoomCluster.cpp` with hooks
 in RoomInit, DoorSystem, EntityCommon, CmdFunctions, RoomEvents and
 ModernStairs.
+
+## Bodies and the follow camera (2026-12-30)
+
+- **See-through bodies.** An enemy between the lens and the player fades instead of
+  filling the picture: `UpdateGhosts` in `ModernCamera.cpp` decides how much,
+  `TmdRenderer.cpp` draws the body in two passes (depth only, then the picture) so
+  its inner sides do not show. Parts around the lens itself are dropped until then.
+- **Knocked down.** The view sinks with a player who lies on the floor
+  (`UpdateDownDrop`); at standing height it looked over them.
+- **Parts that ride on joints.** The original queues the Tyrant's heart and claws
+  during its update, on the joints of the tick before. The port queues them with
+  the body (`Tyrant_DrawFollowers`), on the blended pose, or they hang in the air.
+- **Claw ribbon.** With the follow camera it fades towards its old end and the
+  wrist. The fixed cameras keep the original's even sheet.
+- **Original shots.** `InsideRoom` ends a fixed camera's line of sight at the floor
+  when its target lies below ground; otherwise the shot is taken from under it.
+- **The shot that is judged is the shot that is drawn.** When `InsideRoom` pulls
+  the eye in, `UpdateCutscene` judges from the pulled eye. From behind the wall
+  nobody was "seen" and the player passed for somebody elsewhere, so the whole
+  talk with Barry in the 2F hall (7:03 camera 3) stayed in one shot that cut
+  him at the waist. `CutOff` names that fault: two or more people, one of them
+  only head and shoulders at the bottom of the letterbox.
+
+**Nobody walks through the camera (2026-12-30).** A cinematic shot is never
+placed within 900 units of anybody, and when somebody comes that near to the
+lens the scene cuts at once (`BodyAtLens` in `ModernCamera.cpp`). Seen in the
+dying scene of Barry, 5:02, where Chris walked through the shot.
+
+**Cutscene doubles (2026-12-30).** `em102b`/`em102d` (Barry), `em102c`
+(Rebecca) and `em102e` (Wesker) are the regular models byte for byte with other
+animations, so `SkinnedEntity.cpp` (`kDoubles`) gives them the smooth, lip-synced
+model. The dying Barry (`em102a`), Richard and Enrico have heads of their own,
+rigged like the rest of the cast (`tools/remaster_characters.py`; judge a face
+with `tools/preview_face_rig.py`). Forest and Kenneth are only ever corpses and
+never speak. A model without a jaw is still followed by the camera when it
+speaks (`LipSync::Candidate::still`).

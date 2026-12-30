@@ -101,6 +101,13 @@ the flight no longer bites or vomits on a player half-way up. (The original's
 own `ENTITY_STATUS_PLAYER_ABOVE/BELOW` bits already note the difference; they
 just never gated the attack.)
 
+That gate only covers the enemies that call it (zombies, Chimeras). Since
+2026-12-29 `RoomCluster_OtherFloor` covers everything in a cluster: sight is
+blocked beyond 800 units of height, and beyond 2000 `RoomCluster_EndEntity`
+undoes whatever an enemy's update did to the player, for every species. Splash
+effects, the knife and the flame use the same test. Found with a 2F hunter that
+clawed Jill through the ceiling of 6:0B.
+
 **Leaving.** A normal door out of any cluster room: `BuildEnemySnap` runs for
 every slot under its context (so both floors' zombies are remembered), the
 secondary arenas are released, and the door transition proceeds as before.
@@ -109,8 +116,28 @@ Saving is unchanged: the save stores flags, not entities.
 **Collision and paths.** Each enemy moves against its own room's boundaries
 and walk zones (its slot's context is installed while it updates); the
 player moves against their slot's boundaries plus the ModernStairs ramps as
-today. Enemies never cross a seam: the walk zones end at the stairs in every
-original room, as they always did.
+today. An enemy after the player leaves them for the stairs (next section).
+
+**Enemies on the stairs.** Zombies, dogs and hunters that have seen the player
+within the last 20 s follow over the flight (`PlanRide`, `Ride`). The route is
+found on the profile's ramps (`src/game/StairRoute.h`). On the way, the enemy's
+own AI walks towards a substitute target, a point ahead on the route too far off
+to attack; on a ramp its floor is the step under it, so near the player it turns,
+bites and claws as on the flat. It goes back to its room's boundaries once they
+leave it a free way to the player. Followers queue instead of overlapping. An
+enemy on another floor that has not seen the player is shown a far-away one.
+Leaving by a door puts an enemy that is away back where it left its own room.
+
+**Rooms with different origins.** The seam line is `seam slot dy`, or
+`seam slot dy shifted x z` (1:01-2:01, 5:03-5:05), or `seam slot dy turned x z` for a
+room drawn half a turn round (no room needs it: both pairs once believed turned are
+one straight flight; check the door records and the original pictures first). `StairFrame.h` holds the change of
+coordinates; it is applied to the player, enemies, camera and loose effects. The
+shared model of such a pair is made by a `[join]` table in both readings
+(`tools/room3d_join.py`), and `same_as`/`shift` in `room3d/space.toml` gives both
+the same widening. Where one storey has something behind a wall of the other (5:03's
+walkway beside the flight), `held` in `space.toml` keeps that wall and the opposite one
+gives all the room.
 
 **What stays single-room.** Cameras and camera zones (the follow camera is
 free; scripted cuts use the player's room), the BGM/sound rows (the player's
@@ -138,3 +165,57 @@ lit by the primary's rig), and the stair profiles themselves.
    still serve the door fallback); door objects of the foreign room are not
    drawn until it becomes the player's room; enemy death events trigger in
    the player's room's event table.
+5. Enemies on the stairs (2026-12-29): done for zombies, dogs and hunters;
+   zombies seen in play going both ways, a hunter going up and shot on the steps. No
+   dog is ever placed in a stair room.
+6. 1:01-2:01 (6:01, 7:01) joined 2026-12-29
+   (`tests/fixtures/modern-gameplay/scenarios/west-stair-up-down.json`). 5:03-5:05 in the
+   laboratory joined 2026-12-30 (`stairs-lab-up`, `stairs-lab-down`): every walked
+   stair of the game is now one simulation.
+7. By design: a room with a scene waiting (`ScdStoryPending`) is entered by a
+   normal load, so the hall is not joined during those moments.
+
+## Rules learned in play (2026-12-29)
+
+- Joints change frame with their body (`MoveJoints`). A landing or falling
+  enemy pivots about a joint's last drawn place; left in the other frame it
+  drifted a whole room shift per leap, off the map.
+- An enemy beside the player on the same height is never "on the way". What an
+  enemy on the way does to the player is undone, so one that switched in the
+  middle of a bite never released its hold (soft lock). Distance alone does not
+  decide it: a zombie at the foot can bite a player two steps up, so whoever holds
+  the player (`s_holder`) skips the routing until it lets go (2026-12-30).
+- An enemy's shadow and blood pool are queued in its own frame and moved back with
+  it (`FadeSpr_Move`); a pool of a hunter killed on a step hung in the air.
+- Leaving the first or last step sideways puts the player on the room's floor.
+- The room model is the player's for the whole tick: `LoadRoomMesh` never loads
+  while a foreign enemy updates. It reloaded both rooms every tick once the
+  follow camera was off, and a death ran at 8 fps.
+- `ResolveEntityScaCollision` skips bodies further apart than their radii: the
+  original's squared distance overflows past 46340 units.
+- `ShellClear` eases a player shoved part-way into a wall back out.
+- After touching any of this run `stairs-east-down` (2:07) and
+  `west-stair-up-down` (1:01, 6:01) several times, and the trap scanner.
+
+## The drawn flight (2026-12-30)
+
+A `[[stair]]` in a reading draws its rails itself: `rails = [{ side = "west" }]`.
+`stair_rail` (`tools/room3d_handmade.py`) lays one piece along the line of the
+tread noses, from newel to newel, so no tread cuts into it, and flights that
+run on in the same direction and width share one rail. Before, every flight
+had its own, shortened at both ends: that was the gap near the lower posts.
+
+| Key | Where | Meaning |
+|---|---|---|
+| `nosing` | stair | how far each tread's lip stands over its riser |
+| `rod` | stair | material of the brass bar that holds the carpet in the corner |
+| `foot`, `head` | rail | how far inside the flight the newels stand (negative: outside) |
+| `inset` | rail | distance from the flight's side |
+| `newels`, `height`, `spacing`, `baluster`, `string_material` | rail | as named |
+| `rail = true` | raked `wall_band` | a moulded cap along the band's slope |
+
+`string_height` of a flight with `string = true` must be more than its riser
+height, or the noses stand out over the board. The walkable ramp in
+`room3d/stairs/*.stairs` follows the drawn flight: the hall's central stair is
+one ramp now. `tests/test_room3d_stair_rail.py` covers the line, the chaining
+and the keys.

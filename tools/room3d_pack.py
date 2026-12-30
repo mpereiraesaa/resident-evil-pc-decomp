@@ -3,7 +3,8 @@
 mesh, materials, door leaves, art settings and the baked static lighting,
 written by build/room3d-pack through the engine's own parser) and one shared,
 content-addressed texture library lib/<hash>.dds of block-compressed images
-with their mip chains (DXT1, or DXT5 where the PNG has transparency).
+with their mip chains (DXT1, or DXT5 where the PNG has transparency), stored
+LZ4-compressed: the game reads them, other DDS viewers need the plain file.
 
 The game prefers roomXXXX.r1m over roomXXXX.obj when the packed file is not
 older than the OBJ, reads lib/*.dds without decoding, and uses the shipped
@@ -122,7 +123,9 @@ def encode_texture(args: tuple[str, str, int]) -> tuple[str, str, int, int]:
         out.write(header)
         for data in levels:
             out.write(data)
-    os.replace(tmp, dds)
+    build_packer()                       # main() has built it; a direct caller may not have
+    subprocess.run([str(PACKER), 'squeeze', tmp, dds], check=True)
+    os.unlink(tmp)
     return png, dds, os.path.getsize(dds), max(w, h)
 
 

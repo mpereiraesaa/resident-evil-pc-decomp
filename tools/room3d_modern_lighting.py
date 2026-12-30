@@ -9,6 +9,39 @@ import argparse, math, tomllib
 
 
 MAX_LIGHTS = 64
+GAIN, GAIN_FROM = 'lamp_gain ', 'lamp_gain_from '
+
+
+def lamp_gain(text):
+    """How much stronger than authored a rig's own lamps are (1 when it says nothing)."""
+    for line in text.splitlines():
+        if line.startswith(GAIN):
+            return float(line[len(GAIN):])
+    return 1.0
+
+
+def raise_lamps(text, gain, foreign=None):
+    """Set the gain of an encoded rig; the authored strengths in it never change.
+
+    `foreign` is (first light, gain) for the lamps of a room joined by a stair:
+    they burn as brightly here as in their own room, or the light would jump
+    where the stair changes rooms.
+
+    The game applies it (ModernLighting.h): every lamp is that much stronger and
+    the ambient takes the light the walls give back. A room that is too dark has
+    weak lamps against a fixed blue haze, which a higher exposure would brighten.
+    """
+    number = lambda value: format(float(value), '.9g')
+    for value in (gain, *(foreign[1:] if foreign else ())):
+        if not math.isfinite(value) or not 1 <= value <= 8:
+            raise ValueError('lamp_gain must be within 1..8')
+    text = ''.join(line+'\n' for line in text.splitlines() if not line.startswith((GAIN, GAIN_FROM)))
+    if gain != 1:
+        text += GAIN+number(gain)+'\n'
+    if foreign and foreign[1] != 1:
+        text += f'{GAIN_FROM}{foreign[0]} {number(foreign[1])}\n'
+    return text
+
 
 def encode(profile, reading, dy=0):
     def numbers(values):

@@ -254,6 +254,7 @@
     <ClInclude Include="src\marni\MarniXInput.h" />
     <ClInclude Include="src\marni\MarniSound.h" />
     <ClInclude Include="src\game\SpriteRenderer.h" />
+    <ClInclude Include="src\game\SpriteSmooth.h" />
     <ClInclude Include="src\game\Ps1EndingCredits.h" />
     <ClInclude Include="src\game\Ps1FmvSubtitles.h" />
     <ClInclude Include="src\game\Ps1FmvSubtitleData.h" />

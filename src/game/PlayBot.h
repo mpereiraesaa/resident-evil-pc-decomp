@@ -9,5 +9,8 @@ bool PlayBot_Enabled(void);
 DWORD PlayBot_PadWord(void);
 // Uncapped ticks, on request (long walks and dialogue).
 bool PlayBot_Turbo(void);
+// A room change the bot asked for, handed over once.
+// at: x, z and angle to arrive at, or x < 0 for one of the room's own doors.
+bool PlayBot_TakeRoomChange(int* stage, int* room, int at[3]);
 // The right stick, while the bot aims; false leaves the real one alone.
 bool PlayBot_RightStick(float* x, float* y);

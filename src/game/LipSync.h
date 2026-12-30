@@ -39,11 +39,14 @@ struct Candidate {
     const void* key;     // stable per character instance (its Entity)
     const char* stem;    // model file stem, e.g. "char11"
     float head[3];       // head position in view space (x right, z forward)
+    bool still = false;     // a face without a jaw: speaks only the lines listed as theirs
 };
 // The speaking candidate this frame, or -1 (no line, or nobody fits).
 int ChooseSpeaker(const Candidate* c, int n);
 // The character speaking the current line (its key), or null.
 const void* Speaker();
+// A voice line is being heard, whether or not its speaker is known.
+bool LineRunning();
 // Jaw angle in radians for `key` now (0 unless it is the speaker).
 float JawAngle(const void* key);
 // Lip corner stretch for `key` now: the mouth's width is 1 + this
@@ -56,6 +59,8 @@ float LidClosure(const void* key);
 // The table's character for a voice stem ("" when unlisted) and whether a
 // model stem plays that character ("jill" -> char11 and em1021).
 bool CharacterIsModel(const char* character, const char* stem);
+// A model stem that plays one of the table's characters.
+bool IsCastModel(const char* stem);
 
 // Analysis, exposed for tests: mouth opening 0..1 per 1/60 s and the median
 // pitch in Hz (0 = no voiced frames). `pcm` is interleaved S16.

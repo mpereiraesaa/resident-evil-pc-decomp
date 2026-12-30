@@ -373,11 +373,12 @@ _fade_done:
         if (g_spriteAnimIntensity != 0 && !freePlay) {
             // Port addition: the modern camera presents the middle of the
             // 4:3 frame; the authored bars sit in the cropped rows and
-            // vanished with it. Draw them along the picture's visible edges.
+            // vanished with it. Draw them along the picture's visible edges, as
+            // thick as in an authored shot: 38 rows, of which 10 lie outside.
             RectDrawDesc top = g_LetterboxBarTop, bottom = g_LetterboxBarBottom;
             float bandTop, bandHeight;
             if (ModernPresentation_VisibleBand(&bandTop, &bandHeight)) {
-                const int bar = (int)lroundf(38.0f * bandHeight / 240.0f);
+                const int bar = (int)lroundf(28.0f * bandHeight / 240.0f);
                 top.y = (short)lroundf(bandTop - 120.0f); top.h = (short)bar;
                 bottom.y = (short)lroundf(bandTop + bandHeight - (float)bar - 120.0f); bottom.h = (short)bar;
             }

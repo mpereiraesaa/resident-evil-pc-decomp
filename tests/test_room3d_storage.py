@@ -48,6 +48,17 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(a.read_bytes(), b'original pixels')
             self.assertEqual(b.read_bytes(), b'other revision')
 
+    def test_the_two_players_rooms_are_stored_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory) / 'Stage1'; stage.mkdir()
+            for name, data in (('room1050.r1m', b'room'), ('room1051.r1m', b'room'), ('room1050.space', b'field'),
+                               ('room1051.space', b'field'), ('room1060.r1m', b'hall')):
+                (stage / name).write_bytes(data)
+            self.assertEqual(compact_mods(directory, apply=True)['files_linked'], 2)
+            self.assertTrue((stage / 'room1050.r1m').samefile(stage / 'room1051.r1m'))
+            atomic_write_bytes(stage / 'room1051.r1m', b'only hers')
+            self.assertEqual((stage / 'room1050.r1m').read_bytes(), b'room')
+
     def test_failed_copy_or_link_preserves_destination(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); stage = root / 'mods/Stage1'; stage.mkdir(parents=True)

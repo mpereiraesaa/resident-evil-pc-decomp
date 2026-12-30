@@ -1677,6 +1677,7 @@ extern unsigned int HandleEnemyPlayerCollisions(void);                          
 extern unsigned char check_room_collision(VECTOR* pos, short radius);             // 0x0047d310
 extern void FUN_004565f0(SVECTOR* a, SVECTOR* b, int c, int d);                   // 0x004565f0
 extern unsigned char mirror_point_visible(void* light, unsigned char param2, int param3); // 0x0048bd00
+extern bool mirror_pass_drawn(void);                                             // EffectSystem.cpp
 extern void entity_draw_mirror_reflection(void);                                  // 0x0048bda0
 extern void ClearAnimTiming(void);                                                // 0x00429d30
 extern void MovePlayerXZ(int angle, SVECTOR* offset, SVECTOR* out);
@@ -3744,8 +3745,10 @@ extern void entity_rotate_toward_target(VECTOR* pos, unsigned short angleStep); 
 
 static void player_behavior_0b_ladder(void)
 {
+    static int s_ladderWalk = 0;   // port addition, see state 1
     switch (g_playerEntity.action_state) {
     case 0:
+        s_ladderWalk = 0;
         g_playerEntity.action_state = 1;
         g_playerEntity.move_speed_current = 0x5d;
         g_playerEntity.animation_frame_id = 0;
@@ -3765,7 +3768,10 @@ static void player_behavior_0b_ladder(void)
             Add_speedXZ(0);
             int dx = g_playerEntity.scaMatrixData.localMatrix.t[0] - (int)g_playerEntity.unk_c6;
             int dz = g_playerEntity.scaMatrixData.localMatrix.t[2] - (int)g_playerEntity.unk_c8;
-            if (SquareRoot0(dz * dz + dx * dx) < 900) {
+            // Port addition: a wall that stops the body short of the ladder left
+            // it walking there for ever with no control. After two seconds the
+            // climb starts from where it stands (the original needs under one).
+            if (SquareRoot0(dz * dz + dx * dx) < 900 || ++s_ladderWalk > 60) {
                 g_playerEntity.action_state = 2;
                 return;
             }
@@ -6739,7 +6745,7 @@ void update_player_anim(void)
     // 0x00494e73: the mirror pass - see entity_draw_mirror_reflection in EntityCommon.cpp. Only
     // a room script (SCD opcode 0x0F) raises bit 0, so this is inert everywhere
     // except the rooms that actually have a mirror.
-    if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
+    if (mirror_pass_drawn()) {
         unsigned char lit = mirror_point_visible(
             (void*)((int)g_RdtPointer[1].lights + (unsigned int)g_roomCameraId * 0x2c - 4),
             (unsigned char)((g_main_state_flags & MSF_MIRROR_PLANE_X) != 0),

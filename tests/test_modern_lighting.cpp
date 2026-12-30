@@ -11,8 +11,8 @@ int main() {
   assert(pipeline.pipeline[1]==1280 && pipeline.pipeline[2]==720);
   configureFogPipeline(pipeline,false,true,1280,720);assert(pipeline.pipeline[0]==0);
   configureFogPipeline(pipeline,true,false,1280,720);assert(pipeline.pipeline[0]==0);
-  pipeline.fog[3]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==0);
-  pipeline.fog[3]=.02f;pipeline.env[2]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==0);
+  pipeline.fog[3]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==1);
+  pipeline.fog[3]=.02f;pipeline.env[2]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==1);
   pipeline.env[2]=.00001f;pipeline.env[0]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==0);
   Scene s;
   std::string rig =
@@ -20,6 +20,27 @@ int main() {
       ".08 .03\neffects "
       ".1 .004\nlight 0 0 0 2000 1 .8 .6 3 .02 1 40 0\nspot 0 0 0 1 .5\n";
   assert(s.parse(rig));
+  {
+    // lamp_gain: stronger lamps plus one bounce of the mean lamp; authored
+    // camera light scales and ambients follow, and 1 changes nothing.
+    const std::string plain = "modern_lighting 1\nambient .01 .02 .03\nexposure 1\n"
+        "light 0 0 0 5000 1 .5 0 2 0 0 80 0\nlight 100 0 0 5000 1 .5 0 4 0 0 80 0\n"
+        "camera_ambient 1 .1 .1 .1\ncamera_light 1 0 .5\n";
+    auto near = [](float a, float b) { return std::fabs(a - b) < 1e-5f; };
+    Scene gain;
+    assert(gain.parse(plain + "lamp_gain 1\n") && near(gain.frame.ambient[0], .01f) && near(gain.frame.color[1][3], 4));
+    assert(gain.parse(plain + "lamp_gain 1.5\n"));
+    assert(near(gain.frame.color[0][3], 3) && near(gain.frame.color[1][3], 6));
+    assert(near(gain.frame.ambient[0], .01f + .045f) && near(gain.frame.ambient[1], .02f + .0225f) && near(gain.frame.ambient[2], .03f));
+    gain.applyCamera(1, 1);
+    assert(near(gain.frame.color[0][3], 1.5f) && near(gain.frame.ambient[0], .145f));
+    assert(gain.parse(plain + "lamp_gain 8\n") && near(gain.frame.color[1][3], 20) && near(gain.frame.ambient[0], .07f));
+    // the lamps of a room joined by a stair keep their own room's gain
+    assert(gain.parse(plain + "lamp_gain 1.5\nlamp_gain_from 1 2\n"));
+    assert(near(gain.frame.color[0][3], 3) && near(gain.frame.color[1][3], 8) && near(gain.frame.ambient[0], .01f + .055f));
+    assert(!gain.parse(plain + "lamp_gain_from 2 2\n"));
+    assert(!gain.parse(plain + "lamp_gain .5\n") && !gain.parse(plain + "lamp_gain 9\n"));
+  }
   assert(s.valid && s.frame.effects[2] == 1 && s.frame.direction[0][2] == 1);
   Scene cameraRig;
   const std::string cameraText = rig +

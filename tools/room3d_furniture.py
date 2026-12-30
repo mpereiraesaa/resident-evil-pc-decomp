@@ -1274,7 +1274,8 @@ def arched_fireplace(mesh, o, floor, use):
     frame.box(mesh, L - rd, L - face, top, floor, s0, o0, soot, omit=("bottom",))
     frame.box(mesh, L - rd, L - face, top, floor, o1, s1, soot, omit=("bottom",))
     frame.box(mesh, L - rd, L - face, top, crown, o0, o1, soot)
-    frame.box(mesh, L - rd - 2, L - rd, crown, floor, o0, o1, soot, omit=("bottom",))
+    frame.box(mesh, L - rd, L - rd + 20, crown, floor, o0, o1, soot, omit=("bottom", B))    # proud of the body: they share a plane
+    frame.box(mesh, L - rd + 20, L, floor - 20, floor, o0, o1, soot, omit=("bottom",))
     # The marble surround: jambs, the band over the arch and its spandrels.
     frame.box(mesh, L - face, L, top, floor, s0, o0, marble, omit=("bottom",))
     frame.box(mesh, L - face, L, top, floor, o1, s1, marble, omit=("bottom",))
@@ -1282,20 +1283,23 @@ def arched_fireplace(mesh, o, floor, use):
     half, rise = (o1 - o0) / 2, spring - crown
     radius = (half * half + rise * rise) / (2 * rise)
     centre = crown + radius                              # room y grows down
-    steps = 8
-    up = np.array((0.0, -1.0, 0.0))
-    ew = np.array(frame.ew)
-    n = np.cross(ew, up)
-    start_u = L if float(n @ frame.eu) > 0 else L - face   # prism() extrudes against n
-    base = np.array(frame.at(start_u, crown, 0))
+    # In strips: whole, a spandrel is concave, and a face must not be.
+    steps, turn = 8, math.asin(min(half / radius, 1.0))
     mid = o0 + half
     for sign in (-1, 1):
-        arc = []
-        for k in range(1, steps + 1):
-            dw = half * k / steps
-            arc.append((mid + sign * dw, crown - (centre - math.sqrt(max(radius * radius - dw * dw, 0.0)))))
-        corner = (o0 if sign < 0 else o1, 0.0)
-        prism(mesh, [corner, (mid, 0.0)] + arc, tuple(base), tuple(ew), tuple(up), face, marble)
+        rim = [(mid + sign * radius * math.sin(turn * k / steps), centre - radius * math.cos(turn * k / steps))
+               for k in range(steps + 1)]
+        for (wa, ya), (wb, yb) in zip(rim, rim[1:]):
+            inside = frame.at(L - face / 2, (2 * crown + ya + yb) / 4, (wa + wb) / 2)
+            for u in (L - face, L):
+                points = [frame.at(u, crown, wa), frame.at(u, crown, wb), frame.at(u, yb, wb), frame.at(u, ya, wa)]
+                mesh.poly_away(points if ya > crown else points[:3], marble, inside)
+            for y0, y1 in ((crown, crown), (ya, yb)):
+                mesh.poly_away([frame.at(L - face, y0, wa), frame.at(L, y0, wa), frame.at(L, y1, wb),
+                                frame.at(L - face, y1, wb)], marble, inside)
+        edge, end = rim[-1]
+        mesh.poly_away([frame.at(L - face, crown, edge), frame.at(L, crown, edge), frame.at(L, end, edge),
+                        frame.at(L - face, end, edge)], marble, inside)
     # Grate: three bars across the opening on two legs, inside the firebox.
     for k, y in enumerate((-480, -360, -240)):
         uu = L - rd + 120 + 60 * k

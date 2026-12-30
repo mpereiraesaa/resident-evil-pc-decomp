@@ -266,6 +266,8 @@ void ModernGameplayTest_Update(void) {
     // Inspect closes only completed timing buckets; the current main_loop
     // token remains active and finishes normally after the governor.
     if (!strcmp(op,"inspect")) Profile_TickFlushCompleted();
+    // The player died and the title's demo plays: whatever follows tests nothing.
+    if (g_main_state_flags2 & MSF2_ATTRACT_DEMO) dbg_printf("[gameplay-test] seq=%d in the attract demo\n",sequence);
     dbg_printf("[gameplay-test] seq=%d op=%s stage=%u room=%02X player=(%d,%d,%d) yaw=%d weapon=%d behavior=%d ammo=%d\n",
         sequence,op,g_stageId+1,g_roomId,g_playerEntity.scaMatrixData.localMatrix.t[0],
         g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2],

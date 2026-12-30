@@ -4,6 +4,7 @@
 #include "../Globals.h"
 #include "BioCard.h"
 #include "PrintText.h"
+extern bool ModernCamera_Enabled(void);
 #include <cstdio>
 
 extern void Flg_on(int baseAddr, unsigned int bitIndex);              // 0x00473ef0
@@ -272,6 +273,17 @@ static void passcode_panel_draw(void)
     // only value that lines the bars up with the columns is 0, which is what the
     // original's frame holds in practice, so the port uses 0x7b directly instead
     // of reproducing a garbage read.
+    // Port addition: '$' is a blank tile in this font, so the original's digits
+    // hang beside the keys of the picture. The modern view puts them on the keys.
+    if (ModernCamera_Enabled()) {
+        for (int i = 0; i < 9; ++i) {
+            const bool chosen = g_labSlidesScrollX == i % 3 && g_labSlidesScrollY == i / 3;
+            sprintf(PRINT_TEXT_BUFFER, "%c", (char)(i + 0x31));
+            PrintText8x14((short)(132 + i % 3 * 23), (short)(146 + i / 3 * 23), chosen ? 1 : 3, 1);
+        }
+        return;
+    }
+
     sprintf(PRINT_TEXT_BUFFER, "$$$$$$$$$");
     PrintText8x14(0x7b, 0x8c, 0, 1);
     PrintText8x14(0x7b, 0xc4, 0, 1);

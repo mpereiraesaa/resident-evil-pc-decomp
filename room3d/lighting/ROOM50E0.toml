@@ -1,6 +1,7 @@
 # Lab save room: two cool wall tubes and one warm desk lamp.
 inherit = "_MANSION"
 source = "ROOM50E0"
+lamp_gain = 2.8
 ambient = [0.350, 0.350, 0.330]
 exposure = 1.70
 fog = [0.000001, 0.025, 0.027, 0.029, 0.0]

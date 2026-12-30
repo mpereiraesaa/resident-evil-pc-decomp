@@ -1,6 +1,7 @@
 # Room 003: the desk's opal table lamp is the only visible source (HD1/2).
 # HD0 corridor stays dim; HD4 bookcase and HD6 drawer are close-up inserts.
 inherit = "_MANSION"
+lamp_gain = 3.0   # one lamp at the far end: the entrance was black
 source = "ROOM40A0"
 ambient = [0.080, 0.065, 0.044]
 exposure = 1.7

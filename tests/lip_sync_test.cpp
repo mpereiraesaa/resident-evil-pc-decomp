@@ -260,6 +260,10 @@ static void TestSpeaker()
     assert(LipSync::CharacterIsModel("wesker", "em1024") && LipSync::CharacterIsModel("em1024", "em1024"));
     assert(!LipSync::CharacterIsModel("jill", "char13") && !LipSync::CharacterIsModel("wesker", ""));
     assert(!LipSync::CharacterIsModel("none", "char10") && !LipSync::CharacterIsModel(nullptr, "char10"));
+    // the dying Barry has a model of his own and speaks with Barry's voice
+    assert(LipSync::CharacterIsModel("barry", "em102a") && !LipSync::CharacterIsModel("wesker", "em102a"));
+    assert(LipSync::IsCastModel("em1027") && LipSync::IsCastModel("char12") && !LipSync::IsCastModel("em1029") &&
+           !LipSync::IsCastModel(nullptr));
     // the jaw follows the envelope, ahead by the lead, and rests after the line
     LipSync::Analysis ramp;
     for (int i = 0; i < 60; ++i) ramp.open.push_back(i / 59.0f);

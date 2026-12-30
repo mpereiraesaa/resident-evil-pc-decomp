@@ -1,13 +1,20 @@
 # Return-visit copy of ROOM1150.toml: stage 6 shares its collision and cameras exactly.
-# Mansion trap room: cracked cream marble walls with brown-framed panels
-# (paintings whose canvas is the wall marble), a white and blue frieze over
-# a red velvet dado, small stone tiles, the black spiked ceiling. Doors west
-# and south. cam4 looks out over the corridor beyond the north wall (another
-# room) and keeps the original background.
+# Shotgun trap: a square shaft whose ceiling comes down (object 0). Both leaves
+# the scripts move are objects, standing 63-70 behind the walls: 1 in the west
+# door (hinge z 3960), 2 in the corridor (hinge z 8680). The [[door]]s behind
+# them are only the dark beyond, so the back panels stand well clear.
+# Camera 4 is Barry in the corridor outside, a separate set the scripts place
+# north of the room (he stands at 6900, 9600): built here as the corner of
+# corridor its picture shows, cut at z 8060 where the room's wall is.
 room = "ROOM6150"
 title = "Trap room (return)"
 seed = 2100
-backdrop = [4]
+unpainted = ["wood", "plaster.beyond", "stone", "velvet"]
+static_paint = true
+static_gain = 1.5
+vertex_headroom = true
+door_light = 1.2
+backdrop = [4]      # fixed-camera mode only; the follow camera has its own shot below
 
 [shell]
 floor = 0
@@ -15,102 +22,251 @@ ceiling = -9200     # a tall shaft: ceiling corners triangulated in camera 3
 floor_material = "tiles.floor"
 wall_material = "plaster.cream"
 ceiling_material = "coffer.iron"
-dado = 1450         # cream base with velvet insets up to the frieze (camera 2: -400..-1200)
-dado_material = "velvet"
+dado = 0
 chair_rail = false
-skirting = 120
+skirting = 0
 trim = "stone"
 cell = 600
 
 [materials]
 "plaster.cream" = { color = [0.88, 0.82, 0.68], stains = 0.4, tile = [2400, 2400] }
-"tiles.floor" = { color = [0.62, 0.58, 0.50], count = 6, grout = [0.38, 0.36, 0.32], grime = 0.3, tile = [3600, 3600] }
-"border.frieze" = { color = [0.72, 0.72, 0.70], motif = [0.26, 0.32, 0.46] }
-wood = [0.32, 0.20, 0.11]
+"tiles.floor" = { color = [0.40, 0.36, 0.29], count = 6, grout = [0.16, 0.14, 0.11], grime = 0.3, tile = [3600, 3600] }
+wood = [0.20, 0.11, 0.06]
 "coffer.iron" = { color = [0.12, 0.11, 0.10], tile = [1200, 1200] }
 stone = [0.62, 0.60, 0.54]
-velvet = [0.42, 0.08, 0.08]
 door = [0.30, 0.18, 0.10]
+"plaster.beyond" = [0.015, 0.013, 0.012]
+planks = [0.34, 0.16, 0.10]
+wallpaper = { color = [0.62, 0.64, 0.50], motif = [0.46, 0.48, 0.36], repeats = 5 }
 
 [lighting]
 ambient = [0.16, 0.15, 0.12]
+
+[[exemplar]]        # the walls above the pictures: calm, as a square of the art repeats its cracks
+material = "plaster.cream"
+texture = "servant-plaster-cream"
+tile = 4200
+side = 2100
+gain = 0.8
+[[exemplar]]        # the corridor's paper, off its back wall
+material = "wallpaper"
+camera = 4
+at = [3600, -900, 10470]
+a = [4500, -900, 10470]
+b = [3600, -1800, 10470]
+side = 900
+[[exemplar]]        # as ROOM1090's boards: the same corridor
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 3200
+side = 1600
+grout = { width = 8, color = [20, 9, 4], every = 320, boards = true, tones = 0.15 }
+gain = 0.55
+[[exemplar]]
+material = "wood"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1600
+side = 800
+gain = 0.9
 
 [[zone]]            # east, south and north walls 100-200 outside the blocks (cross-camera agreement)
 box = [1823, 1785, 7917, 7918]
 fixed_ceiling = true
 ceiling_group = "trap_ceiling"
+[[zone]]            # camera 4: the corridor outside, where Barry stands
+box = [1700, 8060, 7520, 10470]
+floor_along = "x"
+floor_material = "planks"
+wall_material = "wallpaper"
+ceiling = -4600
+ceiling_material = "plaster.beyond"
+fixed_ceiling = true
+ceiling_group = "set_ceiling"
+[[zone]]            # and on past the corner
+box = [5540, 10470, 7520, 15200]
+floor_along = "z"
+floor_material = "planks"
+wall_material = "wallpaper"
+ceiling = -4600
+ceiling_material = "plaster.beyond"
+fixed_ceiling = true
+ceiling_group = "set_ceiling"
 
-[[door]]
+[[door]]            # west, to ROOM1090: object 1 is its leaf (camera 1: the opening's inner edges)
 wall = "west"
-span = [3800, 5950]   # camera 1: frame inner edges
-top = -3420
-material = "door"
-[[door]]
+span = [3960, 5815]
+top = -3310
+frame_width = 300
+leaf_recess = 460
+material = "plaster.beyond"
+[[door]]            # south, to ROOM1160: camera 2
 wall = "south"
-span = [5300, 7700]
-top = -3200
+span = [5620, 7640]
+top = -3480
+frame_width = 130
+art = true
+art_camera = 2
+art_exclusive = true
+art_depth = -160
+art_light = true
 material = "door"
+[[door]]            # the corridor's side of the west door: object 2 is its leaf
+wall = "east"
+line = 7520
+span = [8680, 10420]
+top = -3310
+frame_width = 170
+leaf_recess = 460
+material = "plaster.beyond"
+[[door]]            # camera 4: the double doors at the corridor's end
+wall = "west"
+line = 1700
+span = [8250, 10250]
+top = -3500
+frame_width = 170
+material = "wood"
 
 [[light]]
 at = [4800, -3000, 4800]
 color = [1.0, 0.96, 0.86]
 strength = 0.65
 reach = 5000
+[[light]]           # the corridor's lamp
+at = [5900, -3700, 10300]
+color = [1.0, 0.92, 0.76]
+strength = 1.1
+reach = 6000
 
-# Frieze over the dado on every wall
-[[object]]
-kind = "wall_band"
-wall = "west"
-span = [1785, 7918]
-y = [-1750, -1450]
-material = "border.frieze"
-rail = false
-[[object]]
-kind = "wall_band"
-wall = "east"
-span = [1785, 7918]
-y = [-1750, -1450]
-material = "border.frieze"
-rail = false
-[[object]]
-kind = "wall_band"
-wall = "north"
-span = [1823, 7917]
-y = [-1750, -1450]
-material = "border.frieze"
-rail = false
-[[object]]
-kind = "wall_band"
-wall = "south"
-span = [1823, 7917]
-y = [-1750, -1450]
-material = "border.frieze"
-rail = false
-
-# The brown-framed marble panels are mouldings drawn flat on the walls in the
-# art; modelled as framed boxes 110 deep at guessed places, the art's frames
-# landed beside them (doubled frames, procedural orange wood). The walls stay
-# flat and carry the art's own mouldings.
-
-# The dado's unseen parts were flat procedural red with jagged edges against
-# the art: they tile camera 2's square of the whole dado height (cream base,
-# velvet inset, cream top), the walls a plain marble square of it.
-[[exemplar]]
-material = "velvet"
-camera = 2
-at = [7917, 0, 7300]
-a = [7917, 0, 5850]
-b = [7917, -1450, 7300]
-side = 1450
-[[exemplar]]
-material = "plaster.cream"
-camera = 2
-at = [7917, -1900, 5300]
-a = [7917, -1900, 4700]
-b = [7917, -2500, 5300]
-side = 600
-
-# Camera 0 looks down the shaft from above the spiked ceiling.
 [[hide]]
 camera = 0
 groups = ["trap_ceiling"]
+[[camera_shot]]     # Barry at the door, in profile, from down the corridor
+camera = 4
+from = [5950, -2350, 13600]
+to = [6750, -2080, 9600]
+
+[[object]]          # the west wall as painted: panels, frieze and velvet dado
+kind = "wall_band"
+wall = "west"
+line = 1823
+span = [1785, 7918]
+y = [-9000, 0]
+inset = 12
+rail = false
+material = "plaster.cream"
+art = true
+art_light = true
+art_camera = 1
+art_exclusive = true
+art_occlusion = false
+
+[[object]]          # the east wall as painted: panels, frieze and velvet dado
+kind = "wall_band"
+wall = "east"
+line = 7917
+span = [1785, 7918]
+y = [-9000, 0]
+inset = 12
+rail = false
+material = "plaster.cream"
+art = true
+art_light = true
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+
+[[object]]          # the south wall as painted: panels, frieze and velvet dado
+kind = "wall_band"
+wall = "south"
+line = 1785
+span = [1823, 5480]
+y = [-9000, 0]
+inset = 12
+rail = false
+material = "plaster.cream"
+art = true
+art_light = true
+picture = "r1150-wall-east-half"   # no camera sees this wall whole: the east wall, laid out alike
+
+art_occlusion = false
+
+[[object]]          # the south wall as painted: panels, frieze and velvet dado
+kind = "wall_band"
+wall = "south"
+line = 1785
+span = [5480, 7917]
+y = [-9000, 0]
+inset = 12
+rail = false
+material = "plaster.cream"
+art = true
+art_light = true
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+
+[[object]]          # the north wall as painted: panels, frieze and velvet dado
+kind = "wall_band"
+wall = "north"
+line = 7918
+span = [1823, 7917]
+y = [-9000, 0]
+inset = 12
+rail = false
+material = "plaster.cream"
+art = true
+art_light = true
+picture = "r1150-wall-east"   # no camera sees this wall whole: the east wall, laid out alike
+
+art_occlusion = false
+
+[[object]]          # the west wall as painted: panels, frieze and velvet dado
+kind = "wall_band"
+wall = "west"
+line = 1823
+span = [3640, 6135]
+y = [-9000, -3620]
+inset = 12
+rail = false
+material = "plaster.cream"
+art = true
+art_light = true
+art_camera = 1
+art_exclusive = true
+art_occlusion = false
+
+[[object]]          # the south wall as painted: panels, frieze and velvet dado
+kind = "wall_band"
+wall = "south"
+line = 1785
+span = [5480, 7780]
+y = [-9000, -3620]
+inset = 12
+rail = false
+material = "plaster.cream"
+art = true
+art_light = true
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+
+[[object]]          # the corridor's dark skirting
+kind = "box"
+box = [1700, 10410, 5540, 10470]
+top = -340
+bottom = 0
+material = "wood"
+
+[[object]]          # the corridor's dark skirting
+kind = "box"
+box = [5480, 10470, 5540, 15200]
+top = -340
+bottom = 0
+material = "wood"
+
+[[object]]          # the corridor's dark skirting
+kind = "box"
+box = [7460, 10590, 7520, 15200]
+top = -340
+bottom = 0
+material = "wood"

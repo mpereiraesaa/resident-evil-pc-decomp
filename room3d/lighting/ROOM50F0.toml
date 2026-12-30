@@ -4,6 +4,7 @@
 # reading lights are off.
 inherit = "_MANSION"
 source = "ROOM50F0"
+lamp_gain = 2.2
 ambient = [0.121, 0.061, 0.013]
 exposure = 1.8
 fog = [0.000001, 0.032, 0.018, 0.008, 0.0]

@@ -1,3 +1,10 @@
-# Art room: authored fixture/window sources from its room reading.
+# Art room: authored fixture/window sources from its room reading. Spotlights
+# on the pictures, the blue walls and the marble readable between them
+# (cams 0 and 2); lit by the lamps alone the walls were black in the 3D view.
 inherit = "_MANSION"
 source = "ROOM1070"
+ambient = [0.040, 0.052, 0.082]
+exposure = 1.6
+lamp_gain = 7.0
+tint = [0.92, 0.97, 1.0]   # the cans are cool white
+fog = [0.000002, 0.020, 0.027, 0.042, 0.012]

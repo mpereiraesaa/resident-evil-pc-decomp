@@ -17,7 +17,7 @@
 # into five regions, each painted by the camera that sees it best (cams 0,
 # 1, 3 and 4 alternated there in blocks; cam2 sees them too edge-on). Approximate: the roots are
 # painted on the ceiling plane (they hang a little below it in the art),
-# the hood is two stepped boxes, the corridor's ceiling (cam7 never shows
+# the corridor's ceiling (cam7 never shows
 # it) and the passage beyond door 003; the floor regions meet with a
 # step of light where two cameras' exposures differ.
 room = "ROOM40C0"
@@ -27,8 +27,8 @@ seed = 4120
 # gh-coffer (new texgen family: pale grey-beige raised-and-fielded panels on
 # a 975 pitch, laid out from cam 0's north wall rectified frontally), the
 # floor the guardhouse boards (gh-floor), the rug a picture generated from
-# the art's layout (gh-rug-40c0: every camera sees it too obliquely to
-# rectify), the 003 corridor (cam 7) on the vine boards and grey planks of
+# the art's layout (plant-rug-40c0: every camera sees it too
+# obliquely to rectify), the 003 corridor (cam 7) on the vine boards and grey planks of
 # ROOM4080's passage (gh-vine, gh-greyfloor).
 static_paint = true
 static_gain = 1.8
@@ -76,9 +76,9 @@ tile = 800
 gain = 1.4
 [[exemplar]]        # its hood and chimney breast: grey-brown fieldstone (cams 0, 6)
 material = "stone.chimney"
-texture = "watergate-rubble"
-tile = 750
-gain = 1.5
+texture = "plant-chimney-40c0"
+tile = 1100
+gain = 0.62
 [[exemplar]]        # Plant 42's roots: near-black brown, a woody grain (cams 0, 2, 5)
 material = "iron.root"
 texture = "golden-walnut"
@@ -178,28 +178,26 @@ frame = "wood"
 art_picture = "door-walnut-4p-v4-dark"
 frame_depth = 160
 
-[[object]]          # fireplace (block 2): front z 18162, shelf top -2550
+[[object]]          # fireplace (block 2): front z 18162, shelf top -2550, a round arch (cams 0, 6)
 kind = "fireplace"
-wall = "north"
-span = [9300, 12300]
-depth = 1152
+style = "arched"
+box = [9300, 18162, 12300, 19314]
+front = "south"
+surround = [9780, 11820]
+surround_top = -2250
+opening = [10130, 11450]
+spring = -1390
+crown = -2050
+recess = 500
 mantel = -2400
-opening = [1320, 2050]
-firebox = { depth = 500 }
-[[object]]          # stone hood narrowing from the mantel to the chimney
-kind = "box"
-box = [9450, 18450, 12200, 19314]
-top = -3200
-bottom = -2550
+shelf = 150
+material = "stone"
+marble = "stone"
+[[object]]          # stone hood sweeping in from the mantel to the chimney
+kind = "taper"
+levels = [[-2550, 9400, 18300, 12200, 19314], [-2800, 9560, 18420, 12110, 19314], [-3150, 9740, 18550, 12050, 19314], [-3700, 9950, 18700, 12000, 19314]]
 material = "stone.chimney"
-omit = ["north"]
-[[object]]
-kind = "box"
-box = [9750, 18600, 12100, 19314]
-top = -3700
-bottom = -3200
-material = "stone.chimney"
-omit = ["north"]
+omit = ["north", "bottom", "top"]
 [[object]]          # chimney breast up to the ceiling
 kind = "box"
 box = [9950, 18700, 12000, 19314]
@@ -306,7 +304,7 @@ picture = "gh-plate-003"
 [[object]]
 kind = "rug"
 box = [6150, 6150, 15700, 15700]
-picture = "gh-rug-40c0"
+picture = "plant-rug-40c0"
 
 [[light]]
 at = [10000, -6500, 10000]

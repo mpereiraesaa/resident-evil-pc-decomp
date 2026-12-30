@@ -241,7 +241,7 @@ def zones(state):
 
 
 def inventory(state):
-    raw = bytes.fromhex(state.get('items', ''))
+    raw = bytes.fromhex(state.get('items', ''))[:16 if state['player']['id'] & 3 == 1 else 12]    # Jill 8 slots, others 6
     return [(ITEMS.get(raw[i], hex(raw[i])), raw[i + 1]) for i in range(0, len(raw), 2) if raw[i]]
 
 
@@ -427,6 +427,17 @@ def go(x, z, **options):
     return walk(lambda grid: [c for c in [grid.nearest_free(grid.of(x, z), 6)] if c], **options)
 
 
+def settle_player():
+    """Wait until she stands still; returns the state."""
+    state = read_state()
+    for _ in range(12):
+        before = state['player']
+        state = send(['wait 15'])
+        if all(state['player'][k] == before[k] for k in 'xyz'):
+            break
+    return state
+
+
 def step(slot=None):
     """Take the short steps of a door-turn zone (kind 5): stand square before them, press the action key."""
     state = read_state()
@@ -443,9 +454,9 @@ def step(slot=None):
     z = min(max(p['z'], z0 + 500), z1 - 500) if z is None else z
     for reach in (60, 30):
         send([f'walk {x:.0f} {z:.0f} {reach} 0', f'face {heading}', 'press 4000 4', 'wait 50'])
-        state = read_state()
+        state = settle_player()             # judged too early, the second press climbs straight back
         q = state['player']
-        if math.hypot(q['x'] - x, q['z'] - z) > 900:
+        if math.hypot(q['x'] - x, q['z'] - z) > 900 or abs(q['y'] - p['y']) > 300:
             break
         x += 60 if heading == 0 else -60 if heading == 2048 else 0
         z += 60 if heading == 3072 else -60 if heading == 1024 else 0
@@ -652,8 +663,12 @@ def item(name, action='use', other=None):
             answer(True)                    # herbs are mixed after a question
     if action == 'examine':
         return read_state()              # stays open: the model can be turned
-    if not read_state()['inroom']:
-        send(['raw 800 3', 'wait 45'])
+    # A key item closes the menu itself, slowly: a press then would open it again.
+    for _ in range(10):
+        if read_state()['inroom']:
+            return read_state()
+        send(['wait 12'])
+    send(['raw 800 3', 'wait 45'])
     return read_state()
 
 
@@ -681,7 +696,7 @@ def box(*wants):
             mine, theirs = carried.index(name), stored.index('')
         else:
             mine, theirs = len(carried), stored.index(name)
-            if mine > 7:
+            if mine > (7 if state['player']['id'] & 3 == 1 else 5):
                 raise SystemExit(f'No room for {name}')
         if not move_cursor(mine):
             raise SystemExit('The inventory cursor did not get there')
@@ -738,7 +753,7 @@ def shot(name):
     print(target)
 
 
-SEAMS = {frozenset(q) for q in (('106', '203'), ('10B', '207'), ('606', '703'), ('60B', '707'))}
+SEAMS = {frozenset(q) for q in (('106', '203'), ('10B', '207'), ('606', '703'), ('60B', '707'), ('101', '201'), ('601', '701'), ('503', '505'))}
 
 
 def room_of(state):
@@ -798,30 +813,38 @@ def route(goal, slot=97, floor=0, tries=4):
                 if room_of(state) != here and state['control']:
                     break
             print(f"  {here} -> {room_of(state)} health {state['player']['health']}", flush=True)
-            if room_of(state) == here:
-                return state
+            if room_of(state) == here:              # not a ride: only a scene ever goes this way
+                shut.add((here, nxt))
             continue
-        send([f'save {slot}'])
+        while send([f'save {slot}'])['result'] == 'no-control':     # a scene is on: an old save must not be loaded
+            send(['talk 600', 'wait 15'])
         before, best = state['player']['health'], None
         for attempt in range(tries):
             if attempt:
                 resume(slot)
             if seam:
-                state = stairs('up' if nxt[0] in '27' else 'down')
-                send(['wait 20'])                   # the flight goes on in the next room
-                state = stairs('up' if nxt[0] in '27' else 'down')
+                for _ in range(5):                  # the flight goes on in the next room, or back over the seam
+                    state = stairs('up' if nxt[0] in '27' or nxt == '503' else 'down')
+                    if state['result'] != 'room' and room_of(state) == nxt:
+                        break
+                    send(['wait 20'])
             else:
-                state = use(live['slot'])
+                for _ in range(3):                  # she may coast past the spot: press again
+                    state = use(live['slot'])
+                    if room_of(state) != here or state['message'] or not state['inroom']:
+                        break
                 if room_of(state) == here and state['player']['health'] > 0:       # a lock that has just been opened
                     answer(True)
-                    send(['talk 60'])
-                    if send(['wait 60'])['message']:            # a key with no more use: discard it
-                        answer(True)
-                    for _ in range(4):
-                        if send(['wait 30'])['inroom']:
+                    for _ in range(8):              # a key with no more use: discard it, then close the bag
+                        state = send(['wait 40'])
+                        if state['message']:
+                            answer(True)
+                        elif not state['inroom']:
+                            send(['raw 800 3', 'wait 30'])
+                        else:
                             break
-                        send(['raw 40 3', 'wait 30'])
-                    state = use(live['slot'])
+                    if room_of(read_state()) == here:
+                        state = use(live['slot'])
             state = send(['wait 25'])
             for _ in range(6):                      # a scene on arrival plays to its end
                 if state['control'] and not state['message']:
@@ -829,10 +852,10 @@ def route(goal, slot=97, floor=0, tries=4):
                 state = send(['talk 600', 'wait 15'])
             got = state['player']['health'] if room_of(state) != here else -1    # a room further is fine: plan again
             print(f"  {here} -> {room_of(state)} health {state['player']['health']}", flush=True)
-            if got > (best or 0):
+            if got > (best or 0) and send([f'save {slot + 1}'])['result'] != 'no-control':
                 best = got
-                send([f'save {slot + 1}'])
             if got >= before - floor:
+                best = got
                 break
         if best is None:
             resume(slot)
@@ -871,8 +894,11 @@ def push(index, moves, near=150):
             if left <= near:
                 break
             before = left
-            send([f'press 1 {60 if left > 1500 else 24 if left > 300 else 18}'])
+            send([f'press 1 {60 if left > 1500 else 30 if left > 400 else 20}'])
             still = still + 1 if way * (want - where()[2][axis]) >= before else 0
+            if still == 2:                          # let go and lean on it afresh
+                send(['press 4 14', f"walk {spot['x']:.0f} {spot['z']:.0f} 60 0",
+                      f"face {(0 if way > 0 else 2048) if axis == 'x' else (3072 if way > 0 else 1024)}"])
         state, o, at = where()
         print(f"object {index} at ({at['x']},{at['z']})")
     return read_state()

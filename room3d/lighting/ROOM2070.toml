@@ -1,3 +1,4 @@
 # One physical light rig shared with ROOM10B0.
 inherit = "ROOM10B0"
 shift_y = 6500
+lamp_gain = 1.3

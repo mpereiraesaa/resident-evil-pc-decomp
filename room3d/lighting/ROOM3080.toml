@@ -2,6 +2,7 @@
 # stone; bright local pools with dark corridor intervals (HD RC3080..5).
 inherit = "_MANSION"
 source = "ROOM3080"
+lamp_gain = 1.9
 ambient = [0.035, 0.040, 0.025]
 exposure = 1.55
 fog = [0.000001, 0.030, 0.035, 0.018, 0.0]

@@ -67,6 +67,15 @@ template <typename T> bool Read(FILE* f, T* out, size_t n = 1)
     return fread(out, sizeof(T), n, f) == n;
 }
 
+// The cutscene models of Barry, Rebecca and Wesker: the regular model byte for
+// byte (mesh, skeleton, texture) with other animations, so its joints only
+// start elsewhere in the file. The dying Barry (em102a) has a body of its own.
+struct Double { const char* stem; const char* model; unsigned int tableOffset; };
+const Double kDoubles[] = {
+    { "em102b", "em1022", 0x12558 }, { "em102d", "em1022", 0x11acc },
+    { "em102c", "em1023", 0x14170 }, { "em102e", "em1024", 0x12914 },
+};
+
 // Validate the whole file before keeping anything (a corrupt or mismatched
 // file leaves the original rigid model in place).
 int LoadAsset(const std::string& stem)
@@ -74,6 +83,18 @@ int LoadAsset(const std::string& stem)
     auto known = g_assetByStem.find(stem);
     if (known != g_assetByStem.end()) return known->second;
     g_assetByStem[stem] = -1;
+    for (const Double& d : kDoubles) {
+        if (stem != d.stem) continue;
+        const int model = LoadAsset(d.model);
+        if (model < 0) return -1;
+        Asset twin = g_assets[model];
+        twin.tableOffset = d.tableOffset;
+        twin.seen = 0;
+        twin.group = 0;
+        for (Submesh& sm : twin.submeshes) { sm.handle = 0; sm.failed = false; }
+        g_assets.push_back(std::move(twin));
+        return g_assetByStem[stem] = (int)g_assets.size() - 1;
+    }
     char path[1024];
     if (snprintf(path, sizeof(path), "%s/%s.r1skin", getenv("RE1_HD_MODELS_DIR"), stem.c_str()) >= (int)sizeof(path))
         return -1;

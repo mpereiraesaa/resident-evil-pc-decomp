@@ -23,8 +23,13 @@ comparison. This is a room renderer, not a screen-darkening filter.
    blockers, independently of camera cutaways. Animated TMDs receive the same
    sources/occlusion and cast soft, moving capsule shadows.
 4. **Contact shading.** Six short hemisphere rays bake ambient occlusion at
-   welded mesh corners. Only the ambient term uses it. Direct light retains
-   its own visibility. Curved surfaces share area-weighted normals across a
+   welded mesh corners, for the ambient term (and a little of the direct
+   light, `ContactShade`). Walls are few large polygons, so the shading one
+   sees in corners, on stair risers and under furniture comes from the frame's
+   depth instead: `mfOcclusion` in `ModernFogShader.h`, 20 samples a pixel over
+   about two thirds of a metre, applied before the haze and not to glowing
+   surfaces. It runs in the deferred fog pass, in every lit room, with or
+   without haze. `RE1_TEST_NO_OCCLUSION=1` turns it off for comparison. Curved surfaces share area-weighted normals across a
    45-degree crease; hard architectural edges stay hard.
 5. **Restrained atmosphere.** Bounded, multi-frequency fixture flicker runs on
    the simulation clock. Shadowed single-scattering haze, occluded source glow,
@@ -219,6 +224,15 @@ the rejection. It keeps legacy rendering for that room. A source must be placed
 in air, not inside opaque fixture hardware; lit glass/glow geometry does not
 block the static atlas. Opaque room/furniture geometry does.
 
+### Lamp gain
+
+Open rooms and the follow camera need more light than the fixed cameras did.
+`lamp_gain G` in a rig multiplies the strength of its lamps; `lamp_gain_from N G`
+does so from light N on, for the second half of a joined room pair. The profile
+key is `lamp_gain`. `python3 tools/room_light.py` lists, applies and tries gains on
+installed rooms without a bake; positions and shadows stay. A game built before
+this line existed rejects such a rig, so install the new executable with it.
+
 ## Validation and shader caches
 
 ```
@@ -288,3 +302,24 @@ its summed legacy source strength when its arm count differs. The default
 `"legacy"` retains existing rigs. ROOM1080 uses this mode for its three
 five-candle chandeliers; its six table lamps and eight windows remain separate
 visible sources. This option changes lighting only, never the room model.
+
+A lamp's own body: a globe's bracket and back plate, a hand's breadth from the
+light, fill its view and used to throw hard black bars up the wall.
+`ModernLight::dropLampBodies` keeps out of the baked shadows every triangle that
+lies wholly within 450 units of a source and is not wall, floor or ceiling. A
+larger fitting can be named `*.lamp` instead (`metal = "brass.lamp"`,
+`wax = "paper.lamp"` on a `[[sconce]]`): that material never casts. After a
+change to the baker, `python3 tools/room_light.py relight [ROOM ...]` bakes the
+installed and the authored rooms again without rebuilding them.
+
+Static shadows are read from 128-square cube faces through a 3x3 quadratic
+B-spline of depth comparisons (`mlVisibilitySurface`): 2x2 left the grid visible
+as saw-teeth on raked trim. It costs about 2 ms a frame more in the main hall at
+1080p (6.3 to 8.5 ms, `RE1_GPU_PROFILE=1`) and lets the hall's upstairs sconces
+cast shadows.
+
+Characters and props are sampled with anisotropic filtering and mips under the
+modern lighting; `RE1_MODEL_SAMPLING=point` compares with the original nearest
+sampling, which the classic view keeps. Effect sprites (smoke, spit, splashes)
+are enlarged four times through a smooth filter on a worker thread and swapped in
+a frame or two after the room opens (`SpriteSmooth.h`, `EffectSheets_Update`); `RE1_MODERN_FX=0` keeps the original pixels.

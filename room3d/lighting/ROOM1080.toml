@@ -3,6 +3,7 @@
 # Warm readable wallpaper and inlaid stone, with cool residual window light.
 inherit = "_CORRIDOR"
 source = "ROOM1080"
+lamp_gain = 2.0
 chandelier_sources = "geometry"
 ambient = [0.100, 0.085, 0.070]
 exposure = 1.50

@@ -21,6 +21,8 @@
 // for the table dumps).
 #include "../Globals.h"
 #include "ModernAim.h"
+#include "RoomCluster.h"
+#include "ModernStairs.h"
 #include "ModernFxEffects.h"
 #include "SpriteRenderer.h"
 #include "Entities.h"
@@ -50,6 +52,7 @@ extern const unsigned char g_RoomEffectSpriteTable[7 * 32 * 4]; // EffectSprites
 extern unsigned int g_entity_bkp;          // EntityCommon.cpp 0x00be0df4
 extern int  ProjectEffectSprite(SVECTOR* world, int* outxy);   // GteMatrix.cpp 0x0040aa50
 extern int  is_entity_in_switch_zone(VECTOR* position, void* zoneData); // Room.cpp 0x00462d90
+extern bool ModernCamera_Active(void);                                  // ModernCamera.cpp
 extern unsigned char apply_weapon_damage(unsigned int weapon_id);       // WeaponDamage.cpp 0x0043c020
 extern unsigned char weapon_autoaim_check(void);                        // PlayerAnimations.cpp 0x0045a4b0
 extern void FUN_0047cf80(int param1, unsigned int param2, unsigned int param3,
@@ -653,6 +656,16 @@ static unsigned short effect_probe_ground(SVECTOR* pos, SVECTOR* offset, unsigne
     return flags;
 }
 
+// Port addition: the original pins floor effects to height 0. In rooms joined
+// by a stair the floor under an enemy is a step, or the other storey's.
+static short effect_floor_height(const SVECTOR& at)
+{
+    if (!RoomCluster_Active()) return 0;
+    int step;
+    if (ModernStairs_FloorAt(at.x, at.z, at.y, 1500, &step)) return (short)step;
+    return RoomCluster_OtherFloor(at.y, 0) ? at.y : 0;
+}
+
 // ============================================================================
 // effect_ground_splat (0x0040e770)
 // Land on the ground: jump to the splash frame (vramInfo + 0x14), zero the
@@ -718,12 +731,14 @@ static bool effect_distance_to_entity(short x, short z, Entity* ent)
 // player with a clear line of sight, damage the player; the stage-2 room-0xc
 // shark gets the same test with a grace radius. Returns 1 when either was hit.
 // ============================================================================
-static int effect_projectile_hit_check(int range, short x, short z)
+static int effect_projectile_hit_check(int range, short x, short y, short z)
 {
     PlayerEntity* pPVar = NULL;
     g_playerDisplacement = range;
 
-    if (effect_distance_to_player(x, z, &g_playerEntity)) {
+    // Port addition: a splash does not reach through a floor.
+    if (!RoomCluster_OtherFloor(y, g_playerEntity.scaMatrixData.localMatrix.t[1]) &&
+        effect_distance_to_player(x, z, &g_playerEntity)) {
         pPVar = &g_playerEntity;
     }
 
@@ -783,6 +798,16 @@ static int effect_projectile_hit_check(int range, short x, short z)
         }
     }
     return 0;
+}
+
+// Port addition: whether the mirror pass draws. It belongs to the fixed
+// cameras: it reflects the room's own camera and reinstates that one when done,
+// so under the follow camera everything after it - the player included - was
+// drawn from the wrong place. The reflection itself would stand behind the 3D
+// room's opaque wall.
+bool mirror_pass_drawn(void)
+{
+    return (g_main_state_flags & MSF_MIRROR_ENABLE) != 0 && !ModernCamera_Active();
 }
 
 // ============================================================================
@@ -1358,7 +1383,7 @@ static void effect_behavior_drop_splat(void)
         effect_ground_splat();
     }
 
-    if (effect_projectile_hit_check(600, eff->posX, eff->posZ) != 0) {
+    if (effect_projectile_hit_check(600, eff->posX, eff->posY, eff->posZ) != 0) {
         effect_ground_splat();
     }
 }
@@ -2229,7 +2254,7 @@ static void effect_behavior_splash_timer(void)
             AH_USHORT(eff, 10) |= 0x4007;
         }
         if (g_playerEntity.animationId == 1) {
-            if (effect_projectile_hit_check(900, eff->posX, eff->posZ) != 0) {
+            if (effect_projectile_hit_check(900, eff->posX, eff->posY, eff->posZ) != 0) {
                 effect_ground_splat();
                 return;
             }
@@ -2840,7 +2865,7 @@ void EffectActor_UpdateAndRender(void)
         g_svecScratch.y = (short)((short)eff->spriteOffsetY + (short)g_playerPosScratch.y);
         g_svecScratch.z = (short)((short)eff->spriteOffsetZ + (short)g_playerPosScratch.z);
 
-        if ((eff->animHeader[10] & 4) != 0) g_svecScratch.y = 0;
+        if ((eff->animHeader[10] & 4) != 0) g_svecScratch.y = effect_floor_height(g_svecScratch);
         if ((eff->animHeader[10] & 8) != 0) g_svecScratch.y = (short)g_playerEntity.posY;
 
         eff->posX = g_svecScratch.x;
@@ -2850,6 +2875,15 @@ void EffectActor_UpdateAndRender(void)
         local_10.x = (int)g_svecScratch.x;
         local_10.y = (int)g_svecScratch.y;
         local_10.z = (int)g_svecScratch.z;
+
+        // Port addition: drawn where its wall is now; posX/Z keep the script's place.
+        {
+            int dx, dz;
+            ModernFxEffects_RoomShift(g_activeEffectIndex, local_10.x, local_10.z, &dx, &dz);
+            local_10.x += dx; local_10.z += dz;
+            g_svecScratch.x = (short)local_10.x;
+            g_svecScratch.z = (short)local_10.z;
+        }
 
         GetMatrixTranslation(&g_RoomCameraData);
         SetGlobalScaledRotationMatrix(&g_RoomCameraData);
@@ -2971,7 +3005,7 @@ void update_2d_effects(void)
                 EffectActor_UpdateAndRender();
                 ModernFxEffects_SetUpdating(-1);
 
-                if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
+                if (mirror_pass_drawn()) {
                     int* camera = (int*)((char*)g_RdtPointer + 0x9c
                                          + (int)g_roomCameraId * 0x2c);
                     FlipSprite(camera, &tempMatrix,
@@ -3003,7 +3037,7 @@ void update_2d_effects(void)
             EffectActor_UpdateAndRender();
             ModernFxEffects_SetUpdating(-1);
 
-            if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
+            if (mirror_pass_drawn()) {
                 int* camera = (int*)((char*)g_RdtPointer + 0x9c
                                      + (int)g_roomCameraId * 0x2c);
                 FlipSprite(camera, &tempMatrix,

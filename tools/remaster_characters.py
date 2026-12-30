@@ -52,6 +52,7 @@ CAST = {
     "forest":         ("EM1026.EMD", "42", None, None, None),
     "richard":        ("EM1027.EMD", "43", None, None, None),
     "enrico":         ("EM1028.EMD", "44", None, None, None),
+    "barry-dying":    ("EM102A.EMD", "46", None, None, None),
     "zombie":         ("Em1000.emd", "4", None, None, None),
     "zombie-naked":   ("Em1001.emd", "5", None, None, None),
     "zombie-green":   ("Em1011.emd", "21", None, None, None),
@@ -59,6 +60,11 @@ CAST = {
     "zombie-naked-j": ("EM1101.EMD", "j:5", None, None, None),
     "zombie-green-j": ("EM1111.EMD", "j:21", None, None, None),
 }
+
+
+# the speaking cast: sculpt_chris.CHARACTERS has their mouths and eyes
+FACES = {"char10", "char11", "char12", "char13", "em1020", "em1021", "em1022", "em1023", "em1024",
+         "em1027", "em1028", "em102a"}
 
 
 def stem_of(name):
@@ -142,12 +148,12 @@ def main():
                 d / "shape.log")
         source = shaped if shaped.exists() and materials else gameready
         sculpted = d / "sculpt" / f"{st}.r1skin"
-        if "sculpt" in args.stages and ref and (args.force or not sculpted.exists()):
+        if "sculpt" in args.stages and st in FACES and (args.force or not sculpted.exists()):
             (d / "sculpt").mkdir(exist_ok=True)
             extra = []
             if st == "char10" and (work / "export-weapons").exists():
                 extra = ["--weapon-export", work / "export-weapons"]
-            run(software("sculpt_chris.py", "--emd", emd_path, "--gameready", source, "--reference", glb,
+            run(software("sculpt_chris.py", "--emd", emd_path, "--gameready", source, *(["--reference", glb] if ref else []),
                          "--export-dir", work / "export", "--pages", ROOT / "mods/latino", "--out", d / "sculpt", *extra),
                 d / "sculpt.log")
         if "install" in args.stages:

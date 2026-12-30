@@ -29,6 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_handmade import (  # noqa: E402
     Mesh,
     balustrade,
+    sloped_bar,
+    stair_rail,
     compare_sheet,
     cross,
     door,
@@ -45,6 +47,7 @@ from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
 import room3d_details as details  # noqa: E402
 import room3d_images as images  # noqa: E402
+from texture_library import load as load_picture, texture_library  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDES = {"west": (1, 0, 0), "east": (-1, 0, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
@@ -2375,7 +2378,8 @@ class Builder:
                 # Two opal globes on bowed brass arms from a turned rosette (the
                 # hall's gallery lamps; room3d_details).
                 details.emit_twin_globe_lamp(mesh, (x, y, z), (float(dx), float(dz)), self.use,
-                                             glass=s.get("glass", "glow"), scale=s.get("scale", 1.0))
+                                             glass=s.get("glass", "glow"), metal=s.get("metal", "brass"),
+                                             scale=s.get("scale", 1.0))
                 continue
             if s.get("style") == "bare_candles":
                 # Original tiger-alcove fixture: bare wax candles, no shade.
@@ -2400,6 +2404,9 @@ class Builder:
                                 rings=8, segments=16, stretch=1.5, precision=2)
                 continue
             candles = s.get("candles", 3)
+            # "brass.lamp" and "paper.lamp": a material named *.lamp casts no
+            # shadow of its own lamp on the wall behind it (Room3D.cpp).
+            brass, wax = self.use(s.get("metal", "brass")), self.use(s.get("wax", "paper"))
             # Brass backplate on the wall, an arm from it to each candle cup
             # (the arms connect: a cup never floats), a candle in each cup
             # and a turned tulip glass shade over it, all closed.
@@ -2415,7 +2422,7 @@ class Builder:
                 mesh.tube(hub, elbow, 22, brass, segments=6)
                 mesh.tube(elbow, (ax, cup_y + 10, az), 22, brass, segments=6)
                 mesh.lathe(ax, az, [(28, cup_y + 40), (70, cup_y - 10), (70, cup_y - 40), (20, cup_y - 40)], brass, segments=10)
-                mesh.cylinder(ax, az, 22, cup_y - 180, cup_y - 40, self.use("paper"), segments=8)
+                mesh.cylinder(ax, az, 22, cup_y - 180, cup_y - 40, wax, segments=8)
                 mesh.lathe(ax, az, [(40, cup_y - 60), (95, cup_y - 130), (105, cup_y - 220), (80, cup_y - 300), (55, cup_y - 320)],
                            glow, segments=10)
         for lamp in self.items("wall_lamp"):
@@ -2801,6 +2808,99 @@ class Builder:
                            style=rail.get("baluster"))
             mesh.set_group(None)
 
+    def _flight(self, st):
+        """A flight along its climb: (foot, head, base, top, steps), the first
+        two on the axis it climbs."""
+        lo, hi = st["z"] if st.get("direction", "north") in ("north", "south") else st["x"]
+        foot, head = (lo, hi) if st.get("direction", "north") in ("north", "east") else (hi, lo)
+        return foot, head, st.get("base", self.floor), st["top"], st.get("steps", 20)
+
+    def _next_flight(self, st, side, up=True):
+        """The flight that carries on from this one's head (or, not `up`, ends
+        at its foot) with a rail on the same side: one flight built in pieces."""
+        across = "x" if st.get("direction", "north") in ("north", "south") else "z"
+        foot, head, base, top, _ = self._flight(st)
+        for other in self.items("stair"):
+            if other is st or other.get("direction", "north") != st.get("direction", "north") or other[across] != st[across]:
+                continue
+            ofoot, ohead, obase, otop, _ = self._flight(other)
+            meets = (abs(ofoot - head) < 2 and abs(obase - top) < 2) if up else (abs(ohead - foot) < 2 and abs(otop - base) < 2)
+            if meets:
+                for rail in other.get("rails", []):
+                    if rail["side"] == side:
+                        return other, rail
+        return None
+
+    def _tread_dress(self, st, s0, s1, t, b):
+        """What makes a step read as one: `nosing`, the tread's lip that far
+        over its riser, and `rod`, the brass bar holding the carpet in the
+        corner between riser and tread (in that material)."""
+        direction, runner = st.get("direction", "north"), st.get("runner")
+        north_south = direction in ("north", "south")
+        a, c = st["x"] if north_south else st["z"]
+        front, out = (s0, -1) if direction in ("north", "east") else (s1, 1)
+
+        def bar(near, far, top, bottom, lo, hi, material):
+            u0, u1 = sorted((front + out * near, front + out * far))
+            if north_south:
+                self.mesh.box((lo, top, u0), (hi, bottom, u1), material)
+            else:
+                self.mesh.box((u0, top, lo), (u1, bottom, hi), material)
+        lip = st.get("nosing")
+        if lip:
+            tread = self.use(st.get("tread_material", "stone"))
+            spans = [(a, c, tread)] if not runner else [
+                (a, runner[0], tread), (runner[0], runner[1], self.use(st.get("runner_material", "runner"))), (runner[1], c, tread)]
+            for lo, hi, material in spans:
+                bar(0, lip, t, t + 45, lo, hi, material)
+        if st.get("rod"):
+            lo, hi = (runner[0] - 60, runner[1] + 60) if runner else (a + 200, c - 200)
+            bar(2, 24, b - 34, b - 12, lo, hi, self.use(st["rod"]))
+
+    def _stair_rail(self, st, rail):
+        """A rail along one side of a flight (south/north side of an east/west
+        one, west/east side of a north/south one), on the line of the noses
+        from newel to newel; flights that run on carry one rail."""
+        side = rail["side"]
+        if self._next_flight(st, side, up=False):
+            return                                    # part of the rail that starts lower down
+        chain = [(st, rail)]
+        while self._next_flight(chain[-1][0], side):
+            chain.append(self._next_flight(chain[-1][0], side))
+        foot, head, base, _, _ = self._flight(st)
+        way = 1 if head > foot else -1
+        last_foot, last_head, _, top, _ = self._flight(chain[-1][0])
+        noses = []
+        for flight, _ in chain:
+            f, h, b, t, n = self._flight(flight)
+            run, rise = (h - f) / n, (b - t) / n
+            noses += [(f, b - rise), (h - run, t)]
+        start = foot + way * rail.get("foot", 60)
+        end = last_head - way * chain[-1][1].get("head", 60)
+        (s0, y0), (s1, y1) = noses[0], noses[1]
+        slope = (y1 - y0) / (s1 - s0) if s1 != s0 else 0.0
+        line = [(start, y0 + (start - s0) * slope)]
+        for s, y in noses:
+            if (s - line[-1][0]) * way > 1 and (end - s) * way > 1:
+                line.append((s, y))
+        line.append((end, top))
+        inset = rail.get("inset", 60)
+        if st.get("direction", "north") in ("east", "west"):
+            across = st["z"][0] + inset if side == "south" else st["z"][1] - inset
+            line = [(s, y, across) for s, y in line]
+        else:
+            across = st["x"][0] + inset if side == "west" else st["x"][1] - inset
+            line = [(across, y, s) for s, y in line]
+        rise = (st.get("base", self.floor) - st["top"]) / st.get("steps", 20)
+        board = st.get("string") and st.get("direction", "north") in ("east", "west", "north", "south")
+        stair_rail(self.mesh, line, rail.get("height", 950), self.use(rail.get("material", "wood")),
+                   newels=(rail.get("newels", (True, True))[0], chain[-1][1].get("newels", (True, True))[1]),
+                   feet=(base, top), spacing=rail.get("spacing", 320), style=rail.get("baluster"),
+                   # a flight with string boards of its own: the rail stands on the board
+                   string=None if board else rise + 140,
+                   clear=max(20, st.get("string_height", 250) - rise) if board else 60,
+                   string_material=self.use(rail["string_material"]) if "string_material" in rail else None)
+
     def stairs(self):
         mesh, floor = self.mesh, self.floor
         for st in self.items("stair"):
@@ -2841,6 +2941,7 @@ class Builder:
                 # bottom step shows its front below its riser and the top step
                 # its back, each from the tread's underside down.
                 first, last = i == 0, i == steps - 1
+                self._tread_dress(st, s0, s1, t, b)
                 if direction in ("north", "south"):
                     spans = [(x0, x1, tread_mat)] if not runner else [(x0, runner[0], tread_mat), (runner[0], runner[1], runner_mat), (runner[1], x1, tread_mat)]
                     for a, c, m in spans:
@@ -2895,22 +2996,8 @@ class Builder:
                             wall_rect(mesh, "north", z0, s0, s0 + run, base, t, under)
                         else:
                             wall_rect(mesh, "south", z1, s0, s0 + run, base, t, under)
-            # Open-string rail along one side of a flight (south/north side of
-            # an east/west flight, west/east side of a north/south one).
             for rail in st.get("rails", []):
-                side = rail["side"]
-                inset = rail.get("inset", 60)
-                if direction in ("east", "west"):
-                    zr = z0 + inset if side == "south" else z1 - inset
-                    foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
-                    start, end = (foot_x, base, zr), (head_x, top, zr)
-                else:
-                    xr = x0 + inset if side == "west" else x1 - inset
-                    foot_z, head_z = (z0 + 60, z1 - 60) if direction == "north" else (z1 - 60, z0 + 60)
-                    start, end = (xr, base, foot_z), (xr, top, head_z)
-                balustrade(mesh, start, end, height=rail.get("height", 950),
-                           newels=tuple(rail.get("newels", (True, True))), material=self.use(rail.get("material", "wood")),
-                           style=rail.get("baluster"))
+                self._stair_rail(st, rail)
             # Sloped string boards and soffit for open east/west flights.
             thick = st.get("string_thickness")
             if thick is not None and (isinstance(thick, bool) or not isinstance(thick, (int, float))
@@ -3283,6 +3370,12 @@ class Builder:
                     top_b, bottom_b = o["y_to"]
                     wall_quad(mesh, side, line + (d[0] + d[2]) * inset, a, b, (bottom, top), (bottom_b, top_b),
                               self.use(o.get("material", "panel")))
+                    if o.get("rail"):
+                        # the moulded cap climbing with the band: a deep bead under a wider lip
+                        for out, lift, deep in ((45, 0, 90), (70, 25, 45)):
+                            w = line + (d[0] + d[2]) * out / 2
+                            ends = [(w, y, s) if side in ("west", "east") else (s, y, w) for s, y in ((a, top), (b, top_b))]
+                            sloped_bar(mesh, ends[0], ends[1], out / 2, lift, deep, self.use(o.get("rail_material", "wood")))
                     continue
                 material = self.use(o.get("material", "panel"))
                 if self.reading.get("static_paint") and o.get("art"):
@@ -3490,6 +3583,26 @@ class Builder:
                         mesh.tube((ax, ceiling + 100, az), (bx, ceiling + 100, bz), 30, glow, segments=16)
                 else:
                     mesh.box((x - half, ceiling, z - 60), (x + half, ceiling + 60, z + 60), self.use("glow"), omit=("top",))
+            elif kind == "taper":
+                # A body that narrows in height (a chimney's hood): its plan
+                # [x0, z0, x1, z1] at each of its `levels` [y, x0, z0, x1, z1],
+                # joined by flat faces. `omit` names the sides on a wall.
+                levels = sorted(([float(v) for v in level] for level in o["levels"]), reverse=True)
+                if len(levels) < 2 or any(len(level) != 5 for level in levels):
+                    raise ValueError("taper needs two or more levels of [y, x0, z0, x1, z1]")
+                material, omit = self.use(o.get("material", "stone")), o.get("omit", [])
+                corners = [[(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)] for y, x0, z0, x1, z1 in levels]
+                for low, high in zip(corners, corners[1:]):
+                    inside = tuple(sum(p[k] for p in low + high) / 8 for k in range(3))
+                    for i, side in enumerate(("south", "east", "north", "west")):
+                        if side not in omit:
+                            j = (i + 1) % 4
+                            mesh.poly_away([low[i], low[j], high[j], high[i]], material, inside)
+                inside = tuple(sum(p[k] for p in corners[0] + corners[-1]) / 8 for k in range(3))
+                if "bottom" not in omit:
+                    mesh.poly_away(corners[0], material, inside)
+                if "top" not in omit:
+                    mesh.poly_away(corners[-1], material, inside)
             elif kind == "quad":
                 # Planar rectangle at any slope (a pitched ceiling, a ramp):
                 # corner `at`, then the corners at the ends of its two
@@ -4258,6 +4371,8 @@ def _shift_y(entry, keys, dy):
         entry["profile"] = [[r, y + dy] for r, y in entry["profile"]]
         if "inner_profile" in entry:
             entry["inner_profile"] = [[r, y + dy] for r, y in entry["inner_profile"]]
+    if entry.get("kind") == "taper":
+        entry["levels"] = [[level[0] + dy] + list(level[1:]) for level in entry["levels"]]
     if entry.get("kind") == "pipe":
         # Pipe endpoints/bends are absolute XYZ points, unlike a rail's XZ
         # endpoints (whose height is the separate y/to_y field).
@@ -4543,10 +4658,7 @@ def paint_door_leaves(builder, rdt, out, path=None):
     # A leaf with a `picture` takes a generated image from the texture library
     # (a whole rug redrawn at 4K from its art), not a rectified view.
     for leaf in [leaf for leaf in builder.door_leaves if leaf.get("picture")]:
-        library = TEXTURE_LIBRARY / f"{leaf['picture']}.png"
-        if not library.exists():
-            raise ValueError(f"{leaf['material']}: no library picture {library}")
-        picture = Image.open(library).convert("RGB")
+        picture = load_picture(leaf["picture"], TEXTURE_LIBRARY)
         if leaf.get("picture_mirror"):
             # A library picture's leaf runs along +x or +z whatever way the wall
             # faces, so on a south or east wall it reads mirrored; opt-in so the
@@ -4576,18 +4688,8 @@ def paint_door_leaves(builder, rdt, out, path=None):
 # Seamless material textures generated from the HD art for the new meshes
 # (build/texgen/make_texture.py), outside git like the HD backgrounds: kept
 # in the repository's ignored assets/ folder (assets/room3d-textures) beside
-# the game data, out of build/ where scratch output is cleaned.
-def texture_library(start=Path(__file__).resolve(), environ=os.environ):
-    """`RE1_TEXTURE_LIBRARY` if set, else the nearest assets/room3d-textures
-    above the tools (any checkout or worktree), else the old build/texgen/library."""
-    if environ.get("RE1_TEXTURE_LIBRARY"):
-        return Path(environ["RE1_TEXTURE_LIBRARY"])
-    for parent in start.parents:
-        if (parent / "assets" / "room3d-textures").is_dir():
-            return parent / "assets" / "room3d-textures"
-    return start.parents[3] / "texgen" / "library"
-
-
+# the game data, out of build/ where scratch output is cleaned. Format and
+# lookup: tools/texture_library.py.
 TEXTURE_LIBRARY = texture_library()
 
 
@@ -4817,14 +4919,7 @@ def cut_static_tiles(builder, rdt, out):
                 print(f"{name}: shares {written[key]}")
                 continue
             written[key] = spec["map"]
-            library = TEXTURE_LIBRARY / f"{e['texture']}.png"
-            if not library.exists():
-                # New project-owned materials live in git; the extracted HD
-                # texture library remains beside the user's game assets.
-                library = ROOT / "room3d" / "textures" / f"{e['texture']}.png"
-            if not library.exists():
-                raise ValueError(f"{name}: no library texture {library}")
-            image = Image.open(library).convert("RGB")
+            image = load_picture(e["texture"], TEXTURE_LIBRARY)
             if e.get("texture_size") and image.size[0] != e["texture_size"]:
                 ts = e["texture_size"]   # keep the picture's aspect: a [across, up] tile need not be square
                 image = image.resize((ts, max(1, round(ts * image.size[1] / image.size[0]))), Image.LANCZOS)
@@ -4950,7 +5045,8 @@ def camera_cut_lines(reading):
 def camera_shot_lines(reading):
     """`[[camera_shot]]` { camera, from, to }: in modern world mode a scripted
     scene on this fixed camera is framed from here instead. For close-ups whose
-    art was drawn to a scale of its own."""
+    art was drawn to a scale of its own. A second one of the same camera
+    is used while somebody other than the player speaks."""
     lines = []
     for c in reading.get("camera_shot", []):
         ok = isinstance(c, dict) and set(c) == {"camera", "from", "to"} and type(c["camera"]) is int

@@ -12,6 +12,18 @@ the bosses were fought.
 
 - The game runs in real time between commands. `do "a" "b"` queues steps in one go.
 - `fight SLOT TICKS` is the raw step, slot -1 = nearest; `play_session.py fight N` adds the -1.
+- `flag <bank> <bit> <0/1>` sets one story flag (bank 0 `g_ScenarioFlags`, 1
+  `g_ScenarioFlags2`, 2 door locks, 3 dead enemies, 7 items still lying there; bits numbered as in the room
+  scripts), to film a scene no save leads to. A room reads most of them as it
+  loads, so set them in the room before it. In the scripts `bit_op .. 00` sets a bit and `bit_test .. 00`
+  asks for a set one.
+- `room <stage 1-7> <room, decimal>` changes room as the debug menu does and
+  enters by a door the game itself uses there; with `flag` it reaches any scene
+  without walking. A scene that starts at one door, or whose script places the
+  player, needs `room <stage> <room> <x> <z> <angle>`: the arrival out of the
+  door record that leads there (`tools/dump_init_doors.py` on the room before).
+- `hardy 1` keeps the player's health up, for watching enemies. `limbs 1` counts
+  joints past a wall or furniture (`limbs` in the state).
 - `kill` / `autokill 1` skip bosses. `route` uses save slots 97 and 98 as scratch.
 - Do not save inside a cutscene: running events are not stored.
 - The self-destruct clock is not stored either (as in the original): a save made
@@ -29,6 +41,26 @@ the bosses were fought.
    soon as the Tyrant is under 201 health (four explosive rounds); only the
    rocket kills him. `python3 tools/play_scenarios/final_tyrant.py` plays the fight;
    carry five herbs and a full bazooka.
+
+## Chris
+
+Follow Jill's route with Rebecca's scenes; the differences that cost time:
+
+- 5:0F comes before 5:11: switch the generator on, then the lift power.
+- 5:07 crates, with the steps at z 4600: crate 0 to x 20000, z 6900; crate 1 to
+  z 10700; crate 0 to x 17300; crate 1 to x 17300; steps to x 17600, z 8860. Climb,
+  face the duct (about 1790) and enter.
+- 5:12 opens with the three passcodes at 5:08.
+- 3:03 is the same fight; the rocket changes the room to 3:11 for the blast, which
+  is drawn with the heliport's own files (`ModernLayout_FileRoom`).
+
+## Checking cutscene cameras
+
+Start the session with `RE1_CINE_LOG=/path/log.txt RE1_CINE_SHOTS=1`, play the
+scene, then run `python3 tools/check_cutscene_camera.py /path/log.txt`. It lists
+every shot and flags jerks, very short shots and people out of frame. Look at
+the pictures too: a flag can be a shot that is about something else, and a
+clean list does not prove a good shot. Delete the `.ppm` pictures afterwards.
 
 ## Finding a memory overwrite
 

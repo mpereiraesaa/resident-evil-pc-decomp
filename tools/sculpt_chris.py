@@ -83,6 +83,21 @@ CHARACTERS = {
                    blink=False, texels={       # Wesker (sunglasses painted over his eyes: no blinking)
         "eyeR": (70, 176), "eyeL": (175, 176), "nose": (122, 246), "mouthR": (82, 283),
         "mouthL": (165, 283), "mouth": (122, 283), "chin": (122, 351), "ear": (305, 201)}),
+    "em1027": dict(reference=None, head_mat=None, inner=(), mouth_paint=(636, 813), hands=False, gear=False, texels={          # Richard
+        "eyeR": (67, 177), "eyeL": (177, 177), "nose": (122, 226), "mouthR": (82, 277),
+        "mouthL": (167, 281), "mouth": (125, 273), "chin": (125, 332), "ear": (318, 196)},
+        eyes=(dict(corners=((48, 177), (91, 178)), lash=169, top=171, bottom=183, skin=164),
+              dict(corners=((153, 177), (199, 178)), lash=169, top=171, bottom=183, skin=163))),
+    "em1028": dict(reference=None, head_mat=None, inner=(), mouth_paint=(860, 135), hands=False, gear=False, texels={          # Enrico
+        "eyeR": (103, 220), "eyeL": (196, 220), "nose": (149, 280), "mouthR": (114, 331),
+        "mouthL": (183, 331), "mouth": (149, 330), "chin": (149, 396), "ear": (386, 254)},
+        eyes=(dict(corners=((78, 222), (125, 222)), lash=211, top=214, bottom=228, skin=207),
+              dict(corners=((173, 222), (218, 222)), lash=210, top=213, bottom=228, skin=206))),
+    "em102a": dict(reference=None, head_mat=None, inner=(), mouth_paint=(685, 966), hands=False, gear=False, texels={          # Barry dying
+        "eyeR": (107, 287), "eyeL": (234, 287), "nose": (166, 360), "mouthR": (124, 415),
+        "mouthL": (208, 418), "mouth": (166, 415), "chin": (166, 488), "ear": (424, 292)},
+        eyes=(dict(corners=((79, 289), (135, 292)), lash=279, top=281, bottom=297, skin=275),
+              dict(corners=((200, 292), (261, 289)), lash=279, top=281, bottom=297, skin=275))),
 }
 # eyes: each painted eye's opening in page px - its corners, the apex
 # heights (at the corners' middle) of the lash line's top, of the opening's
@@ -1468,7 +1483,8 @@ def rig_original_face(emd, gr, uvs, log, pages):
     o = bV + np.array([0.0, 0.0, face_h])
     t = ray_hits(o, np.array([0.0, 0.0, -1.0]), Vc[Fc[near_faces(Vc, Fc, lm, 2.0)]])
     bV[:, 2] = np.where(np.isfinite(t), np.minimum(bV[:, 2], o[:, 2] - t - 0.02 * face_h), bV[:, 2])
-    dark = darkest_face_uv(tex, rows, og_row, og_uv)
+    # (a dark red of the page where the face's own darkest paint is hair)
+    dark = np.array(CHARACTER["mouth_paint"]) / PAGE if "mouth_paint" in CHARACTER else darkest_face_uv(tex, rows, og_row, og_uv)
     # the upper lids (blinks), a curtain over each painted eye
     eyes = CHARACTER.get("eyes", ())
     if eyes:
@@ -2396,7 +2412,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--emd", required=True)
     ap.add_argument("--gameready", required=True)
-    ap.add_argument("--reference", required=True)
+    ap.add_argument("--reference", help="HD head for a face=\"sculpt\" character")
     ap.add_argument("--export-dir", required=True)
     ap.add_argument("--pages", required=True)
     ap.add_argument("--out", required=True)

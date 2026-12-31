@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Sculpted suit of plate armour for ROOM2050 (and 7050), from the HD art
 RC2050-RC2052: a Gothic harness standing at attention on its plinth, visored
-sallet-style close helmet, gorget, globose two-part cuirass with a plackart,
+close helmet with a keeled visor, gorget, globose two-part cuirass with a plackart,
 three-lame fauld with tassets, three-lame pauldrons, articulated arms with
 couters and black leather gloves, cuisses, poleyns, greaves and long pointed
 sabatons. The right hand grips the weapon's shaft (a lance with a conical
 vamplate, or a halberd: crescent axe, back fluke, top spike, langets).
 
-Modelled 1:1 in room units: foot at y 0, helmet top at 3500, front +Z, right
+Modelled 1:1 in room units: foot at y 0, helmet top at 3400, front +Z, right
 hand -X. Every part is a closed shell tagged with a material group (steel,
 dark, leather, wood) for library_mesh `materials`.
 
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_sculpt import (Sculpt, catmull_rom, ellipsoid, loft, plate, prism, revolve,  # noqa: E402
                            revolve_loop, ring, rot_x, rot_y, rot_z, tube)
 
-HELMET_TOP = 3500.0
+HELMET_TOP = 3400.0
 SEG = 14          # round sections of the big parts (16 suits share a ~126k-triangle room budget)
 SEG_LIMB = 8
 
@@ -109,10 +109,10 @@ def torso(s):
     # Breast keel: a thin ridge down the front centre.
     path = np.array([[0, 2420, 318], [0, 2560, 330], [0, 2700, 318], [0, 2820, 292]])
     s.add(*tube(path, [10, 16, 14, 8], 6), "dark", "keel")
-    # Gorget: lames round the neck over the cuirass top.
-    s.add(*revolve_loop([(238, 2840), (222, 2900), (198, 2960), (176, 3010), (160, 3010), (182, 2958), (206, 2896), (224, 2838)],
-                        SEG, axis_scale=(1.0, 0.9)), "steel", "gorget")
-    s.add(*revolve([(0, 2860), (120, 2870), (128, 3120), (0, 3130)], 10), "dark", "neck")
+    # Gorget: two lames, close round the helmet's foot so that no neck shows.
+    for k, (r0, y0, r1, y1) in enumerate(((268, 2825, 232, 2925), (238, 2905, 208, 2985))):
+        s.add(*revolve_loop(lame_loop(r0, y0, r1, y1, 14, 6), 20, axis_scale=(1.0, 0.84 + .16 * k), squash=(1.0, 1.24 - .2 * k)), "steel", f"gorget{k}")
+    s.add(*revolve([(0, 2860), (140, 2870), (140, 2950), (0, 2960)], 10), "dark", "neck")
 
 
 # -------------------------------------------------------------- shoulders --
@@ -175,62 +175,57 @@ def arm(s, side, shoulder, elbow, wrist, grip=None):
 
 
 # ----------------------------------------------------------------- helmet --
-def helmet(s, style="close"):
-    if style == "sallet":
-        return sallet(s)
-    cy = HELMET_TOP
-    # Skull: a rounded dome, slightly longer front to back than across.
-    prof = [(196, cy - 560), (244, cy - 500), (272, cy - 400), (280, cy - 280), (272, cy - 170), (244, cy - 84),
-            (176, cy - 26), (0, cy)]
-    s.add(*revolve(prof, 20, axis_scale=(0.95, 1.04)), "steel", "skull")
-    # Comb along the crown.
-    path = np.array([[0, cy - 120, 230], [0, cy - 30, 130], [0, cy + 10, 10], [0, cy - 20, -120], [0, cy - 110, -230]])
-    s.add(*tube(path, [6, 18, 22, 18, 6], 6, ellipse=(0.4, 1.0)), "steel", "comb")
-    # Visor: a bellows face bulging forward below the eye slit, pointed at the mouth.
-    secs = [ring((0, cy - 300, 176), 240, 162, 16, tilt=(math.radians(90), 0)),
-            ring((0, cy - 312, 240), 232, 152, 16, tilt=(math.radians(90), 0)),
-            ring((0, cy - 326, 292), 202, 128, 16, tilt=(math.radians(90), 0)),
-            ring((0, cy - 340, 326), 150, 92, 16, tilt=(math.radians(90), 0)),
-            ring((0, cy - 350, 346), 82, 50, 16, tilt=(math.radians(90), 0)),
-            np.array([[0, cy - 356, 354]])]
-    s.add(*loft(secs), "steel", "visor")
-    # Eye slit: a dark recessed slot across the brow of the visor.
-    s.add(*prism([(-160, -12), (160, -12), (160, 12), (-160, 12)], (0, cy - 226, 258), (1, 0, 0), (0, 1, 0), 20),
-          "dark", "eyeslit")
-    for side in (-1, 1):                     # visor pivots at the temples
-        s.add(*tube(np.array([[side * 248, cy - 262, 60], [side * 274, cy - 262, 60]]), [36, 36], 8), "dark", f"pivot{side}")
-    # Bevor: the chin lame curving under the visor to the gorget.
-    s.add(*revolve_loop([(268, cy - 560), (262, cy - 470), (248, cy - 470), (254, cy - 556)], SEG, axis_scale=(0.95, 1.04),
-                        squash=(1.0, 1.06)), "steel", "bevor")
-    # Plume holder at the back.
-    s.add(*tube(np.array([[0, cy - 130, -250], [0, cy - 70, -300], [0, cy + 10, -330]]), [24, 20, 12], 6), "dark", "plume")
+# One close helmet for every suit (RC2050-2052): a narrow skull, a brow that
+# overhangs a real sight slit, a keeled visor pivoted at the temples and a
+# cheek-and-chin plate that goes down inside the gorget.
+FACE = np.radians([-96, -84, -70, -55, -40, -26, -13, 0, 13, 26, 40, 55, 70, 84, 96])
 
 
-def sallet(s):
-    """The other helmet in RC2052: a rounded sallet whose skull sweeps back
-    into a tail, a single eye slot cut across the brow, a short pivoted
-    visor plate below it, and a bevor rising from the gorget to the chin."""
+def helm_point(az, y, rx, front, back, keel):
+    """A point of the helmet's horizontal section: an ellipse whose front half
+    comes to an edge at the centre line (`keel` 0 = round)."""
+    c = math.cos(az)
+    z = front * (c + keel * (1 - abs(math.sin(az)))) / (1 + keel) if c > 0 else back * c
+    return (rx * math.sin(az), y, z - 10)
+
+
+def face_plate(rows, thickness):
+    """A plate round the face: rows from top to bottom of (y in front, y at
+    the pivots, half width, reach forward, keel)."""
+    grid = [[helm_point(az, lerp(front_y, side_y, abs(math.sin(az)) ** 2), rx, front, 215, keel)
+             for front_y, side_y, rx, front, keel in rows] for az in FACE]
+    return plate(np.array(grid)[::-1], thickness)
+
+
+def helmet(s):
     cy = HELMET_TOP
-    # Skull: an egg lengthened backwards (the tail), slightly flattened on top.
-    secs = []
-    for y, rx, rz, cz in ((cy - 560, 204, 236, -20), (cy - 470, 250, 300, -40), (cy - 360, 272, 330, -60),
-                          (cy - 240, 276, 320, -70), (cy - 130, 258, 280, -60), (cy - 50, 200, 210, -40)):
-        secs.append(ring((0, y, cz), rx, rz, 20))
-    secs.append(np.array([[0, cy, -20]]))
-    s.add(*loft(secs), "steel", "sallet-skull")
-    # Eye slot: a dark bar across the brow.
-    s.add(*prism([(-170, -14), (170, -14), (170, 14), (-170, 14)], (0, cy - 250, 236), (1, 0, 0), (0, 1, 0), 24), "dark", "eyeslot")
-    # Visor plate: a curved band under the slot, proud of the face.
-    s.add(*revolve_loop([(286, cy - 420), (292, cy - 330), (280, cy - 280), (266, cy - 280), (278, cy - 330), (272, cy - 420)], 20,
-                        axis_scale=(0.95, 1.0), squash=(1.0, 1.05)), "steel", "visor-plate")
+    n = 28
+    angles = [2 * math.pi * k / n for k in range(n)]
+    # Skull: steps in behind the face under the brow, so the slit is a real gap.
+    rows = [(cy - 520, 146, 140, 150, 0), (cy - 430, 168, 158, 184, 0), (cy - 300, 190, 172, 232, 0),
+            (cy - 212, 197, 176, 240, 0), (cy - 208, 203, 246, 242, .10), (cy - 160, 199, 238, 236, .06),
+            (cy - 100, 176, 206, 206, .03), (cy - 50, 136, 156, 158, 0), (cy - 16, 78, 88, 90, 0)]
+    secs = [np.array([helm_point(a, y, rx, f, b, k) for a in angles]) for y, rx, f, b, k in rows]
+    s.add(*loft(secs + [np.array([[0, cy, -10]])]), "steel", "skull")
+    s.add(*tube(np.array([[0, cy - 190, 236], [0, cy - 100, 199], [0, cy - 50, 150], [0, cy - 14, 80], [0, cy + 4, -10],
+                           [0, cy - 14, -102], [0, cy - 50, -170], [0, cy - 100, -218], [0, cy - 200, -250]]),
+                [6, 11, 13, 14, 14, 14, 13, 11, 6], 6), "steel", "comb")
+    # The dark inside of the helmet, seen through the slit.
+    s.add(*face_plate([(cy - 206, cy - 206, 199, 182, 0), (cy - 340, cy - 330, 193, 178, 0)], 8), "dark", "sight")
+    # Visor: its top edge is the lower lip of the slit; an edge runs across it at the nose.
+    s.add(*face_plate([(cy - 238, cy - 214, 209, 254, .16), (cy - 296, cy - 256, 215, 298, .28),
+                       (cy - 392, cy - 318, 206, 244, .20)], 11), "steel", "visor")
+    # Breaths: two short rows of slots either side of the keel.
     for side in (-1, 1):
-        s.add(*tube(np.array([[side * 262, cy - 300, 30], [side * 288, cy - 300, 30]]), [34, 34], 8), "dark", f"pivot{side}")
-    # Bevor: a chin plate rising from the gorget, pointed at the chin.
-    secs = [ring((0, cy - 640, 60), 226, 150, 16, tilt=(math.radians(0), 0), squash=(1.0, 1.25)),
-            ring((0, cy - 540, 90), 232, 150, 16, squash=(1.0, 1.3)),
-            ring((0, cy - 440, 100), 210, 130, 16, squash=(1.0, 1.35)),
-            ring((0, cy - 400, 110), 150, 90, 16, squash=(1.0, 1.4)), np.array([[0, cy - 390, 190]])]
-    s.add(*loft(secs), "steel", "bevor")
+        for k in range(4):
+            az = side * math.radians(19 + 11 * k)
+            top, low = (np.array(helm_point(az, y, rx, f, 215, q)) for y, rx, f, q in
+                        ((cy - 312 + 5 * k, 214, 292, .27), (cy - 362 + 9 * k, 209, 263, .22)))
+            s.add(*tube(np.array([top, low]), [5.5, 5.5], 6), "dark", f"breath{side}{k}")
+        s.add(*tube(np.array([[side * 196, cy - 244, -4], [side * 224, cy - 244, -4]]), [27, 22], 10), "dark", f"pivot{side}")
+    # Cheek and chin plate, tucked under the visor and down into the gorget.
+    s.add(*face_plate([(cy - 370, cy - 270, 203, 236, .18), (cy - 430, cy - 400, 190, 218, .18),
+                       (cy - 520, cy - 520, 164, 176, .06)], 11), "steel", "bevor")
 
 
 # ---------------------------------------------------------------- weapons --
@@ -259,14 +254,14 @@ def halberd(s, foot):
 
 
 # ------------------------------------------------------------------ build --
-def build(weapon="halberd", helmet_style="close"):
+def build(weapon="halberd"):
     s = Sculpt()
     for side in (-1, 1):
         leg(s, side)
     torso(s)
     for side in (-1, 1):
         pauldron(s, side)
-    helmet(s, helmet_style)
+    helmet(s)
     foot = (-440.0, 330.0)
     # Right arm: forward and down to grip the shaft; left arm hangs, hand at the hip.
     arm(s, -1, (-440, 2640, 0), (-500, 2160, 90), (-452, 1850, 240))
@@ -281,7 +276,6 @@ def build(weapon="halberd", helmet_style="close"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--weapon", default="halberd", choices=["halberd", "lance", "none"])
-    ap.add_argument("--helmet", default="close", choices=["close", "sallet"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", default=None)
     ap.add_argument("--preview", action="store_true")
@@ -289,10 +283,9 @@ def main():
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    name = args.name or f"sculpt-plate-armour-{args.weapon}" + ("-sallet" if args.helmet == "sallet" else "")
-    s = build(args.weapon, args.helmet).validate()
-    HD = Path(__file__).resolve().parents[4] / "assets/hd-backgrounds"
-    EV = Path(__file__).resolve().parents[3] / "room3d-readings-final/evidence"
+    name = args.name or f"sculpt-plate-armour-{args.weapon}"
+    s = build(args.weapon).validate()
+    HD = Path(__file__).resolve().parents[1] / "assets/hd-backgrounds"
     s.save_bundle(out, name, [f'{HD}/Stage2/RC205{c}.webp' for c in '012'], "tools/sculpt_plate_armour.py", args.notes)
     print(name, s.stats())
     if args.preview:

@@ -44,6 +44,7 @@
 extern bool ModernCamera_Active(void);
 extern bool ModernCamera_GetView(float from[3], float to[3]);
 extern float ModernCamera_WallClipDepth(void);
+extern void ModernCamera_Film(const float* path);
 extern void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distance, float pitch);
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
 extern char g_testShotName[64];
@@ -68,7 +69,7 @@ const float kAimYawStep = 0.055f; // one tick of turning while aiming (ModernCam
 const float kAimPitchStep = 0.033f;
 const float kStickYawStep = 0.1f;  // and at full right stick
 
-struct Step { std::string op, text; float a = 0, b = 0, c = 0, d = 0, e = 0; };
+struct Step { std::string op, text; float a = 0, b = 0, c = 0, d = 0, e = 0; float film[15] = {}; };
 
 const char* s_path = NULL;
 int s_sequence = -1;
@@ -161,6 +162,9 @@ void ReadCommands()
                 s.a = (float)mask;
             } else {
                 sscanf(line, "%*s %f %f %f %f %f", &s.a, &s.b, &s.c, &s.d, &s.e);
+                if (s.op == "film")
+                    for (int k = 0, at = 0, n = 0; k < 15; ++k, at += n)
+                        if (sscanf(line + 4 + at, "%f%n", &s.film[k], &n) != 1) break;
             }
             s_steps.push_back(s);
         }
@@ -259,7 +263,7 @@ unsigned int Fight(const Step& s)
     // The chest: joint 1 on the humanoid rigs, else the entity's middle.
     float target[3] = { (float)e.position.x, (float)e.position.y - 900.0f, (float)e.position.z };
     if (e.jointsStructs && e.jointCount > 1) {
-        const MATRIX& m = e.jointsStructs[e.jointCount > 9 ? 1 : 0].world;
+        const MATRIX& m = e.jointsStructs[s.c > 0 && s.c < e.jointCount ? (int)s.c : e.jointCount > 9 ? 1 : 0].world;   // `fight slot ticks joint`
         for (int i = 0; i < 3; ++i) target[i] = (float)m.t[i];
     }
     const float wx = target[0] - from[0], wy = target[1] - from[1], wz = target[2] - from[2];
@@ -398,6 +402,8 @@ unsigned int RunStep(DWORD* raw)
         Next();
         return 0;
     }
+    // A camera of its own for filming, while the next steps run: see ModernCamera_Film.
+    if (s.op == "film") { ModernCamera_Film(s.film[0] > 0 ? s.film : NULL); Next(); return 0; }
     if (s.op == "limbs") { s_limbsOn = s.a != 0; if (s_limbsOn) memset(s_limbs, 0, sizeof(s_limbs)); Next(); return 0; }
     if (s.op == "autokill") { s_autokill = s.a != 0; Next(); return 0; }
     if (s.op == "turbo") { s_turbo = s.a != 0; Next(); return 0; }

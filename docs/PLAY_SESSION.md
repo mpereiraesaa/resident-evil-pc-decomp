@@ -65,6 +65,18 @@ every shot and flags jerks, very short shots and people out of frame. Look at
 the pictures too: a flag can be a shot that is about something else, and a
 clean list does not prove a good shot. Delete the `.ppm` pictures afterwards.
 
+## Filming
+
+- `RE1_PLAY_SMOOTH=1` before `start` turns on VSync and frame interpolation (60 pictures a second).
+- `film TICKS fx fy fz tx ty tz fx2 fy2 fz2 tx2 ty2 tz2 [focal] [follow]` glides a camera of its
+  own from the first eye and target to the second (30 ticks a second) while the next steps run,
+  also over a cutscene. `film 0` gives the view back. Walls do not stop it.
+- `follow`: 0 = room coordinates; 1 = beside the player (forward, down, right), turning with
+  them; 2 = the same with the heading they had at the start. `focal` 200 is wide, 330 suits faces.
+- `fight SLOT TICKS JOINT` aims at that joint; 2 is the head of a humanoid.
+- `tools/build-kits/teaser-kit/tools/film_takes.py` records scripted takes of the window and its sound.
+- Hold aim first (`press 100 10`) near anything that can be examined, or the shot opens its message.
+
 ## Finding a memory overwrite
 
 `RE1_WATCH=<hex address>` (Windows build) sets a hardware write breakpoint on a

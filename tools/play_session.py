@@ -118,10 +118,11 @@ def start(executable):
         if not link.exists():
             link.symlink_to((PLAY / name).resolve())
     wide, high = os.environ.get('RE1_PLAY_SIZE', '960x540').split('x')
+    smooth = int(os.environ.get('RE1_PLAY_SMOOTH') == '1')     # 60 frames a second, for filming
     win = lambda path: 'Z:' + str(path).replace('/', '\\')     # noqa: E731
     mods = ';'.join(['mods', win(ROOT / 'assets/hd-backgrounds'), win(ROOT / 'build/hd-graphics')])
     (SESSION / 'config.ini').write_text(
-        f'[Display]\nFullScreen=0\nWidth={wide}\nHeight={high}\nBitDepth=32\nVSync=0\nFrameInterpolation=0\nWidescreen=1\n'
+        f'[Display]\nFullScreen=0\nWidth={wide}\nHeight={high}\nBitDepth=32\nVSync={smooth}\nFrameInterpolation={smooth}\nWidescreen=1\n'
         f'[Assets]\nPath={win(ROOT / "assets")}\nVersion=USA\nMods={mods}\n[Save]\nPath=saves\n'
         '[Game]\nModernCamera=1\nMode=OG\nSkipUnskippableFmv=1\nSkipDoorAnimations=1\n[Debug]\nEnableDebug=1\n')
     COMMAND.write_text('0\n')

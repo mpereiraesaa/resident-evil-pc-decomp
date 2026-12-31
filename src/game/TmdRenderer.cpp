@@ -385,6 +385,79 @@ struct TmdTri {
 static TmdTri g_tmdTris[TMD_MAX_TRIS_COLLECT];
 static int    g_tmdTriOrder[TMD_MAX_TRIS_COLLECT];
 
+// Port addition: room 20A0's aquarium. The original queues it whole: water at
+// OT 487, the glass wash at 469, the solid shell at 117. Sorted triangle by
+// triangle, some panes of glass came out under the water beside them and some
+// over it, which showed as pale triangles. The water is a closed box, so each
+// shell triangle is either wholly before one of its visible sides or behind it; `depth` is moved so the sort draws them after or before the water.
+//
+// In a 3D room its foot and lid are solid: the art behind them, which the
+// original blended them with, is the same tank. They lie below and above the
+// water along `up`, the water's own upright axis in view space.
+struct AquariumTri { int index; bool water; bool wash; };
+
+template <class TriAt>
+static void TmdOrderAquarium(const std::vector<AquariumTri>& parts, TriAt triAt, const float* up, bool solidFoot,
+                             float cx, float cy, float fx, float fy)
+{
+    struct Side { float n[3], d; };
+    std::vector<Side> sides;
+    const float touching = 40.0f;   // the glass may lie this deep in the water
+    const float ledge = 80.0f;      // the foot reaches 64 above the bottom of the water
+    const auto corner = [&](const TmdTri& t, int k, float* out) {
+        const float* v = t.v + k * TMD_VERT_FLOATS;
+        out[0] = (v[0] - cx) * v[3] / fx; out[1] = (cy - v[1]) * v[3] / fy; out[2] = v[3];
+    };
+    const auto along = [&](const float* v) { return up[0] * v[0] + up[1] * v[1] + up[2] * v[2]; };
+    float nearest = 0.0f, farthest = 0.0f, low = 1.0e30f, high = -1.0e30f;
+    for (const AquariumTri& part : parts) {
+        if (!part.water) continue;
+        const TmdTri& t = triAt(part.index);
+        if (sides.empty()) nearest = farthest = t.depth;
+        nearest = std::min(nearest, t.depth); farthest = std::max(farthest, t.depth);
+        float a[3], b[3], c[3];
+        corner(t, 0, a); corner(t, 1, b); corner(t, 2, c);
+        low = std::min(low, std::min(along(a), std::min(along(b), along(c))));
+        high = std::max(high, std::max(along(a), std::max(along(b), along(c))));
+        const float u[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, w[3] = { c[0] - a[0], c[1] - a[1], c[2] - a[2] };
+        Side side = { { u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0] }, 0.0f };
+        const float length = sqrtf(side.n[0] * side.n[0] + side.n[1] * side.n[1] + side.n[2] * side.n[2]);
+        if (length < 1.0f) continue;
+        // Its normal towards the eye, which is the origin here.
+        const float turn = side.n[0] * a[0] + side.n[1] * a[1] + side.n[2] * a[2] > 0.0f ? -1.0f : 1.0f;
+        for (float& n : side.n) n *= turn / length;
+        side.d = side.n[0] * a[0] + side.n[1] * a[1] + side.n[2] * a[2];
+        sides.push_back(side);
+    }
+    if (sides.empty()) return;
+    for (const AquariumTri& part : parts) {
+        if (part.water) continue;
+        TmdTri& t = triAt(part.index);
+        float v[3][3];
+        for (int k = 0; k < 3; ++k) corner(t, k, v[k]);
+        const float bottom = std::min(along(v[0]), std::min(along(v[1]), along(v[2])));
+        const float top = std::max(along(v[0]), std::max(along(v[1]), along(v[2])));
+        if (solidFoot && (top < low + ledge || bottom > high - ledge)) {
+            // Drawn before the water and into the depth buffer, which then
+            // decides what of the water shows.
+            if (part.wash) {
+                for (int k = 0; k < 3; ++k) t.v[k * TMD_VERT_FLOATS + 9] = 1.0f;
+                t.alpha = 1.0f;
+            }
+            t.depth = std::max(t.depth, farthest + 1.0f);
+            continue;
+        }
+        bool before = false;
+        for (const Side& side : sides) {
+            int outside = 0;
+            for (int k = 0; k < 3; ++k)
+                outside += side.n[0] * v[k][0] + side.n[1] * v[k][1] + side.n[2] * v[k][2] - side.d > -touching;
+            before = before || outside == 3;
+        }
+        t.depth = before ? std::min(t.depth, nearest - 1.0f) : std::max(t.depth, farthest + 1.0f);
+    }
+}
+
 // ============================================================================
 // TmdQueue_Reset
 // ============================================================================
@@ -808,6 +881,9 @@ void FlushTmdObjects(float poseAlpha)
                 break;
             }
         }
+        static std::vector<AquariumTri> aquariumTris;
+        aquariumTris.clear();
+        float aquariumUp[3] = {};
         bool uniformBlend = (g_stageId % 5 == STAGE_MANSION_2F &&
                              g_roomId == ROOM_FRONT_LESSON_ROOM);
 
@@ -1343,6 +1419,16 @@ void FlushTmdObjects(float poseAlpha)
                     if (collected <= TMD_MAX_TRIS_COLLECT)
                         g_tmdTriOrder[collected - 1] = collected - 1;
 
+                    // Room 20A0's aquarium: its water is the one body blended as
+                    // a whole while the render-state shell is drawn.
+                    const int aquariumPart = !renderStateModelActive ? 0
+                        : glassShell || knockTex != MARNI_NULL_HANDLE ? 1 : triAlpha < 0.999f ? 2 : 0;
+                    if (aquariumPart) aquariumTris.push_back({collected - 1, aquariumPart == 2, knockTex != MARNI_NULL_HANDLE});
+                    if (aquariumPart == 2) {
+                        const float length = sqrtf(M[4] * M[4] + M[5] * M[5] + M[6] * M[6]);
+                        for (int k = 0; k < 3; ++k) aquariumUp[k] = length > 0.0f ? M[4 + k] / length : 0.0f;
+                    }
+
                     // Second, opaque pass over the same geometry with the STP
                     // texels knocked out (see knockTex above). It carries the
                     // same depth and the same otDepth as its blended copy, so
@@ -1374,6 +1460,7 @@ void FlushTmdObjects(float poseAlpha)
                         k3->tex     = (DWORD)knockTex;
                         k3->alpha   = triAlpha;
                         k3->otDepth = e->depth;
+                        if (aquariumPart) aquariumTris.push_back({collected - 1, false, false});
                         if (collected <= TMD_MAX_TRIS_COLLECT)
                             g_tmdTriOrder[collected - 1] = collected - 1;
                     }
@@ -1495,6 +1582,10 @@ void FlushTmdObjects(float poseAlpha)
                 }
             }
         }
+
+        if (!aquariumTris.empty()) TmdOrderAquarium(aquariumTris, [&](int i) -> TmdTri& {
+            return i < TMD_MAX_TRIS_COLLECT ? g_tmdTris[i] : overflowTris[i - TMD_MAX_TRIS_COLLECT]; },
+            aquariumUp, Room3D_ModernLightingActive() != 0, cx, cy, fg * scaleX, fg * scaleY);
 
         // The depth buffer resolves which face wins, so the sort is no longer
         // load-bearing for opaque geometry - it stays because it keeps the

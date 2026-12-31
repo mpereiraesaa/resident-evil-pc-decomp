@@ -1794,6 +1794,23 @@ void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distanc
     s_qaDistance = distance; s_qaPitch = pitch;
 }
 
+// The play bot's film camera (`film` in tools/play_session.py): a glide of
+// path[0] ticks from eye path[1..3] looking at path[4..6] to eye [7..9]
+// looking at [10..12]; [13] is the focal length (0: the game's own). With [14]
+// set the points are beside the player: forward, down and right of him, turned
+// with him if it is 1 and with the heading of the first tick if it is 2.
+// Walls do not stop it. NULL gives the view back.
+static float s_film[15] = {};
+static int s_filmTick = 0;
+static float s_filmYaw = 0.0f;
+void ModernCamera_Film(const float* path)
+{
+    s_filmTick = 0;
+    for (int i = 0; i < 15; ++i) s_film[i] = path ? path[i] : 0.0f;
+    s_filmYaw = PlayerHeading();
+    s_justEntered = s_snapSide = true;
+}
+
 float ModernCamera_WallClipDepth(void) { return s_active ? s_wallClip : 0.0f; }
 bool ModernCamera_GetView(float from[3], float to[3]);
 
@@ -2368,6 +2385,32 @@ static float s_renderAlpha = 1.0f;
 static float s_shownFrom[3], s_shownTo[3];
 static unsigned int s_shownCut = 0;            // 0: nothing of this kind on screen
 
+static void ApplyFilm(void)
+{
+    if (s_film[0] <= 0.0f || !Enabled() || g_bGameActive == 0 || g_RdtPointer == NULL) return;
+    s_active = s_valid = true;      // also over a scripted scene's own camera
+    const float t = (float)std::min(s_filmTick, (int)s_film[0]) / s_film[0];
+    const float w = t * t * (3.0f - 2.0f * t);
+    if (s_filmTick++ == 0) s_cutWanted = true;
+    const float yaw = s_film[14] == 2.0f ? s_filmYaw : PlayerHeading();
+    for (int p = 0; p < 2; ++p) {
+        float v[3];
+        for (int i = 0; i < 3; ++i) v[i] = s_film[1 + p * 3 + i] + (s_film[7 + p * 3 + i] - s_film[1 + p * 3 + i]) * w;
+        if (s_film[14] != 0.0f) {
+            const float ahead = v[0], side = v[2];
+            v[0] = (float)g_playerEntity.position.x + cosf(yaw) * ahead - sinf(yaw) * side;
+            v[1] += (float)g_playerEntity.position.y;
+            v[2] = (float)g_playerEntity.position.z - sinf(yaw) * ahead - cosf(yaw) * side;
+        }
+        for (int i = 0; i < 3; ++i) (p ? s_to : s_from)[i] = v[i];
+    }
+    s_wallClip = 0.0f;
+    int cam[8] = { (int)lroundf(s_from[0]), (int)lroundf(s_from[1]), (int)lroundf(s_from[2]),
+        (int)lroundf(s_to[0]), (int)lroundf(s_to[1]), (int)lroundf(s_to[2]), 0, 0 };
+    set_scene_render_param(s_film[13] > 0.0f ? (int)s_film[13] : kFocal);
+    MatrixToCamera((MATRIX*)cam);
+}
+
 // A view that moved this far in one tick was not panned there.
 static bool Jumped(const float a[3], const float aTo[3], const float b[3], const float bTo[3])
 {
@@ -2394,6 +2437,7 @@ void ModernCamera_Update(void)
     const bool has = s_active && s_valid;
     if (scene && had && has && !s_cutscene && stage == (int)g_stageId && room == (int)g_roomId) StartHandover(from, to);
     ApplyHandover();
+    ApplyFilm();
     if (s_cutWanted || had != has || stage != s_lastStage || room != s_lastRoom ||
         (had && has && Jumped(from, to, s_from, s_to)))
         ++s_cutId;

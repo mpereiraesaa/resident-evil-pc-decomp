@@ -120,6 +120,9 @@ Hit Trace(Vec3 origin, Vec3 dir, float limit, bool keepPose=false) {
     for (int i=0;i<30;++i) {
         Entity* e=&g_EnemiesList[i];
         if (!(e->status_flags&1) || e->id>=NPC_ENTITIES_IDS || e->health<0) continue;
+        // A Yawn still parked for its scene (0x80 on the head, slot 0) never raises
+        // the range bits the original detectors ask for: it cannot be hit yet.
+        if ((e->id==ENEMY_YAWN_1 || e->id==ENEMY_YAWN_2) && (g_EnemiesList[0].behavior_flags&0x80)) continue;
         int part=-1;
         float t=EntityHit(e,origin,dir,result.distance,&part,keepPose);
         if (t<result.distance) result={e,t,part};

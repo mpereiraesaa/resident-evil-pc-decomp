@@ -1,7 +1,8 @@
 # Private source-bound B3 passage rig; V3 source balance review pending.
 inherit = "_MANSION"
 source = "ROOM5080"
-ambient = [0.074, 0.088, 0.109]
+lamp_gain = 1.2
+ambient = [0.054, 0.064, 0.08]
 exposure = 1.9
 fog = [1e-06, 0.023, 0.03, 0.038, 0.0]
 effects = [0.0, 0.001]

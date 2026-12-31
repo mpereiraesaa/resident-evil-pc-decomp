@@ -1,8 +1,8 @@
 # Cryogenic lab: physical display, tube, pendant and EXIT sources.
 inherit = "_MANSION"
 source = "ROOM5060"
-lamp_gain = 2.0
-ambient = [0.120, 0.185, 0.140]
+lamp_gain = 2.4
+ambient = [0.069, 0.118, 0.1]
 exposure = 2.10
 fog = [0.000001, 0.020, 0.028, 0.023, 0.0]
 effects = [0.0, 0.001]

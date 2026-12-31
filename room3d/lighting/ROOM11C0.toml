@@ -3,7 +3,7 @@
 # (RC11C0). Matched to RC11C0-2.
 inherit = "_MANSION"
 source = "ROOM11C0"
-ambient = [0.020, 0.017, 0.008]
+ambient = [0.034, 0.029, 0.014]
 exposure = 1.4
 fog = [0.000004, 0.030, 0.030, 0.022, 0.020]
 effects = [0.04, 0.002]

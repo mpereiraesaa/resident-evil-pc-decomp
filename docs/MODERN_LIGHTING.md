@@ -37,6 +37,11 @@ comparison. This is a room renderer, not a screen-darkening filter.
    buffer as the room and actors. A linear, half-float HDR world target feeds a
    local bright-pass bloom, followed by tone mapping. Menus/HUD/fades are drawn
    after composition and do not receive bloom or exposure changes.
+   The final pass (`ModernPostShader.h`) also gives bright glass a wide soft
+   halo read from the frame's mip levels, a filmic contrast curve with an open
+   toe, slightly muted colour with cool shadows and warm lights, a faint
+   vignette, and one 8-bit step of still dithering. `RE1_FILMIC=0` shows the
+   plain curve; values between 0 and 1 mix the two.
 6. **Consistent exposure.** A single fixed exposure/tone curve finishes the
    world, including character materials. Neither the original camera ID nor
    the follow/scripted camera owner selects a second lighting rig. Upper and
@@ -99,6 +104,19 @@ re1_surface ROUGHNESS METALLIC BUMP EMISSION
 Examples: varnished wood `.28 0 .12 0`; marble `.24 0 .06 0`;
 brass `.25 .85 .04 0`; plaster `.9 0 .12 0`;
 lit glass `.2 0 0 2.5`. Bump changes shading, not silhouette/collision.
+
+A material that says nothing gets the polish of its family when the room is
+loaded (`DefaultSurface` in `Room3D.cpp`): marble, tiles, boards, armour,
+copper, stone and rock by name; everything else is plaster. Roughness 2 is no
+polish but the night sky (`mlNightSky`): `soot.open` and `sky` get it, moving
+clouds with the moon behind them, drawn from the view direction alone.
+
+Outdoors a **negative** fifth `fog` value is ground mist (`mlMist`): it lies on
+y 0, thins out by knee height and drifts; -0.8 is a night garden, -0.5 thin.
+
+Each room is installed twice, `room???0` for Chris and `room???1` for Jill:
+name both to `apply`. `tools/room_light.py apply ROOM ...` gives installed rooms the air, lamp
+colours, strengths and gain of their profiles without a rebuild.
 Explicit material values override the initial modern-only family defaults:
 matte `.85 0 0 0`, wood/door/parquet `.38 0 .08 0`,
 brass/iron/steel `.3 .8 .04 0`, and `glow`/`emissive`/`shade` emission 2.5.

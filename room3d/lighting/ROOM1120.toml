@@ -3,7 +3,7 @@
 # mirror's canopy fall off into shade, the corners dark. light.1 is a low warm fill before the mirror.
 inherit = "_MANSION"
 source = "ROOM1120"
-ambient = [0.028, 0.025, 0.008]
+ambient = [0.056, 0.050, 0.020]
 exposure = 1.4
 fog = [0.000004, 0.030, 0.028, 0.018, 0.020]
 effects = [0.04, 0.002]

@@ -1997,6 +1997,33 @@ def spotlight(mesh, o, use):
             mesh.poly([tuple(tip - half), tuple(tip + half), tuple(hinge + half), tuple(hinge - half)], metal)
 
 
+def hanging(mesh, side, line, out, a, b, bottom, top, o, material, use):
+    """A cloth on a wall (ROOM1160's tapestry) hanging in `folds` soft waves
+    up to `fold_depth` deep, flat under its rod and deepest at the hem; the
+    `rod` (a material) carries it on two finials. `out` is +1 or -1, the
+    side of `line` the room is on."""
+    folds, depth = o["folds"], o.get("fold_depth", 60)
+    nu, nv = max(12, int(folds * 8)), 6
+
+    def P(i, j):
+        u, v = i / nu, j / nv
+        wave = 0.5 + 0.35 * math.sin(math.tau * folds * u + 0.7) + 0.15 * math.sin(math.tau * folds * 1.7 * u + 2.1)
+        along, y, off = a + (b - a) * u, top + (bottom - top) * v, line + out * depth * wave * (0.25 + 0.75 * v)
+        return (off, y, along) if side in ("west", "east") else (along, y, off)
+    behind = line - out * 4000
+    for i in range(nu):
+        for j in range(nv):
+            q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]
+            m = P(i + 0.5, j + 0.5)
+            mesh.poly_away(q, material, (behind, m[1], m[2]) if side in ("west", "east") else (m[0], m[1], behind))
+    if o.get("rod"):
+        rod, off = use(o["rod"]), line + out * (depth * 0.25 + 12)
+        ends = [(off, top - 10, s) if side in ("west", "east") else (s, top - 10, off) for s in (a - 130, b + 130)]
+        mesh.tube(ends[0], ends[1], 26, rod, segments=10)
+        for end in ends:
+            mesh.sphere(end, 48, rod, rings=6, segments=10)
+
+
 def petal_chandelier(mesh, ch, use):
     """A pendant with separate, upward-curving glass petals around a dark bowl.
 
@@ -2040,6 +2067,11 @@ def petal_chandelier(mesh, ch, use):
                 band_bottom.append((x, y + 24, z))
             top.append(band_top)
             bottom.append(band_bottom)
+        if ch.get("ribs"):
+            # Leaded glass: a stem of `ribs` under each petal and one along each edge.
+            metal = use(ch["ribs"])
+            for j, thick in ((0, 9), (len(across) // 2, 16), (len(across) - 1, 9)):
+                polyline_tube(mesh, [(x, y + 8, z) for x, y, z in (band[j] for band in bottom)], thick, metal, segments=6)
         for i in range(len(stations) - 1):
             for j in range(len(across) - 1):
                 a, b, c, d = top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]

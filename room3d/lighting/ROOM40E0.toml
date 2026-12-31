@@ -2,8 +2,8 @@
 # Source-bound to the owner's ROOM40E0/40E1 fixture layout on main 79325766.
 inherit = "_MANSION"
 source = "ROOM40E0"
-lamp_gain = 1.4
-ambient = [0.17, 0.19, 0.18]
+lamp_gain = 1.68
+ambient = [0.097, 0.12, 0.127]
 exposure = 1.45
 fog = [0.000001, 0.025, 0.028, 0.027, 0.0]
 effects = [0.0, 0.001]

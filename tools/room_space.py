@@ -473,6 +473,14 @@ def build(stem, workers=3):
     room = Room(source)
     if not room.floor.any():
         return f"{stem} skipped: no floor of its own"
+    if options.get("keep_field"):               # uneven rock ([relief]): solved once, from its flat walls
+        kept = INSTALLED / f"Stage{stem[4]}" / f"{stem}.space"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        for path in (out, out.with_suffix(".space")):
+            path.unlink(missing_ok=True)
+        atomic_copy2(kept, out.with_suffix(".space"))
+        subprocess.run([str(TOOL), "apply", str(source), str(kept), str(out), "--workers", str(workers)], check=True)
+        return f"{stem} moved by its installed field"
     before = width_report(room, options)
     pair = options.get("same_as")               # one model with the room across the stair: one field
     basis = Room(source_of(f"room{pair}{stem[-1]}")) if pair else room

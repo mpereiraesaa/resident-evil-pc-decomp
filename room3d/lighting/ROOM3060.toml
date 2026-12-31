@@ -2,7 +2,8 @@
 # Bounce nodes approximate indirect room light; they are not lamp fixtures.
 inherit = "_MANSION"
 source = "ROOM3060"
-ambient = [0.085, 0.105, 0.060]
+lamp_gain = 1.2
+ambient = [0.056, 0.077, 0.05]
 exposure = 1.6
 fog = [0.000002, 0.026, 0.035, 0.019, 0.0]
 effects = [0.0, 0.0]

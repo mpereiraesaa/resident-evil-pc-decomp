@@ -2,8 +2,8 @@
 # Its upper storey and returns inherit the same physical lighting.
 inherit = "_HALL"
 source = "ROOM1060"
-ambient = [0.115, 0.092, 0.074]
-exposure = 1.65
+ambient = [0.074, 0.066, 0.059]
+exposure = 1.45
 fog = [0.000003, 0.045, 0.050, 0.065, 0.018]
 effects = [0.0, 0.002]
 fixture_intensity = 12.04

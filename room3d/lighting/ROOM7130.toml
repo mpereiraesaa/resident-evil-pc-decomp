@@ -3,7 +3,7 @@
 # white pools all round each lantern over dark boards, warm cream between.
 inherit = "_CORRIDOR"
 source = "ROOM7130"
-ambient = [0.030, 0.027, 0.021]
+ambient = [0.034, 0.031, 0.024]
 exposure = 1.35
 fog = [0.000002, 0.030, 0.035, 0.045, 0]
 effects = [0, 0.001]

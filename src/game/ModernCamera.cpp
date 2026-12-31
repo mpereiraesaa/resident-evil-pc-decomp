@@ -1795,6 +1795,19 @@ void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distanc
 }
 
 float ModernCamera_WallClipDepth(void) { return s_active ? s_wallClip : 0.0f; }
+bool ModernCamera_GetView(float from[3], float to[3]);
+
+// The room mesh between a camera outside the room and the player is cut away
+// by that depth; an object model there must go with it. The west door of 1:15
+// is one: on arrival its leaf filled the view with black.
+bool ModernCamera_CutsObject(int x, int z)
+{
+    const float clip = ModernCamera_WallClipDepth();
+    float from[3], to[3];
+    if (clip <= 0.0f || !ModernCamera_GetView(from, to)) return false;
+    const float dx = to[0] - from[0], dz = to[2] - from[2], len = sqrtf(dx * dx + dz * dz);
+    return len > 1.0f && ((float)x - from[0]) * dx + ((float)z - from[2]) * dz < (clip + 200.0f) * len;   // a leaf's own thickness
+}
 
 bool ModernCamera_GetView(float from[3], float to[3])
 {

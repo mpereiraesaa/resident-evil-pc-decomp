@@ -250,6 +250,8 @@ cell = 800
 "glass_dark.bottle" = [0.15,0.25,0.19]
 "steel.hood" = [0.70,0.76,0.70]
 "paper.cryo_control" = [0.30,0.42,0.37]
+"plastic.console" = [0.40, 0.42, 0.36]
+"glow.console" = [0.25, 1.0, 0.45]
 "iron.cryo_support" = [0.10,0.14,0.12]
 "glass_dark.jars" = [0.40,0.54,0.50]
 "steel.drum" = [0.52,0.58,0.56]
@@ -475,11 +477,57 @@ top = -1900
 bottom = -1000
 material = "enamel"
 omit = []
-[[object]]          # beige instrument box (collision block 2)
-kind = "box"
+[[object]]          # the instrument console (collision block 2, cam 3): a grey cabinet
+kind = "box"        # on a dark plinth, its sloping top a control panel with one green lamp
 box = [13800, 9300, 15400, 10600]
+top = -1240
+bottom = -90
+material = "plastic.console"
+[[object]]
+kind = "box"
+box = [13860, 9360, 15340, 10540]
+top = -90
+material = "enamel"
+[[object]]          # the overhanging lid
+kind = "box"
+box = [13760, 9260, 15440, 10640]
 top = -1300
-material = "paper"
+bottom = -1240
+material = "enamel"
+[[object]]          # the raised instrument panel at the back
+kind = "box"
+box = [13900, 9900, 15300, 10560]
+top = -1480
+bottom = -1300
+material = "plastic.console"
+[[object]]
+kind = "box"
+box = [14000, 9870, 14700, 9900]
+top = -1450
+bottom = -1330
+material = "enamel"
+omit = []
+[[object]]
+kind = "box"
+box = [14900, 9870, 14960, 9900]
+top = -1420
+bottom = -1360
+material = "glow.console"
+omit = []
+[[object]]          # two doors on the front
+kind = "box"
+box = [13900, 9280, 14570, 9300]
+top = -1160
+bottom = -170
+material = "enamel"
+omit = []
+[[object]]
+kind = "box"
+box = [14630, 9280, 15300, 9300]
+top = -1160
+bottom = -170
+material = "enamel"
+omit = []
 [[object]]          # black computer desk: camera3 front rays, block4 also includes chair
 kind = "table"
 box = [17200, 7200, 18000, 9900]

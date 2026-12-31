@@ -60,13 +60,13 @@ gain = 0.55
 [[exemplar]]
 material = "linen"
 texture = "linen-twill-pale"
-tile = 1400
-gain = 0.48
+tile = 900
+gain = 0.38
 [[exemplar]]
 material = "marble_dark"
 texture = "hall-walnut"
 tile = 1700
-gain = 0.30
+gain = 0.38
 [[exemplar]]
 material = "stone"
 texture = "dining-marble-cream"
@@ -108,6 +108,17 @@ texture = "brass-plain-warm"
 tile = 1000
 gain = 0.35
 
+[[exemplar]]        # the hearth's surround
+material = "brass.surround"
+texture = "brass-plain-warm"
+tile = 1000
+gain = 0.8
+[[exemplar]]
+material = "glow.ember"
+texture = "hearth-embers"
+tile = 420
+gain = 0.8
+
 [shell]
 floor = 0
 ceiling = -4800
@@ -122,6 +133,8 @@ trim = "marble_dark"
 cell = 700
 
 [materials]
+"brass.surround" = [0.50, 0.38, 0.18]
+"glow.ember" = [0.45, 0.14, 0.04]
 wallpaper = { color = [0.50, 0.52, 0.44], motif = [0.34, 0.37, 0.29], repeats = 5 }
 "marble.green" = [0.26, 0.34, 0.24]
 planks = [0.24, 0.12, 0.08]
@@ -165,28 +178,48 @@ depth = 1150
 mantel = -2000
 opening = [1000, 1050]
 material = "wood.panel"
-firebox = { depth = 450, lining = "soot", grate = "iron" }
-# Cream stone jambs and lintel around the black hearth in RC1160. They stand
+firebox = { depth = 450, lining = "soot", grate = "brass" }
+# Brass jambs and lintel (cam 0) around the black hearth in RC1160. They stand
 # slightly proud of the wooden front, outside the firebox aperture.
 [[object]]
 kind = "box"
 box = [2990, 5740, 3035, 5865]
 top = -1280
 bottom = 0
-material = "stone"
+material = "brass.surround"
 [[object]]
 kind = "box"
 box = [2990, 6868, 3035, 6990]
 top = -1280
 bottom = 0
-material = "stone"
+material = "brass.surround"
 [[object]]
 kind = "box"
 box = [2990, 5740, 3035, 6990]
 top = -1330
 bottom = -1180
-material = "stone"
+material = "brass.surround"
 omit = []
+[[object]]          # the lintel's face, black over the arch where the smoke came out
+kind = "wall_band"
+wall = "west"
+line = 3035
+inset = 3
+span = [5740, 6990]
+y = [-1330, -1180]
+material = "brass.surround"
+rail = false
+art = true
+art_light = true
+picture = "hearth-lintel-scorched"
+[[object]]          # port addition: embers of an old fire in the grate (light: hearth.embers in the profile)
+kind = "box"
+box = [2620, 6060, 2900, 6680]
+top = -190
+bottom = -60
+material = "glow.ember"
+omit = []
+
 [[object]]          # red tapestry with its cream pattern above it
 kind = "wall_band"
 wall = "west"
@@ -194,6 +227,10 @@ span = [4750, 7950]
 y = [-4050, -2300]
 material = "carpet.tapestry"
 rail = false
+folds = 5            # it hangs from a rod (cam 0)
+fold_depth = 95
+rod = "iron.rod"
+art_occlusion = false  # its own folds stand before the plane the picture is cut on
 art = true
 art_light = true
 
@@ -254,7 +291,9 @@ wood = "linen"       # no dark exposed frame in RC1160/RC1161
 back_top = 1150
 back_ends = 1150
 arms = []
-cushion = 1600
+cushion = 1300
+puff = 85
+back_pad = 120
 [[object]]          # RC1161: turned pedestal, broad dish top, narrow stem, flared foot
 kind = "lathe"
 at = [10350, 2400]
@@ -300,6 +339,7 @@ y = -4000
 radius = 520
 globes = 5
 globe_radius = 180
+ribs = "brass.ribs"
 ceiling = -4800
 strength = 0.30
 reach = 5500

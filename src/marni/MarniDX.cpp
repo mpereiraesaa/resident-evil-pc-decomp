@@ -216,6 +216,7 @@ PS_OUTPUT main(MESH_OUT i)
     if(g_Draw.w<-.5 && o.depth>g_RoomOcclusion.Load(int3(i.pos.xy,0))+.0000004){o.color=0;return o;}
     // Authored camera dimming also applies after modern lighting replaces tint.
     if(lit)o.color.rgb=mlShadeSurfacePrepared(texel.rgb*i.col.rgb,i.world,normal,i.normalAO.w,i.emission,g_From.xyz,0,g_Surface.x,g_Surface.y,receiver)*g_Draw.z;
+    if(lit && g_Surface.x>1.5)o.color.a=.985;   // see mfOcclusion's caller
     return o;
 }
 )";
@@ -3124,7 +3125,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
 
     const float bf[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
     static const bool forward=[](){const char* v=std::getenv("RE1_TEST_FORWARD_ROOM");return v&&v[0]=='1';}();
-    bool occlusion=opaqueDepth && p->modernWorld && p->modernFrame.effects[2]>=16 && !forward && PrepareRoomOcclusion(p);
+    bool occlusion=opaqueDepth && p->modernWorld && p->modernFrame.effects[2]>=3 && !forward && PrepareRoomOcclusion(p);
     if(occlusion){
         ID3D11RenderTargetView* target=nullptr;ID3D11DepthStencilView* depth=nullptr;
         p->context->OMGetRenderTargets(1,&target,&depth);
@@ -3479,6 +3480,7 @@ static void PrepareModernFog(MarniDX::Impl* p){
  if(FAILED(p->device->CreateShaderResourceView(p->fogDepth,&sd,&p->fogDepthSRV)))return;
  auto color=[&](int width,int height,ID3D11Texture2D** texture,ID3D11RenderTargetView** rt,ID3D11ShaderResourceView** srv){
   td.Width=width;td.Height=height;td.Format=DXGI_FORMAT_R16G16B16A16_FLOAT;td.BindFlags=D3D11_BIND_RENDER_TARGET|D3D11_BIND_SHADER_RESOURCE;
+  const bool glow=width==p->width;td.MipLevels=glow?0:1;td.MiscFlags=glow?D3D11_RESOURCE_MISC_GENERATE_MIPS:0;   // the final pass reads the small levels
   return SUCCEEDED(p->device->CreateTexture2D(&td,nullptr,texture))&&SUCCEEDED(p->device->CreateRenderTargetView(*texture,nullptr,rt))&&SUCCEEDED(p->device->CreateShaderResourceView(*texture,nullptr,srv));
  };
  p->fogReady=color((p->width+3)/4,(p->height+3)/4,&p->fogColor,&p->fogRT,&p->fogSRV)&&color(p->width,p->height,&p->fogCompositeColor,&p->fogCompositeRT,&p->fogCompositeSRV);
@@ -3497,12 +3499,12 @@ bool MarniDX::BeginModernWorld(){
   bool ok=SUCCEEDED(hr)&&SUCCEEDED(phr);
   if(ok)ok=SUCCEEDED(p->device->CreateVertexShader(a->GetBufferPointer(),a->GetBufferSize(),nullptr,&p->modernPostVS))&&SUCCEEDED(p->device->CreatePixelShader(b->GetBufferPointer(),b->GetBufferSize(),nullptr,&p->modernPostPS));
   if(a)a->Release();if(b)b->Release();if(!ok)return false;
-  D3D11_BUFFER_DESC cb={};cb.ByteWidth=16;cb.Usage=D3D11_USAGE_DYNAMIC;cb.BindFlags=D3D11_BIND_CONSTANT_BUFFER;cb.CPUAccessFlags=D3D11_CPU_ACCESS_WRITE;
+  D3D11_BUFFER_DESC cb={};cb.ByteWidth=32;cb.Usage=D3D11_USAGE_DYNAMIC;cb.BindFlags=D3D11_BIND_CONSTANT_BUFFER;cb.CPUAccessFlags=D3D11_CPU_ACCESS_WRITE;
   if(FAILED(p->device->CreateBuffer(&cb,nullptr,&p->modernPostCB)))return false;
  }
  if(p->modernW!=p->width||p->modernH!=p->height){
   if(p->modernSRV){p->modernSRV->Release();p->modernSRV=nullptr;}if(p->modernRT){p->modernRT->Release();p->modernRT=nullptr;}if(p->modernScene){p->modernScene->Release();p->modernScene=nullptr;}
-  D3D11_TEXTURE2D_DESC td={};td.Width=p->width;td.Height=p->height;td.MipLevels=td.ArraySize=1;td.Format=DXGI_FORMAT_R16G16B16A16_FLOAT;td.SampleDesc.Count=1;td.BindFlags=D3D11_BIND_RENDER_TARGET|D3D11_BIND_SHADER_RESOURCE;
+  D3D11_TEXTURE2D_DESC td={};td.Width=p->width;td.Height=p->height;td.MipLevels=0;td.ArraySize=1;td.MiscFlags=D3D11_RESOURCE_MISC_GENERATE_MIPS;td.Format=DXGI_FORMAT_R16G16B16A16_FLOAT;td.SampleDesc.Count=1;td.BindFlags=D3D11_BIND_RENDER_TARGET|D3D11_BIND_SHADER_RESOURCE;
   if(FAILED(p->device->CreateTexture2D(&td,nullptr,&p->modernScene))||FAILED(p->device->CreateRenderTargetView(p->modernScene,nullptr,&p->modernRT))||FAILED(p->device->CreateShaderResourceView(p->modernScene,nullptr,&p->modernSRV)))return false;
   p->modernW=p->width;p->modernH=p->height;
  }
@@ -3541,7 +3543,8 @@ void MarniDX::EndModernWorld(){
  }
  p->gpuProfile.mark(p->context,6);
  p->context->OMSetRenderTargets(1,&target,nullptr);
- float values[]={1.f/p->width,1.f/p->height,p->modernFrame.env[1],p->modernFrame.effects[0]};D3D11_MAPPED_SUBRESOURCE m={};
+ float values[8];ModernPostValues(values,p->width,p->height,p->modernFrame.env[1],p->modernFrame.effects[0]);D3D11_MAPPED_SUBRESOURCE m={};
+ if(values[4]>0)p->context->GenerateMips(scene);
  if(SUCCEEDED(p->context->Map(p->modernPostCB,0,D3D11_MAP_WRITE_DISCARD,0,&m))){memcpy(m.pData,values,sizeof(values));p->context->Unmap(p->modernPostCB,0);}
  p->context->PSSetShader(p->modernPostPS,nullptr,0);p->context->PSSetConstantBuffers(0,1,&p->modernPostCB);p->context->PSSetShaderResources(0,1,&scene);p->context->PSSetSamplers(0,1,&p->sampLinear);p->context->Draw(3,0);
  ID3D11ShaderResourceView* none=nullptr;p->context->PSSetShaderResources(0,1,&none);p->context->OMSetRenderTargets(1,&target,p->depthStencilView);

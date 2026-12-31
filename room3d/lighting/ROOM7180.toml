@@ -4,7 +4,8 @@
 # dark framed panels, a dark tiled floor (cams 0, 1; cam 2 looks outside).
 inherit = "_MANSION"
 source = "ROOM7180"
-ambient = [0.230, 0.224, 0.222]
+lamp_gain = 1.2
+ambient = [0.126, 0.136, 0.151]
 exposure = 1.35
 fog = [0.000002, 0.025, 0.030, 0.038, 0]
 effects = [0, 0.001]

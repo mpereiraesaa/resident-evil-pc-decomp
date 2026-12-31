@@ -2,7 +2,8 @@
 # warm light selected for the main hall next door, a step dimmer.
 inherit = "_HALL"
 source = "ROOM1050"
-ambient = [0.090, 0.073, 0.058]
+lamp_gain = 1.2
+ambient = [0.063, 0.057, 0.051]
 exposure = 1.6
 fog = [0.000003, 0.045, 0.050, 0.065, 0.018]
 effects = [0.0, 0.002]

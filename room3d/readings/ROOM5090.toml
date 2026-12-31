@@ -88,10 +88,9 @@ gain = 1.0
 contrast = 0.3
 [[exemplar]]        # cardboard boxes: pale tan (cams 1, 3)
 material = "crate"
-texture = "lab-wall-ochre"
-tile = 1500
-gain = 1.45
-contrast = 0.3
+texture = "cardboard-kraft"
+tile = 1100
+gain = 1.0
 [[exemplar]]        # the fitting's tray
 material = "steel.fitting"
 texture = "armour-steel"
@@ -136,6 +135,7 @@ trim = "rust"
 cell = 800
 
 [materials]
+"paper.tape" = [0.40, 0.31, 0.19]
 "steel.fitting" = [0.40, 0.41, 0.42]
 concrete = [0.50, 0.47, 0.37]
 "concrete.floor" = [0.42, 0.40, 0.34]
@@ -281,6 +281,48 @@ box = [8300, 9800, 9500, 10700]
 top = -1500
 bottom = -900
 material = "crate"
+omit = []
+[[object]]          # their lids, a little wider, and the tape over the seam
+kind = "box"
+box = [7882, 9482, 9218, 10782]
+top = -914
+bottom = -730
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [8495, 9476, 8605, 10782]
+top = -920
+bottom = -640
+material = "paper.tape"
+omit = []
+[[object]]          # their lids, a little wider, and the tape over the seam
+kind = "box"
+box = [9182, 9582, 10418, 10782]
+top = -1014
+bottom = -830
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [9745, 9576, 9855, 10782]
+top = -1020
+bottom = -740
+material = "paper.tape"
+omit = []
+[[object]]          # their lids, a little wider, and the tape over the seam
+kind = "box"
+box = [8282, 9782, 9518, 10718]
+top = -1514
+bottom = -1330
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [8845, 9776, 8955, 10718]
+top = -1520
+bottom = -1240
+material = "paper.tape"
 omit = []
 [[object]]          # dark crate in the north-east (block 3)
 kind = "box"

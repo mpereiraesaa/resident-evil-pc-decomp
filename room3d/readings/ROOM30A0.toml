@@ -56,6 +56,9 @@ camera = 5
 from = [9560, -2350, 8800]
 to = [12312, -1650, 14238]
 
+[relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
+materials = ["rock.cave"]
+
 [materials]
 "rock.floor" = [0.42, 0.42, 0.30]
 "rock.cave" = [0.40, 0.38, 0.25]

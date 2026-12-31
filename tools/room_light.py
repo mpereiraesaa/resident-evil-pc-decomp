@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Set how strong the lamps of installed rooms are, without rebuilding them.
+"""Change the light of installed rooms without rebuilding them.
 
     room_light.py list  [ROOM ...]         gain in the installed room and in its profile
-    room_light.py apply [ROOM ...]         give installed rooms their profile's lamp_gain
+    room_light.py apply [ROOM ...]         give installed rooms their profile's air, lamp colours,
+                                       strengths and lamp_gain
     room_light.py set GAIN ROOM ...        try a gain on installed rooms only
     room_light.py relight [ROOM ...]       bake shadows and occlusion again with the current baker
 
 ROOM is 109 or ROOM1090; without a variant every one is meant. The light rig is
 stored as text inside the packed room, already moved with its widened walls, so
-only the strengths in it change: geometry, positions and shadows stay
+only the light itself changes: geometry, lamp positions and shadows stay
 (`relight` is the opposite: the rig stays and the shadows are baked anew). The
 .lights beside the room and the authored copy in assets/room3d-original get the
 same gain. See docs/MODERN_LIGHTING.md.
@@ -82,6 +83,57 @@ def foreign_lamps(stem):
     return own, profile_gain(join["reading"].lower())
 
 
+AIR = ("ambient", "exposure", "fog", "effects")
+
+
+def with_profile(text, wanted):
+    """An installed rig with the air and lamps of `wanted`, the rig its profile
+    encodes. Its lamp positions stay: they moved with the widened walls. The
+    lamps of a room joined by a stair come after its own and stay as they are."""
+    air = {line.split()[0]: line for line in wanted.splitlines() if line.startswith(AIR)}
+    lamps = [line.split()[4:] for line in wanted.splitlines() if line.startswith("light ")]
+    out, index = [], 0
+    for line in text.splitlines():
+        words = line.split()
+        if words[0] in air:
+            line = air[words[0]]
+        elif words[0] == "light":
+            if index < len(lamps):
+                line = " ".join([*words[:4], *lamps[index]])
+            index += 1
+        out.append(line)
+    if index < len(lamps):
+        raise ValueError(f"the profile has {len(lamps)} lamps, the installed room {index}: build the room")
+    return "\n".join(out) + "\n"
+
+
+def profile_rig(stem):
+    from room3d_mansion_lighting import encode_resolved, resolve_profile
+    path = profile_path(PROFILES, stem)
+    if not path.exists():
+        return None
+    profile, _, lamps = resolve_profile(path, READINGS, ROOT / "assets")
+    return encode_resolved(profile, lamps)
+
+
+def set_profile(stem):
+    wanted = profile_rig(stem)
+    if wanted is None:
+        return
+    folder = f"Stage{stem[4]}"
+    for path in (INSTALLED / folder / f"{stem}.r1m", ORIGINAL / folder / f"{stem}.r1m"):
+        if path.exists():
+            data = path.read_bytes()
+            at, size = rig_span(data)
+            text = with_profile(data[at:at + size].decode(), wanted).encode()
+            new = data[:at - 4] + struct.pack("<I", len(text)) + text + data[at + size:]
+            if new != data:
+                atomic_write_bytes(path, new)
+    side = INSTALLED / folder / f"{stem}.lights"
+    if side.exists():
+        atomic_write_text(side, with_profile(side.read_text(), wanted))
+
+
 def set_gain(stem, gain):
     folder, foreign = f"Stage{stem[4]}", foreign_lamps(stem)
     for path in (INSTALLED / folder / f"{stem}.r1m", ORIGINAL / folder / f"{stem}.r1m"):
@@ -146,8 +198,8 @@ def stems(names):
 
 
 def main():
-    if sys.argv[1:2] == ["relight"] and VENV.exists() and Path(sys.prefix).resolve() != VENV.parents[1].resolve():
-        os.execv(VENV, [str(VENV), __file__, *sys.argv[1:]])     # room_space needs numpy
+    if sys.argv[1:2] in (["relight"], ["apply"]) and VENV.exists() and Path(sys.prefix).resolve() != VENV.parents[1].resolve():
+        os.execv(VENV, [str(VENV), __file__, *sys.argv[1:]])     # they need numpy
     command, *names = sys.argv[1:] or ["help"]
     if command == "list":
         for stem in stems(names):
@@ -155,6 +207,7 @@ def main():
                 lamp_gain(read_rig(INSTALLED / f"Stage{stem[4]}" / f"{stem}.r1m")), profile_gain(stem)))
     elif command == "apply":
         for stem in stems(names):
+            set_profile(stem)
             set_gain(stem, profile_gain(stem))
         share_copies()
     elif command == "relight":

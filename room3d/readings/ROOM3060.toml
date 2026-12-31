@@ -51,6 +51,14 @@ skirting = 0
 trim = "stone"
 cell = 600
 
+[relief]            # laid stone, not raw rock: shallow (tools/room3d_relief.py)
+materials = ["rock.cave"]
+step = 90
+hollow = 110
+stone = 80
+arch = 90
+foot = 60
+
 [materials]
 "rock.cave" = { color = [0.302, 0.36, 0.23], tile = [2200, 2200] }
 stone = [0.435, 0.493, 0.348]

@@ -3,7 +3,8 @@
 # doors and the crest's case at the ends, which the art shows readable.
 inherit = "_MANSION"
 source = "ROOM2050"
-ambient = [0.026, 0.029, 0.025]
+ambient = [0.040, 0.046, 0.048]
+exposure = 1.6
 fixture_min_reach = 15000
 tint = [1.0, 0.95, 0.84]
 

@@ -114,7 +114,8 @@ struct In{float4 pos:SV_Position;float2 uv:TEXCOORD0;};
  }
  // Glowing things keep their light: nothing shades a lamp's globe.
  float shade=1.0;
- if(depth<.999999&&mlPipeline.w>.5)shade=mfOcclusion(uv,depth);
+ // The night sky marks itself with this alpha: its box has no corners to shade.
+ if(depth<.999999&&mlPipeline.w>.5&&abs(original.a-.985)>.004)shade=mfOcclusion(uv,depth);
  float bright=clamp(max(original.r,max(original.g,original.b))-1.0,0.0,1.0);
  shade=shade+(1.0-shade)*bright;
  F4 combined=F4(original.rgb*shade+scatter,original.a);

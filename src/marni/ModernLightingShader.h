@@ -6,6 +6,7 @@ inline std::string ModernLightingShader(bool gl, bool uniformBlock=false) {
  std::string s=gl?R"(
 #define F2 vec2
 #define F3 vec3
+#define ML_FRACT fract
 #define F4 vec4
 #define mix3 mix
 #define sat(x) clamp(x,0.0,1.0)
@@ -28,6 +29,7 @@ uniform vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],ml
 )":R"(
 #define F2 float2
 #define F3 float3
+#define ML_FRACT frac
 #define F4 float4
 #define mix3 lerp
 #define sat(x) saturate(x)
@@ -119,7 +121,10 @@ F3 mlRadiancePrepared(F3 p,F3 n,float ao,float self,F3 base,float rough,float me
   shadow*=mlActorShadow(p+n*20.0,mlPos[l].xyz,self);
   if(shadow<=0.0)continue;
   F3 H=(L+V)/max(length(L+V),.00001);float nh=max(dot(n,H),0.0),nv=max(dot(n,V),.001),vh=sat(dot(V,H));
-  float a=rough*rough,a2=a*a,den=nh*nh*(a2-1.0)+1.0;float distribution=a2/max(3.141593*den*den,.00001);
+  // A source of some size spreads its highlight, more the nearer it is: the wide
+  // helper lights must not leave a hot spot on a wall like an unseen bulb.
+  float a=rough*rough,wide=min(a+mlShape[l].z/max(d,1.0),1.0),spread=a/max(wide,.0001);
+  float a2=wide*wide,den=nh*nh*(a2-1.0)+1.0;float distribution=a2*spread*spread/max(3.141593*den*den,.00001);
   float k=(rough+1.0)*(rough+1.0)*.125;float geometry=(nv/(nv*(1.0-k)+k))*(diffuse/(diffuse*(1.0-k)+k));
   F3 fresnel=F0+(F3(1,1,1)-F0)*pow(1.0-vh,5.0);
   F3 spec=distribution*geometry*fresnel/max(4.0*nv*diffuse,.001);
@@ -144,6 +149,20 @@ F3 mlSourceScatter(F3 p,F3 camera,float trans){
  }
  return sourceScatter;
 }
+// Ground mist outdoors: a negative scattering strength is its amount. It lies
+// on the floor (y 0, -Y is up), thins out by knee height and drifts.
+float mlHash(F2 q){return ML_FRACT(sin(dot(q,F2(127.1,311.7)))*43758.5453);}
+float mlCloud(F2 q){F2 c=floor(q),f=q-c;f=f*f*(3.0-2.0*f);
+ return mix3(mix3(mlHash(c),mlHash(c+F2(1,0)),f.x),mix3(mlHash(c+F2(0,1)),mlHash(c+F2(1,1)),f.x),f.y);}
+F3 mlMist(F3 radiance,F3 p,F3 camera){
+ if(mlFog.w>=0.0)return radiance;
+ float eye=max(-camera.y,0.0),high=max(-p.y,0.0),far=length(p-camera),rise=abs(high-eye);
+ float a=exp(-eye/420.0),b=exp(-high/420.0),mean=rise<1.0?a:420.0*abs(a-b)/rise;
+ F3 at=camera+(p-camera)*min(1.0,7000.0/max(far,1.0));
+ float drift=mlCloud(F2(at.x,at.z)/2300.0+F2(mlEnv.w,mlEnv.w*.6)*.05)*.65+mlCloud(F2(at.x,at.z)/900.0-F2(mlEnv.w*.6,mlEnv.w)*.06)*.35;
+ float cover=1.0-exp(mlFog.w*min(far,20000.0)*mean*.0008*(.25+1.5*drift));
+ return mix3(radiance,mlFog.xyz*2.0,cover*.8);
+}
 F3 mlFinish(F3 radiance,F3 p,F3 camera){
  float distanceToEye=length(p-camera);float trans=exp(-mlEnv.z*distanceToEye);
  F3 scatter=mlFog.xyz*(1.0-trans);
@@ -156,9 +175,19 @@ F3 mlFinish(F3 radiance,F3 p,F3 camera){
   float visible=step(0.0,along)*step(along,distanceToEye+radius)*mlVisibility(camera,l);
   scatter+=mlColor[l].xyz*(exp(-d*d/(radius*radius))*mlEffects.x*mlFlicker(l)*visible);
  }
- return radiance*trans+scatter;
+ return mlMist(radiance*trans+scatter,p,camera);
+}
+// The night outside: overcast, broken where the moon stands (-Y is up).
+F3 mlNightSky(F3 ray){
+ float up=max(-ray.y,0.0);F2 q=F2(ray.x,ray.z)/(up+.22)*1.5+F2(mlEnv.w,mlEnv.w*.4)*.012;
+ float cloud=mlCloud(q)*.5+mlCloud(q*2.1+F2(7.3,1.9))*.27+mlCloud(q*4.3+F2(2.1,9.4))*.15+mlCloud(q*8.7)*.08;
+ float moon=max(dot(ray,F3(-.42,-.62,.66)),0.0);float open=1.0-smoothstep(.36,.68,cloud);
+ F3 sky=mix3(F3(.0035,.0050,.0085),F3(.020,.026,.037),smoothstep(.30,.75,cloud));
+ sky+=F3(.115,.135,.165)*(pow(moon,14.0)*(.30+.70*cloud)+pow(moon,220.0)*open*3.0);
+ return sky*smoothstep(-.02,.30,up)+F3(.0050,.0068,.0095);
 }
 F3 mlShadeSurfacePrepared(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self,float rough,float metal,F3 receiverNormal){
+ if(rough>1.5){F3 ray=normalize(p-camera);return mlMist(mlNightSky(ray),camera+ray*9000.0,camera);}
  F3 base=pow(max(albedo,F3(0,0,0)),F3(2.2,2.2,2.2));
  F3 radiance=mlRadiancePrepared(p,n,ao,self,base,rough,metal,camera,receiverNormal)+base*emission;
  return mlFinish(radiance,p,camera);

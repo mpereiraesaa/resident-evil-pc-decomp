@@ -39,3 +39,26 @@ held = [[2200, 20250, 2450, 31300]]   # the flight's west wall: 5:03's walkway r
 [room.503]          # the same for the laboratory flight, held by 5:05
 same_as = "505"
 shift = [15300, -15326]
+
+# Caves with uneven rock (a reading's [relief]): the field was solved from their
+# flat walls and stays. To solve one again, build the room without [relief] first.
+[room.306]
+keep_field = true
+[room.307]
+keep_field = true
+[room.308]
+keep_field = true
+[room.309]
+keep_field = true
+[room.30A]
+keep_field = true
+[room.30B]
+keep_field = true
+[room.30C]
+keep_field = true
+[room.30D]
+keep_field = true
+[room.30E]
+keep_field = true
+[room.30F]
+keep_field = true

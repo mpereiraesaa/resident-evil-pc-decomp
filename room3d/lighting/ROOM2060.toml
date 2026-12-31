@@ -2,3 +2,4 @@
 inherit = "_MANSION"
 source = "ROOM2060"
 lamp_gain = 5.0
+ambient = [0.085, 0.062, 0.056]   # the default left the wall opposite the lamp black

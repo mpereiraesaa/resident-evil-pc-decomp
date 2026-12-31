@@ -1,5 +1,5 @@
 inherit = "_MANSION"
-ambient = [0.008, 0.009, 0.014]
+ambient = [0.021, 0.023, 0.036]
 exposure = 1.2
 fixture_intensity = 2.0
 fixture_min_reach = 5500

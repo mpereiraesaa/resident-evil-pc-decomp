@@ -1,10 +1,11 @@
 # Water gate: shared courtyard night sky; no invented lamps.
-# Eight distant moon-disc nodes and eight diffuse sky quadrature nodes.
+# Four distant moon-disc nodes and four diffuse sky quadrature nodes.
 inherit = "_MANSION"
 source = "ROOM3010"
-ambient = [0.085, 0.105, 0.090]
+lamp_gain = 1.2
+ambient = [0.056, 0.077, 0.074]
 exposure = 1.8
-fog = [0.0000015, 0.028, 0.040, 0.038, 0.0]
+fog = [0.0000015, 0.028, 0.040, 0.038, -0.8]
 effects = [0.0, 0.0]
 
 [override."light.0"]
@@ -19,17 +20,7 @@ kind = "moon"
 at = [62.5, -60000, 45000.0]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.1"
-kind = "moon"
-at = [-79.82252254698192, -60000, 45073.12396935504]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 
@@ -39,17 +30,7 @@ kind = "moon"
 at = [12.218116465581616, -60000, 44860.780864713095]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.3"
-kind = "moon"
-at = [100.611119633592, -60000, 45131.22938926199]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 
@@ -59,17 +40,7 @@ kind = "moon"
 at = [-184.6337784966429, -60000, 44967.34088430388]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.5"
-kind = "moon"
-at = [174.9012329855264, -60000, 44888.74215218627]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 
@@ -79,17 +50,7 @@ kind = "moon"
 at = [-58.50103954084402, -60000, 45217.6209511344]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.7"
-kind = "moon"
-at = [-111.56782692905635, -60000, 44785.1829383072]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 
@@ -99,17 +60,7 @@ kind = "sky"
 at = [40000.0, -35000, 15000.0]
 color = [0.52, 0.66, 0.68]
 range = 100000
-intensity = 0.70
-radius = 500
-flicker = 0
-
-[[light]]
-ref = "sky.hemisphere.1"
-kind = "sky"
-at = [32677.66952966369, -35000, 32677.669529663686]
-color = [0.52, 0.66, 0.68]
-range = 100000
-intensity = 0.70
+intensity = 1.4
 radius = 500
 flicker = 0
 
@@ -119,17 +70,7 @@ kind = "sky"
 at = [15000.000000000002, -35000, 40000.0]
 color = [0.52, 0.66, 0.68]
 range = 100000
-intensity = 0.70
-radius = 500
-flicker = 0
-
-[[light]]
-ref = "sky.hemisphere.3"
-kind = "sky"
-at = [-2677.6695296636863, -35000, 32677.66952966369]
-color = [0.52, 0.66, 0.68]
-range = 100000
-intensity = 0.70
+intensity = 1.4
 radius = 500
 flicker = 0
 
@@ -139,17 +80,7 @@ kind = "sky"
 at = [-10000.0, -35000, 15000.000000000004]
 color = [0.52, 0.66, 0.68]
 range = 100000
-intensity = 0.70
-radius = 500
-flicker = 0
-
-[[light]]
-ref = "sky.hemisphere.5"
-kind = "sky"
-at = [-2677.6695296636935, -35000, -2677.6695296636863]
-color = [0.52, 0.66, 0.68]
-range = 100000
-intensity = 0.70
+intensity = 1.4
 radius = 500
 flicker = 0
 
@@ -159,16 +90,6 @@ kind = "sky"
 at = [14999.999999999995, -35000, -10000.0]
 color = [0.52, 0.66, 0.68]
 range = 100000
-intensity = 0.70
-radius = 500
-flicker = 0
-
-[[light]]
-ref = "sky.hemisphere.7"
-kind = "sky"
-at = [32677.669529663683, -35000, -2677.6695296636935]
-color = [0.52, 0.66, 0.68]
-range = 100000
-intensity = 0.70
+intensity = 1.4
 radius = 500
 flicker = 0

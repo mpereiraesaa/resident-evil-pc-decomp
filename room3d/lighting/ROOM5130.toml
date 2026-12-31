@@ -1,7 +1,8 @@
 # Main lab: six tank cores, capsule, and two real louvred ceiling strips.
 inherit = "_MANSION"
 source = "ROOM5130"
-ambient = [0.115, 0.135, 0.155]
+lamp_gain = 1.2
+ambient = [0.076, 0.089, 0.103]
 exposure = 1.55
 fog = [0.000001, 0.019, 0.026, 0.030, 0.0]
 effects = [0.0, 0.001]

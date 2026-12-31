@@ -17,9 +17,10 @@ namespace ModernLight {
 // Leaf cards, by material name: pictures of branches cut out by their alpha.
 // A crown is shaded as one mass, what grows in beds and pots from above, and a
 // trail as the wall it hangs on.
-enum Foliage { NotFoliage=0, FoliageCrown=1, FoliageGround=2, FoliageTrail=3 };
+enum Foliage { NotFoliage=0, FoliageCrown=1, FoliageGround=2, FoliageTrail=3, FoliageHanging=4 };
 inline Foliage foliageKind(const char* material){
     if(strncmp(material,"foliage",7)!=0)return NotFoliage;
+    if(strstr(material,"hanging-vine"))return FoliageHanging;   // a trail clear of its wall: it casts
     if(strstr(material,"vine"))return FoliageTrail;
     for(const char* low:{"grass","litter","shrub","strap"})if(strstr(material,low))return FoliageGround;
     return FoliageCrown;
@@ -64,10 +65,11 @@ inline void dropLampBodies(BakeInput& input){
     }
 }
 // A card is mostly holes, so only one of its two triangles casts, and only in
-// crowns: low plants and trails lie too close to what they would darken.
+// crowns and hanging trails: low plants and other trails lie too close to what
+// they would darken.
 inline void thinFoliageCasters(BakeInput& input){
     size_t card=0;
-    for(auto& t:input.triangles)if(t.foliage!=NotFoliage && t.caster)t.caster=t.foliage==FoliageCrown && (card++&1)==0;
+    for(auto& t:input.triangles)if(t.foliage!=NotFoliage && t.caster)t.caster=(t.foliage==FoliageCrown || t.foliage==FoliageHanging) && (card++&1)==0;
 }
 // Shading of leaves. A card's own plane says nothing about the crown it is part
 // of, so its corners take their normal and occlusion from the foliage around
@@ -222,7 +224,7 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
             const V plane=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]).unit();
             for(V p:t.p){
                 cornerSample.push_back(NoSample);
-                result.corners.push_back(t.foliage==FoliageTrail && plane.length()>.5f?BakeCorner{plane,.9f}:foliage.at(p,t.foliage));
+                result.corners.push_back((t.foliage==FoliageTrail || t.foliage==FoliageHanging) && plane.length()>.5f?BakeCorner{plane,.9f}:foliage.at(p,t.foliage));
             }
             continue;
         }

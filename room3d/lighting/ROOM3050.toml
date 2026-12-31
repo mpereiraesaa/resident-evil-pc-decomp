@@ -2,9 +2,10 @@
 # No invented visible lamp; source art shows only its offscreen wash.
 inherit = "_MANSION"
 source = "ROOM3050"
-ambient = [0.10, 0.115, 0.105]
+lamp_gain = 1.2
+ambient = [0.065, 0.083, 0.084]
 exposure = 1.8
-fog = [0.0000015, 0.028, 0.040, 0.038, 0.0]
+fog = [0.0000015, 0.028, 0.040, 0.038, -0.8]
 effects = [0.0, 0.0]
 
 [override."light.0"]
@@ -22,17 +23,7 @@ kind = "moon"
 at = [-19968.750000, -50000, 45000.000000]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.1"
-kind = "moon"
-at = [-20039.911261, -50000, 45036.561985]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 
@@ -42,17 +33,7 @@ kind = "moon"
 at = [-19993.890942, -50000, 44930.390432]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.3"
-kind = "moon"
-at = [-19949.694440, -50000, 45065.614695]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 
@@ -62,17 +43,7 @@ kind = "moon"
 at = [-20092.316889, -50000, 44983.670442]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.5"
-kind = "moon"
-at = [-19912.549384, -50000, 44944.371076]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 
@@ -82,17 +53,7 @@ kind = "moon"
 at = [-20029.250520, -50000, 45108.810476]
 color = [0.65, 0.75, 0.78]
 range = 100000
-intensity = 2.25
-radius = 125
-flicker = 0
-
-[[light]]
-ref = "moon.disc.7"
-kind = "moon"
-at = [-20055.783913, -50000, 44892.591469]
-color = [0.65, 0.75, 0.78]
-range = 100000
-intensity = 2.25
+intensity = 4.5
 radius = 125
 flicker = 0
 

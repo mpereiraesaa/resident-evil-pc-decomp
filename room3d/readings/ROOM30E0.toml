@@ -16,11 +16,11 @@ static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
-[[exemplar]]        # walls and ceiling: pale grey cracked rock (cams 0-2)
+[[exemplar]]        # walls and ceiling: the caves' broken stone, greyed (cams 0-2 are a paler grey)
 material = "rock.grey"
-texture = "save-rock"
-tile = 6000
-gain = 1.0
+texture = "cave-stack-v2"
+tile = 3600
+gain = 1.25
 [[exemplar]]        # the floor: big worn cracked slabs (cams 1, 2)
 material = "rock.floor"
 texture = "save-floor"
@@ -61,6 +61,12 @@ ceiling_material = "rock.grey"
 skirting = 0
 trim = "stone"
 cell = 600
+
+[relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
+materials = ["rock.grey"]
+step = 130
+stone = 100
+hollow = 420
 
 [materials]
 "rock.grey" = [0.36, 0.36, 0.37]

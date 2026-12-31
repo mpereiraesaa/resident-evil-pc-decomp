@@ -3,7 +3,8 @@
 # blue-white light on mottled grey plaster and a pale blue-grey floor.
 inherit = "_CORRIDOR"
 source = "ROOM7140"
-ambient = [0.048, 0.061, 0.072]
+lamp_gain = 1.2
+ambient = [0.041, 0.052, 0.061]
 fixture_intensity = 6.0
 exposure = 1.35
 fog = [0.000002, 0.030, 0.038, 0.048, 0]

@@ -3,7 +3,8 @@
 # olive light, the medallion the brightest thing in it.
 inherit = "_MANSION"
 source = "ROOM7000"
-ambient = [0.075, 0.066, 0.046]
+lamp_gain = 1.2
+ambient = [0.056, 0.055, 0.043]
 exposure = 1.6
 fog = [0.000002, 0.030, 0.028, 0.020, 0]
 effects = [0, 0.001]

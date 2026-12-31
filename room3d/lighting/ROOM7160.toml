@@ -3,7 +3,8 @@
 # floor evenly in warm neutral light with deep shadow between the bookcases.
 inherit = "_MANSION"
 source = "ROOM7160"
-ambient = [0.300, 0.260, 0.180]
+lamp_gain = 1.2
+ambient = [0.158, 0.152, 0.118]
 exposure = 1.40
 fog = [0.000002, 0.035, 0.032, 0.028, 0]
 effects = [0, 0.001]

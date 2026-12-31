@@ -481,6 +481,8 @@ extern bool          g_bSkipDoorAnimations;    // [Game] SkipDoorAnimations
 // original tank controls; only the left analogue stick uses this mode.
 extern bool          g_bAlternateControls;     // [Input] AlternateControls
 // Port-only preference; no original address or game-init wipe membership.
+extern bool          g_bQuickKnife;            // [Input] QuickKnife
+extern int           g_nQuickKnifeKey;         // [Input] QuickKnifeKey (virtual key)
 extern bool          g_bInvertCameraX;         // [Input] InvertCameraX
 extern bool          g_bModernCamera;          // [Game] ModernCamera (ModernCamera.cpp)
 extern float         g_modernCameraDistance;   // [Game] CameraDistance (ModernCamera.cpp)

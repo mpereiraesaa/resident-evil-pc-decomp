@@ -101,6 +101,7 @@ struct Flight { bool active; int stage,room; MATRIX launch; Vec3 previous; int t
 Flight s_flights[64]={};
 struct ShotgunBlast {bool active;int stage,room;Vec3 muzzle,direction;float range,pitch;};
 ShotgunBlast s_shotgun={};
+unsigned int s_blastHit=0;   // enemies this shotgun blast has wounded
 bool s_damageOverride=false;
 Hit s_damageHit={NULL,0,-1};
 // The ray that selected the current damage target (HitReaction reads it).
@@ -301,6 +302,15 @@ void HitFlags(const Hit& hit) {
 }
 }
 bool ModernAim_HasDamageOverride(void) {return s_damageOverride;}
+void ModernAim_MeleeHit(Entity* enemy, int joint, const float point[3], const float dir[3], float distance) {
+    s_lastShot={};
+    s_lastShot.valid=s_lastShot.precise=true;s_lastShot.joint=joint;s_lastShot.distance=distance;
+    for (int k=0;k<3;++k) {s_lastShot.point[k]=point[k];s_lastShot.dir[k]=dir[k];}
+    const unsigned char flags=g_playerEntity.flags;
+    s_damageOverride=true;s_damageHit={enemy,distance,joint};
+    apply_weapon_damage(1);
+    s_damageOverride=false;g_playerEntity.flags=flags;
+}
 bool ModernAim_LastShot(Entity* enemy,HitShot* out) {
     if (!enemy || enemy!=s_lastShotEnemy || !s_lastShot.valid) return false;
     *out=s_lastShot;
@@ -323,6 +333,8 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
             if (!ShotRay(weaponId,&muzzle,&direction,&range)) return NULL;
         } else if (!FireRay(weaponId,&muzzle,&direction,&range)) return NULL;
         if (weaponId==3 && g_playerEntity.animation_frame_id==5) {
+            s_blastHit=0;
+            HitReaction_Noise();
             s_shotgun={true,g_stageId,g_roomId,muzzle,direction,range,s_pitch};
             ModernGameplayTest_OnShotLaunch();
         }
@@ -330,6 +342,7 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
     Hit hit={NULL,range,-1};
     Vec3 hitDir=direction;
     if (weaponId!=3) {
+        if (BulletWeapon(weaponId)) HitReaction_Noise();
         hit=Trace(muzzle,direction,range);
         if (!hit.enemy && hit.distance<range && BulletWeapon(weaponId)) WallImpact(muzzle,direction,hit.distance,true);
     }
@@ -343,14 +356,18 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
         Vec3 side=Unit(Cross(direction,{0,1,0})),vertical=Unit(Cross(side,direction));
         Hit selected={NULL,range,-1};bool selectedDamageable=false;
         Vec3 selectedDir=direction;
+        int landed[30]={};
         for (int pellet=-1;pellet<=1;++pellet) {
             Vec3 pelletDir=Unit(direction+side*spread+vertical*(pellet*0.026f));
             Hit sample=Trace(muzzle,pelletDir,range);
             // every strip pocks the wall; the first pass carries the sound
             if (!sample.enemy && sample.distance<range)
                 WallImpact(muzzle,pelletDir,sample.distance,pellet==0 && g_playerEntity.animation_frame_id==5);
-            bool damageable=sample.enemy && sample.enemy->hit_state==0;
+            const int slot=sample.enemy ? (int)(sample.enemy-g_EnemiesList) : 0;
+            // one blast wounds each enemy once, by the strip that reaches it first
+            bool damageable=sample.enemy && HitReaction_CanHit(sample.enemy,weaponId) && !(s_blastHit>>slot&1);
             if (sample.enemy) {
+                ++landed[slot];
                 // every pellet that lands bleeds, whichever one deals the damage
                 RememberShot(sample,muzzle,pelletDir);
                 HitReaction_PelletBlood(sample.enemy,s_lastShot);
@@ -358,9 +375,18 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
             // Every pellet stops at its nearest obstruction. Another pellet
             // can pass beside a reacting actor and strike a different target.
             if (sample.enemy && ((!selected.enemy) || (damageable && !selectedDamageable) ||
-                (damageable==selectedDamageable && sample.distance<selected.distance))) {
+                (damageable==selectedDamageable && sample.enemy==selected.enemy && HitReaction_IsHeadJoint(sample.enemy,sample.part) &&
+                 !HitReaction_IsHeadJoint(selected.enemy,selected.part)) ||
+                (damageable==selectedDamageable && !(sample.enemy==selected.enemy && HitReaction_IsHeadJoint(selected.enemy,selected.part)) &&
+                 sample.distance<selected.distance))) {
                 selected=sample;selectedDamageable=damageable;selectedDir=pelletDir;
             }
+        }
+        if (selected.enemy && !selectedDamageable) selected={NULL,selected.distance,-1};
+        if (selected.enemy) {
+            const int slot=(int)(selected.enemy-g_EnemiesList);
+            s_blastHit|=1u<<slot;
+            HitReaction_SetPellets(landed[slot]);
         }
         hit=selected;hitDir=selectedDir;
         dbg_printf("[modern-aim] shotgun frame=%u strip=%.2f rays=3\n",g_playerEntity.animation_frame_id,spread);

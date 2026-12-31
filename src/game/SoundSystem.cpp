@@ -1,5 +1,6 @@
 // SoundSystem.cpp - Sound system implementation
 // All functions decompiled from Ghidra with original addresses
+#include "ModernMelee.h"
 #include "../Globals.h"
 #include "../platform/platform.h"
 #include "../marni/MarniSound.h"
@@ -1097,6 +1098,7 @@ void Play3DSnd(int bank, int soundId, int vol, int pos) // 0x0047f9c0
         } else {
             if (soundId > 0x0F) return;
         }
+        if (ModernMelee_PlaySound(soundId)) return;   // port: the quick knife beside the gun's bank
         handle = g_SfxBanks[soundId * 2];
         break;
 

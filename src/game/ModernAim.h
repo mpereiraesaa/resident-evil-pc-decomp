@@ -14,6 +14,8 @@ void ModernAim_DrawReticle(void);
 // world segment, independently of aim input or the current camera.
 void ModernAim_RegisterEffect(int slot, const unsigned char* phases, unsigned int count);
 bool ModernAim_HasDamageOverride(void);
+// The quick knife: weapon damage to one enemy at a known body part.
+void ModernAim_MeleeHit(Entity* enemy, int joint, const float point[3], const float dir[3], float distance);
 // Delayed shotgun damage passes use the original captured blast.
 bool ModernAim_HasShotgunBlast(unsigned int weaponId);
 // -1 classic effect, 0 flying, 1 world impact, 2 actor impact.

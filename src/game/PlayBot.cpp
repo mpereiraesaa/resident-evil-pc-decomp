@@ -17,6 +17,14 @@
 //     fight <enemy slot, -1 nearest> <ticks>
 //     kill <1 = bosses too>              every enemy in the room dies as if shot
 //     flag <bank 0-3, 7> <bit> <0/1>        one story flag, to film a scene no save leads to
+//     give <slot 0-7> <item id> <count>  put an item in the inventory, to try a weapon
+//     near <enemy slot, -1 nearest> <distance>  stand in plain view of an enemy, facing it
+//     side <distance>                    film the player and the nearest enemy side-on
+//     knife <ticks>                      tap the quick knife button
+//     struggle <0/1>                     0: the steps go on while an enemy holds the player (default 1: it shakes loose)
+//     equip <weapon id>                  change the weapon in hand at once
+//     rig <enemy slot, -1 player>        log its joints
+//     revive                             no enemy is dead any more, for the next room; hardy on, autokill off
 //     hardy <0/1>                        the player's health stays up (to watch enemies)
 //     limbs <0/1>                        count limbs through walls and furniture ("limbs")
 //     autokill <0/1>                     the same by itself, bosses spared
@@ -29,6 +37,7 @@
 #include "ModernPose.h"
 #include "ModernLayout.h"
 #include "PlayBot.h"
+#include "ModernMelee.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "../platform/platform.h"
@@ -86,6 +95,8 @@ int s_wantStage = -1, s_wantRoom = -1;   // a room change asked for, 0-based sta
 int s_wantAt[3] = { -1, -1, 0 };         // where it arrives: x, z, angle; x < 0 picks a door
 bool s_autokill = false;
 bool s_hardy = false;
+bool s_knife = false;
+bool s_struggle = true;    // shake loose by itself when held
 // Limbs through walls ([0]) and furniture ([1]) since `limbs 1`.
 struct Limbs { int ticks, through; float deepest; int entity, joint, at[3], stage, room; };
 bool s_limbsOn = false;
@@ -210,7 +221,7 @@ int NearestEnemy()
     float bestDistance = 1e30f;
     for (int i = 0; i < 30; ++i) {
         const Entity& e = g_EnemiesList[i];
-        if (!Alive(e)) continue;
+        if (!Alive(e) || std::abs(e.scaMatrixData.localMatrix.t[1] - g_playerEntity.position.y) > 2500) continue;
         const float dx = (float)(e.position.x - g_playerEntity.position.x);
         const float dz = (float)(e.position.z - g_playerEntity.position.z);
         if (dx * dx + dz * dz < bestDistance) { bestDistance = dx * dx + dz * dz; best = i; }
@@ -395,6 +406,69 @@ unsigned int RunStep(DWORD* raw)
         Next();
         return 0;
     }
+    if (s.op == "give") {                    // <slot 0-7> <item id> <count>, to try a weapon no save carries
+        if (g_ItemSlotsPointer != NULL && s.a >= 0 && s.a < 8) {
+            unsigned char* slot = (unsigned char*)g_ItemSlotsPointer + (int)s.a * 2;
+            slot[0] = (unsigned char)s.b; slot[1] = (unsigned char)s.c;
+        }
+        Next();
+        return 0;
+    }
+    if (s.op == "near") {                    // <enemy slot, -1 nearest> <distance>: stand there in plain view, facing it
+        int slot = (int)s.a;
+        if (slot < 0) slot = NearestEnemy();
+        if (slot < 0 || slot >= 30 || !Alive(g_EnemiesList[slot])) { Next(); return 0; }
+        const Entity& e = g_EnemiesList[slot];
+        const int* at = e.scaMatrixData.localMatrix.t;
+        int* own = (int*)g_playerEntity.scaMatrixData.localMatrix.t;
+        const float eye[3] = { (float)at[0], (float)own[1] - 1500.0f, (float)at[2] };
+        float best = 0, yaw = 0;
+        for (int i = 0; i < 16; ++i) {       // in front of it first, then either side
+            const float a = (e.angle & 4095) * kPi / 2048 + ((i & 1) ? -1 : 1) * ((i + 1) / 2) * kPi / 8;
+            const float direction[3] = { std::cos(a), 0, -std::sin(a) };
+            const float free = Room3D_Raycast(eye, direction, s.b + 700.0f, 1) - 700.0f;
+            if (free > best + 50.0f) { best = free; yaw = a; }
+        }
+        if (best > 800.0f) {
+            own[0] = at[0] + (int)(std::cos(yaw) * best);
+            own[2] = at[2] - (int)(std::sin(yaw) * best);
+            g_playerEntity.position.x = (short)own[0]; g_playerEntity.position.z = (short)own[2];
+            g_playerEntity.directionAngle = (short)((int)std::lround(yaw * 2048 / kPi + 2048) & 4095);
+        }
+        Next();
+        return 0;
+    }
+    if (s.op == "knife") {                   // <ticks>: tap the quick knife's button
+        s_knife = s_ticks % 6 < 3;
+        if (s_ticks > (int)s.a) { s_knife = false; Next(); }
+        return 0;
+    }
+    if (s.op == "struggle") { s_struggle = s.a != 0; Next(); return 0; }
+    if (s.op == "equip") {
+        for (int i = 0; i < 8 && g_ItemSlotsPointer != NULL; ++i)   // its ammunition too
+            if (((const unsigned char*)g_ItemSlotsPointer)[i * 2] == (unsigned char)s.a) g_EquippedItemId = (unsigned char)(i + 1);
+        ModernMelee_SetWeapon((unsigned char)s.a);
+        Next();
+        return 0;
+    }
+    if (s.op == "rig") {                     // where an enemy's joints are: forward, up, side
+        const Entity& e = s.a < 0 ? *(const Entity*)&g_playerEntity : g_EnemiesList[(int)s.a % 30];
+        const float a = (e.angle & 4095) * kPi / 2048, c = std::cos(a), n = -std::sin(a);
+        for (int j = 0; e.jointsStructs && j < e.jointCount; ++j) {
+            const int* t = e.jointsStructs[j].world.t; const int* o = e.scaMatrixData.localMatrix.t;
+            const float x = (float)(t[0] - o[0]), z = (float)(t[2] - o[2]);
+            dbg_printf("[rig] id=%02X joint=%d flags=%02X forward=%.0f up=%d side=%.0f\n", e.id, j, e.jointsStructs[j].flags & 255,
+                       x * c + z * n, o[1] - t[1], -x * n + z * c);
+        }
+        Next();
+        return 0;
+    }
+    if (s.op == "revive") {                  // every enemy is back when its room loads next
+        s_autokill = false; s_hardy = true;
+        for (int b = 0; b < 8; ++b) g_EnemiesFlags[b] = 0;
+        Next();
+        return 0;
+    }
     if (s.op == "hardy") { s_hardy = s.a != 0; Next(); return 0; }
     // Holds the camera at the player's shoulder, turned to a point of the room; 0 0 0 lets go.
     if (s.op == "look") {
@@ -404,6 +478,29 @@ unsigned int RunStep(DWORD* raw)
     }
     // A camera of its own for filming, while the next steps run: see ModernCamera_Film.
     if (s.op == "film") { ModernCamera_Film(s.film[0] > 0 ? s.film : NULL); Next(); return 0; }
+    if (s.op == "side") {                    // <distance>: film the player and the nearest enemy from the clearest side
+        const int slot = NearestEnemy();
+        const int* own = g_playerEntity.scaMatrixData.localMatrix.t;
+        const int* at = slot < 0 ? own : g_EnemiesList[slot].scaMatrixData.localMatrix.t;
+        const float middle[3] = { (own[0] + at[0]) * 0.5f, (float)own[1] - 1300.0f, (own[2] + at[2]) * 0.5f };
+        const float along = std::atan2(-(float)(at[2] - own[2]), (float)(at[0] - own[0]));
+        float best = 0, yaw = along + kPi / 2;
+        for (int i = 0; i < 14; ++i) {       // square to the pair first, then up to 54 degrees round
+            const float a = along + ((i & 1) ? -1 : 1) * kPi / 2 + ((i / 2 & 1) ? -1 : 1) * ((i / 2 + 1) / 2) * kPi / 10;
+            float free = s.a;
+            for (int h = 0; h < 3; ++h) {    // a table hides the feet, a stair the heads
+                const float from[3] = { middle[0], own[1] - 400.0f - 800.0f * h, middle[2] };
+                const float direction[3] = { std::cos(a), 0, -std::sin(a) };
+                free = std::fmin(free, Room3D_Raycast(from, direction, s.a + 200.0f, 1) - 200.0f);
+            }
+            if (free > best + 150.0f) { best = free; yaw = a; }
+        }
+        const float path[15] = { 1, middle[0] + std::cos(yaw) * best, middle[1] - 200, middle[2] - std::sin(yaw) * best, middle[0], middle[1], middle[2],
+                                 middle[0] + std::cos(yaw) * best, middle[1] - 200, middle[2] - std::sin(yaw) * best, middle[0], middle[1], middle[2], 0, 0 };
+        ModernCamera_Film(path);
+        Next();
+        return 0;
+    }
     if (s.op == "limbs") { s_limbsOn = s.a != 0; if (s_limbsOn) memset(s_limbs, 0, sizeof(s_limbs)); Next(); return 0; }
     if (s.op == "autokill") { s_autokill = s.a != 0; Next(); return 0; }
     if (s.op == "turbo") { s_turbo = s.a != 0; Next(); return 0; }
@@ -543,6 +640,8 @@ bool PlayBot_Enabled(void)
     return path != NULL && path[0] != 0;
 }
 
+bool PlayBot_Knife(void) { return s_knife && PlayBot_Enabled(); }
+
 bool PlayBot_RightStick(float* x, float* y)
 {
     if (s_stickX == 0.0f || !PlayBot_Enabled()) return false;
@@ -619,7 +718,7 @@ DWORD PlayBot_PadWord(void)
     if (!s_steps.empty()) {
         // Held by an enemy: shake loose the way a player does, by hammering
         // the directions and the action button.
-        if (g_playerEntity.isBeingAttackedFlag != 0 && InRoom())
+        if (s_struggle && g_playerEntity.isBeingAttackedFlag != 0 && InRoom())
             bits = (s_total & 2) ? (2 | 0x4000) : 8;
         else
             bits = RunStep(&raw);

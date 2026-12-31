@@ -368,7 +368,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
 
     Entity* enemy = NULL;
 
-    const bool modern = (ModernAim_Active() || ModernAim_HasDamageOverride() || ModernAim_HasShotgunBlast(weapon_id)) && weaponAdj != 0;
+    const bool modern = ModernAim_HasDamageOverride() || ((ModernAim_Active() || ModernAim_HasShotgunBlast(weapon_id)) && weaponAdj != 0);
     if (modern) enemy = ModernAim_SelectTarget(weapon_id);
 
     // Second pass: check each active enemy for weapon hit
@@ -392,7 +392,13 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         activeIdx[0] = activeIdx[idx];
     }
 
-    if (enemy == NULL || (modern && enemy->hit_state != 0) || (!modern && check_weapon_line_of_sight((VECTOR*)enemy->scaMatrixData.localMatrix.t) && weaponAdj < 5)) {
+    // Port addition: with real hit points a round counts during a hit reaction
+    // too (HitReaction_CanHit); the original drops it.
+    const bool blocked = modern && enemy != NULL && !HitReaction_CanHit(enemy, weapon_id);
+    if (blocked)
+        dbg_printf("[combat] dropped weapon=%u enemy=%d id=%u hit_state=%02X state=%u action=%u\n", weapon_id,
+                   (int)(enemy - g_EnemiesList), enemy->id, enemy->hit_state, enemy->state, enemy->action_behavior);
+    if (enemy == NULL || blocked || (!modern && check_weapon_line_of_sight((VECTOR*)enemy->scaMatrixData.localMatrix.t) && weaponAdj < 5)) {
         return 0;
     }
 
@@ -460,6 +466,9 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     }
     hitState |= (unsigned char)(hitStateBase << 3);
     const unsigned char hitStateBefore = enemy->hit_state;
+    dbg_printf("[combat] hit weapon=%u enemy=%d id=%u joint=%d damage=%d health=%d react=%d state=%u action=%u\n", weapon_id,
+               (int)(enemy - g_EnemiesList), enemyType, shot.valid ? shot.joint : -1, damage, enemy->health, react ? 1 : 0,
+               enemy->state, enemy->action_behavior);
     enemy->hit_state = hitState;
 
     typedef void (*postHitFn)(Entity* ent);
@@ -470,6 +479,11 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     postHit(enemy);
     s_preciseHeadHit = -1;
     g_modernFxSuppressBillboards = false;
+
+    if (hitFeel && weaponAdj == 0 && react && enemy->health >= 0 && HitReaction_KnockDown(enemy)) {
+        HitReaction_Impact(enemy, weaponAdj, shot, true, false);
+        return 1;
+    }
 
     if (hitFeel) {
         const bool headExploded = enemy->health == -300;
@@ -1252,7 +1266,9 @@ static void enemy_hit_reaction_zombie(Entity* enemy)
         if (s_preciseHeadHit >= 0)
             blowHead = s_preciseHeadHit == 1 &&
                        ((g_scaled_down_dist == 2 && g_playerDisplacement < 3000) ||
-                        g_scaled_down_dist == 3 || g_scaled_down_dist == 4);
+                        g_scaled_down_dist == 3 || g_scaled_down_dist == 4 ||
+                        // a handgun round that kills through the head, one in three
+                        (g_scaled_down_dist == 1 && enemy->health < 0 && g_RandSeed % 3 == 0));
         if (blowHead && !dcHeadExplodeSuppressed) {
             enemy->health = -300;    // instant kill
             // 0x0043d0c5-0x0043d10c: the original swaps ENTITY to the hit enemy

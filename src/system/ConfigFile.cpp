@@ -464,6 +464,10 @@ void ConfigFile_EnsureExists(void)
         "AlternateControls=%d\n"
         "; 1 = reverse horizontal right-stick orbit; vertical input is unchanged.\n"
         "InvertCameraX=%d\n"
+        "; Modern camera: 1 = the knife has its own button (LB / L1 and the key below,\n"
+        "; a virtual-key code: 70 = F) and works with any weapon in hand.\n"
+        "QuickKnife=%d\n"
+        "QuickKnifeKey=%d\n"
         "; 32 keyboard virtual-key codes, then 128 bytes of pad bindings, as hex.\n"
         "KeyDef=%s\n"
         "SideDef=%s\n",
@@ -491,6 +495,7 @@ void ConfigFile_EnsureExists(void)
         (unsigned)g_dwPlayCount, (unsigned)g_dwClearCount,
         g_bAlternateControls ? 1 : 0,
         g_bInvertCameraX ? 1 : 0,
+        g_bQuickKnife ? 1 : 0, g_nQuickKnifeKey,
         keyHex, sideHex);
 
     fclose(f);
@@ -601,6 +606,8 @@ BOOL ConfigFile_Load(void)
     // and D-pad keep tank controls regardless of this setting.
     g_bAlternateControls = ReadInt(path, "Input", "AlternateControls", 1) != 0;
     g_bInvertCameraX = ReadInt(path, "Input", "InvertCameraX", 0) != 0;
+    g_bQuickKnife = ReadInt(path, "Input", "QuickKnife", 1) != 0;
+    g_nQuickKnifeKey = ReadInt(path, "Input", "QuickKnifeKey", g_nQuickKnifeKey) & 0xff;
     g_bModernCamera = ReadInt(path, "Game", "ModernCamera", 0) != 0;
     // Follow camera framing. The focal length is for the 240-line frame the
     // projection uses: 120 / tan(fov / 2).

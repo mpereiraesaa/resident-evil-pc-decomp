@@ -1487,3 +1487,33 @@ rigged like the rest of the cast (`tools/remaster_characters.py`; judge a face
 with `tools/preview_face_rig.py`). Forest and Kenneth are only ever corpses and
 never speak. A model without a jaw is still followed by the camera when it
 speaks (`LipSync::Candidate::still`).
+
+## Close combat (2026-12-31)
+
+With the modern camera the fight is closer to Resident Evil 4. The classic view
+keeps every original rule.
+
+- **Quick knife** (`ModernMelee`): F, or LB / L1, slashes with any weapon in the
+  hand, and the gun is back after it. The knife need not be carried. A press is
+  kept for two thirds of a second, so it follows a shot. The slash turns to the
+  nearest enemy in front, steps in, and hits only while the blade is across the
+  front (frames 6-10) and near a body part. Low for what lies or crawls.
+  `[Input] QuickKnife=0` turns it off, `QuickKnifeKey` is the key.
+- **Stagger, throw, finish**: the first slash stops a zombie (once in 5 s each),
+  a slash on a reeling one does double and throws it down, to the side with more
+  room and not through the player. Lying, it takes 2x of the knife's base.
+- **Grip**: the knife button stabs a zombie that holds the player and it lets go
+  at once; again after 12 s. Shaking loose works as before.
+- **Every round counts**: bullets and the knife wound ordinary enemies during a
+  hit reaction; the original dropped those hits. Bosses keep their own rules.
+- **Heads**: dog, hunter and chimera take 1.6x there, zombies 2.2x as before. A
+  handgun round that kills through the head bursts it one time in three.
+- **Shotgun**: a blast wounds each enemy once, less if only one or two of its
+  three pellets land, and a pellet on the head is preferred.
+- **Noise**: standing and wandering zombies within 14000 units of a gunshot on
+  the same floor come for it. Those a script holds, or that eat, do not.
+- The end of a zombie's grip no longer spins the player to face away for a moment
+  (`TurnRootWithHeading`, `TurnPose`).
+
+Checked in play with `side`, `struggle` and `rig` of `docs/PLAY_SESSION.md` and
+in `tests/hit_reaction_test.cpp`.

@@ -21,7 +21,7 @@ range = 5500
 radius = 150
 flicker = 0.0
 
-[override."object.10"]
+[override."object.2"]
 # The inherited bulb centre is inside the solid brass stem. This small
 # aperture shift puts it beneath the shade and clears the stem in ray tests.
 offset = [-60, 160, 0]

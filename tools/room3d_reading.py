@@ -45,6 +45,7 @@ from room3d_handmade import (  # noqa: E402
 )
 from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
+import room3d_props as props  # noqa: E402
 import room3d_foliage as foliage  # noqa: E402
 import room3d_details as details  # noqa: E402
 import room3d_images as images  # noqa: E402
@@ -544,6 +545,8 @@ FAMILIES = {
     "books": (tex_books, (0.26, 0.15, 0.09), (1800, 2400)),
     "tiles": (tex_tiles, (0.74, 0.74, 0.70), (1200, 1200)),
 }
+TONES = 8   # as many as Room3D.cpp has in kTones
+DEALT_TONES = (8, 5, 3, 1, 2, 7, 4, 6)     # light beside dark, cold beside warm
 SOLIDS = {
     "glow": {"kd": (1.0, 0.96, 0.84), "emissive": True},
     "iron": {"kd": (0.16, 0.16, 0.17)},
@@ -589,6 +592,7 @@ class Palette:
         self.static = {}    # material -> brightness, tiles cut from the art (static paint)
         self.static_frames = {}  # optional continuous UV frame, independent of face normals
         self.box_frames = {}     # optional rotated frame for the normal-based box UVs (sloped timber)
+        self.tone = 0             # 1..TONES while a thing with its own tint is built (see `toned`)
         self.static_gain = None   # static paint: every lit surface's brightness (the rig's shading kept)
         for name, value in reading.get("materials", {}).items():
             if name in self.spec and "kd" in self.spec[name] and not isinstance(value, dict):
@@ -618,7 +622,18 @@ class Palette:
         surface = self.surfaces.get(name, self.surfaces.get(name.split(".")[0]))
         if surface is not None:
             self.spec[result] = dict(self.spec[result], surface=surface)
-        return result
+        return self.toned(result, self.tone) if self.tone else result
+
+    def toned(self, name, tone):
+        """`name.toneN`: the same picture, drawn in one of the game's TONES of
+        tint and wear (Room3D.cpp's kTones), so that things repeated in a room
+        differ without a texture each."""
+        base = self.spec[name]
+        if base.get("emissive") or name.split(".")[0] in ("glow", "glass", "mirror", "water", "doorart", "flatart"):
+            return name
+        alias = f"{name}.tone{tone}"
+        self.spec[alias] = dict(base, tone_of=name)
+        return alias
 
     def _use(self, name):
         """Register `name` (family or family.variant) and return the material id."""
@@ -663,7 +678,7 @@ class Palette:
     def write_textures(self, out, seed):
         rng = np.random.default_rng(seed)
         for name, spec in self.spec.items():
-            if "map" not in spec:
+            if "map" not in spec or "tone_of" in spec:
                 continue
             family = name.split(".")[0]
             if family in SOLIDS and name in self.static:
@@ -1170,6 +1185,7 @@ class Builder:
         options = relief_settings(reading)
         if options:
             self.mesh.relief = Relief(options, int(reading.get("seed", 1)))
+            self.mesh.relief.toned = self.palette.toned
             self.mesh.floor_material = reading.get("shell", {}).get("floor_material")
         self.hides = []
         self.auto_hides = []   # (camera, group) pairs derived from camera positions
@@ -3091,6 +3107,7 @@ class Builder:
             origin = np.array(c["origin"], float)
             way = np.array(c["target"], float) - origin
             mesh.foliage_cameras.append((origin, way / max(np.linalg.norm(way), 1e-6)))
+        dealt = 0      # crates and cartons so far
         for o in self.items("object"):
             kind = o["kind"]
             floor = o.get("floor", self._level_floor())    # an upper level's things stand on its floor
@@ -3103,8 +3120,29 @@ class Builder:
                 # them and culls their faces from inside (Room3D "solid").
                 group = "solid"
             mesh.set_group(group)
+            # Things repeated in a room differ: each its own `tone` (1..TONES,
+            # 0 for the plain material), crates and cartons also a slight
+            # `turn` (degrees), both dealt in turn unless given, so that neighbours never match.
+            loose = kind == "box" and o.get("style") in ("crate", "carton")
+            dealt += loose
+            self.palette.tone = o.get("tone", DEALT_TONES[dealt % TONES] if loose else 0)
+            if not 0 <= self.palette.tone <= TONES:
+                raise ValueError(f"tone must be 0..{TONES}")
+            mesh.turned = None
+            if loose:
+                x0, z0, x1, z1 = o["box"]
+                turn = o.get("turn", (dealt * 3 % 7 - 3) * 0.9)
+                mesh.turned = ((x0 + x1) / 2, (z0 + z1) / 2, math.radians(turn)) if turn else None
             if kind == "box" and o.get("style") == "display_case":
                 furniture.display_case(mesh, o, floor, self.use)
+            elif kind == "box" and o.get("style") == "crate":
+                props.crate(mesh, o, floor, self.use)
+                if o.get("label"):                            # a shipping paper pasted on that side's boards
+                    box = props.crate_label(o, floor)
+                    mesh.box(*box, self.use("paper"), omit=("bottom",))
+                    self._art_faces(*box, [o["label"]], dict(picture="crate-label"), "paper")
+            elif kind == "box" and o.get("style") == "carton":
+                props.carton(mesh, o, floor, self.use)
             elif kind == "box" and o.get("style") == "fronted":
                 furniture.fronted_box(mesh, o, floor, self.use)
             elif kind == "box" and o.get("style") == "hood":
@@ -3428,12 +3466,8 @@ class Builder:
                                          keycap=o.get("keycap"))
             elif kind == "table":
                 x0, z0, x1, z1 = o["box"]
-                top, thick = o["top"], o.get("thickness", 120)
-                mat = self.use(o.get("material", "wood"))
-                mesh.box((x0, top, z0), (x1, top + thick, z1), mat)
-                leg = o.get("leg", 160)
-                for lx, lz in ((x0 + 200, z0 + 200), (x1 - 200 - leg, z0 + 200), (x0 + 200, z1 - 200 - leg), (x1 - 200 - leg, z1 - 200 - leg)):
-                    mesh.box((lx, top + thick, lz), (lx + leg, floor, lz + leg), mat, omit=("bottom", "top"))
+                top = o["top"]
+                props.plain_table(mesh, o, floor, self.use)
                 if o.get("with") == "typewriter":
                     tx, tz = o.get("typewriter_at", ((x0 + x1) / 2, (z0 + z1) / 2))
                     enamel, paper, iron = self.use("enamel"), self.use("paper"), self.use("iron")
@@ -3453,22 +3487,7 @@ class Builder:
             elif kind == "chair" and o.get("style") == "bentwood_fallen":
                 furniture.fallen_bentwood_chair(mesh, o, floor, self.use)
             elif kind == "chair":
-                x, z = o["at"]
-                facing = o.get("facing", "north")
-                wood, seat = self.use(o.get("material", "wood")), self.use(o.get("seat", "velvet"))
-                half, seat_y = o.get("half", 240), o.get("seat_y", -480)
-                mesh.box((x - half, seat_y, z - half), (x + half, seat_y + 60, z + half), seat)
-                for lx, lz in ((x - half + 20, z - half + 20), (x + half - 60, z - half + 20), (x - half + 20, z + half - 60), (x + half - 60, z + half - 60)):
-                    mesh.box((lx, seat_y + 60, lz), (lx + 40, floor, lz + 40), wood, omit=("bottom", "top"))
-                back_top = o.get("back", -1050)
-                if facing == "north":
-                    mesh.box((x - half, back_top, z - half), (x + half, seat_y, z - half + 50), wood)
-                elif facing == "south":
-                    mesh.box((x - half, back_top, z + half - 50), (x + half, seat_y, z + half), wood)
-                elif facing == "east":
-                    mesh.box((x - half, back_top, z - half), (x - half + 50, seat_y, z + half), wood)
-                else:
-                    mesh.box((x + half - 50, back_top, z - half), (x + half, seat_y, z + half), wood)
+                props.side_chair(mesh, o, floor, self.use)
             elif kind == "fireplace" and o.get("style") == "arched":
                 furniture.arched_fireplace(mesh, o, floor, self.use)
             elif kind == "arch_panel":
@@ -3652,23 +3671,8 @@ class Builder:
                            style=o.get("baluster"))
             elif kind == "bed" and o.get("style") == "wooden":
                 furniture.wooden_bed(mesh, o, floor, self.use)
-            elif kind == "bed" and o.get("style") == "iron":
-                furniture.iron_bed(mesh, o, floor, self.use)
             elif kind == "bed":
-                x0, z0, x1, z1 = o["box"]
-                top = o.get("top", -620)
-                head = o.get("head", "north")
-                linen, frame = self.use(o.get("material", "linen")), self.use(o.get("frame", "iron"))
-                mesh.box((x0, top, z0), (x1, floor, z1), linen, omit=("bottom", head))
-                hb = o.get("headboard", -1100)
-                if head == "north":
-                    mesh.box((x0, hb, z1 - 60), (x1, top, z1), frame)
-                elif head == "south":
-                    mesh.box((x0, hb, z0), (x1, top, z0 + 60), frame)
-                elif head == "west":
-                    mesh.box((x0, hb, z0), (x0 + 60, top, z1), frame)
-                else:
-                    mesh.box((x1 - 60, hb, z0), (x1, top, z1), frame)
+                furniture.iron_bed(mesh, o, floor, self.use)
             elif kind == "canopy_bed":
                 x0, z0, x1, z1 = o["box"]
                 top = o.get("top", -700)
@@ -3726,37 +3730,12 @@ class Builder:
                     w = self.use(o["water"])
                     mesh.box((x0 + rim, top + 300, z0 + rim), (x1 - rim, top + 310, z1 - rim), w, omit=("bottom",))
             elif kind == "toilet":
-                # Pedestal bowl with a seat, a cistern against the wall behind.
-                x, z = o["at"]
-                back = o.get("back", "north")
-                d = SIDES[back]  # points into the room from that wall
-                k = o.get("scale", 1.0)
-                p = self.use(o.get("material", "porcelain"))
-                n = o.get("segments")          # opt-in: rooms that pass the >= 16-sided gate
-                mesh.cylinder(x, z, 200 * k, -350 * k, floor, p, segments=n or 10)
-                mesh.cylinder(x, z, 330 * k, -480 * k, -350 * k, p, segments=n or 12)
-                mesh.cylinder(x, z, 350 * k, -520 * k, -480 * k, self.use(o.get("seat", "wood")), segments=n or 12)
-                tx, tz = x - d[0] * 380 * k, z - d[2] * 380 * k
-                hw, hd = 380 * k, 140 * k
-                if back in ("north", "south"):
-                    mesh.box((tx - hw, -1150 * k, tz - hd), (tx + hw, -520 * k, tz + hd), p)
-                else:
-                    mesh.box((tx - hd, -1150 * k, tz - hw), (tx + hd, -520 * k, tz + hw), p)
+                props.toilet(mesh, o, floor, self.use)
             elif kind == "sink":
-                # Wall basin on two legs, with a mirror above when asked.
                 side = o["wall"]
-                along = o["at"]
-                top = o.get("top", -900)
-                k = o.get("scale", 1.0)
-                line = o.get("line", self._wall_line(side, along))
-                p = self.use(o.get("material", "porcelain"))
-                half, depth = 450 * k, 560 * k
-                self._wall_box(side, line, -half, half, top, top + 240, 0, depth, p, along=along)
-                for u in (-half + 60, half - 120):
-                    self._wall_box(side, line, u, u + 60, top + 240, floor, depth - 120, depth - 60, self.use("iron"), along=along)
-                self._wall_box(side, line, -80, 80, top - 260, top, 0, 120, self.use("steel"), along=along)
-                if o.get("mirror"):
-                    self._wall_box(side, line, -half + 60, half - 60, top - 1500, top - 500, 0, 30, self.use("mirror"), along=along)
+                d = SIDES[side]
+                props.basin(mesh, o, floor, self.use, o.get("line", self._wall_line(side, o["at"])), d[0] + d[2],
+                            side in ("north", "south"))
             elif kind == "keyhole_plate":
                 from room3d_keyhole import emit_keyhole_plate
                 well = o.get("well_material")
@@ -3934,15 +3913,7 @@ class Builder:
             elif kind == "bookcase" and o.get("style") == "hutch":
                 furniture.hutch(mesh, o, floor, self.use)
             elif kind == "bookcase":
-                # Wooden carcass whose open face shows shelves of books.
-                x0, z0, x1, z1 = o["box"]
-                fronts = o.get("front", "south")
-                fronts = [fronts] if isinstance(fronts, str) else list(fronts)
-                top, bottom = o.get("top", -2400), o.get("bottom", floor)
-                wood, books = self.use(o.get("material", "wood")), self.use(o.get("books", "books"))
-                mesh.box((x0, top, z0), (x1, bottom, z1), wood, omit=("bottom", *fronts))
-                faces = ("top", "bottom", "south", "north", "west", "east")
-                mesh.box((x0, top, z0), (x1, bottom, z1), books, omit=tuple(f for f in faces if f not in fronts))
+                props.bookshelf(mesh, o, floor, self.use)
             elif kind == "ladder":
                 # Two rails along the footprint's long horizontal axis with rungs between.
                 x0, z0, x1, z1 = o["box"]
@@ -4019,6 +3990,7 @@ class Builder:
             mesh.set_group(post.get("group"))
             self._lamp_post(post)
             mesh.set_group(None)
+        self.palette.tone, mesh.turned = 0, None
 
     def _armor(self, o):
         """Suit of armour standing at `at` on `base`, facing a side of the
@@ -5176,6 +5148,10 @@ def _build_reading(path, rdt, out, originals, previews, companions):
     started = {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}
     if mesh.headroom:
         apply_headroom_gains(mesh, builder.palette.spec, out)
+    for entry in builder.palette.spec.values():
+        base = builder.palette.spec.get(entry.get("tone_of"))
+        if base and "map" in base:
+            entry["map"] = base["map"]          # a toned thing keeps its material's picture
     write_mtl(out, name, builder.palette.spec)   # again: shared library maps renamed some materials' files
     compact = reading.get("compact_obj", False)
     if not isinstance(compact, bool):

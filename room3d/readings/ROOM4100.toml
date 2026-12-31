@@ -62,7 +62,7 @@ tile = 1200
 gain = 0.5
 [[exemplar]]        # the crates: reddish-brown slats (cam 0)
 material = "crate"
-texture = "gh-crate-slats"
+texture = "golden-walnut"   # bare boards: the crates are planked in the mesh (tools/room3d_props.py)
 tile = 900
 gain = 0.45
 [[exemplar]]        # jerrycans and the chest: off-white plastic (cams 0, 1)
@@ -182,43 +182,41 @@ material = "wood.shelf"
 omit = []
 [[object]]
 kind = "box"
+style = "crate"
 box = [2800, 2420, 3700, 2820]
 top = -3300
 bottom = -2650
 material = "crate"
-omit = []
 [[object]]
 kind = "box"
+label = "north"
+style = "crate"
 box = [3800, 2420, 4800, 2820]
 top = -3450
 bottom = -2650
 material = "crate"
-omit = []
-art_faces = ["north"]
-picture = "gh-crate-label"
 [[object]]
 kind = "box"
+label = "north"
+style = "crate"
 box = [4900, 2420, 5900, 2820]
 top = -3500
 bottom = -2650
 material = "crate"
-omit = []
-art_faces = ["north"]
-picture = "gh-crate-label"
 [[object]]
 kind = "box"
+style = "crate"
 box = [6000, 2420, 6800, 2820]
 top = -3150
 bottom = -2650
 material = "crate"
-omit = []
 [[object]]
 kind = "box"
+style = "carton"
 box = [3000, 2440, 3700, 2800]
 top = -1800
 bottom = -1350
 material = "crate.card"
-omit = []
 [[object]]
 kind = "box"
 box = [5100, 2460, 5450, 2760]
@@ -235,20 +233,19 @@ material = "paper"
 omit = []
 [[object]]
 kind = "box"
+label = "north"
+style = "crate"
 box = [6950, 2380, 8150, 2590]
 top = -1700
 bottom = 0
 material = "crate"
-omit = []
-art_faces = ["north"]
-picture = "gh-crate-label"
 [[object]]
 kind = "box"
+style = "crate"
 box = [7050, 2380, 8050, 2590]
 top = -3200
 bottom = -1700
 material = "crate"
-omit = []
 [[object]]          # north run: board at -2650
 kind = "box"
 box = [2556, 6116, 9400, 6716]
@@ -313,52 +310,49 @@ material = "wood.shelf"
 omit = []
 [[object]]
 kind = "box"
+label = "south"
+style = "crate"
 box = [2800, 6160, 3800, 6660]
 top = -3400
 bottom = -2650
 material = "crate"
-omit = []
-art_faces = ["south"]
-picture = "gh-crate-label"
 [[object]]
 kind = "box"
+style = "crate"
 box = [4000, 6160, 5000, 6660]
 top = -3500
 bottom = -2650
 material = "crate"
-omit = []
 [[object]]
 kind = "box"
+label = "south"
+style = "crate"
 box = [7300, 6160, 8300, 6660]
 top = -3700
 bottom = -2650
 material = "crate"
-omit = []
-art_faces = ["south"]
-picture = "gh-crate-label"
 [[object]]
 kind = "box"
+style = "crate"
 box = [8400, 6160, 9300, 6660]
 top = -3450
 bottom = -2650
 material = "crate"
-omit = []
 [[object]]
 kind = "box"
+style = "carton"
 box = [3200, 6200, 4000, 6640]
 top = -1850
 bottom = -1350
 material = "crate.card"
-omit = []
 [[object]]
 kind = "box"
+label = "south"
+style = "crate"
 box = [7600, 6200, 8600, 6640]
 top = -2000
 bottom = -1350
 material = "crate"
-omit = []
-art_faces = ["south"]
-picture = "gh-crate-label"
 [[object]]          # west rack: board at -2600
 kind = "box"
 box = [792, 2358, 2556, 6716]
@@ -411,36 +405,34 @@ material = "wood.shelf"
 omit = []
 [[object]]
 kind = "box"
+label = "east"
+style = "crate"
 box = [900, 2500, 2500, 3400]
 top = -3233
 bottom = -2600
 material = "crate"
-omit = []
-art_faces = ["east"]
-picture = "gh-crate-label"
 [[object]]
 kind = "box"
+style = "crate"
 box = [900, 3500, 2500, 4400]
 top = -3250
 bottom = -2600
 material = "crate"
-omit = []
 [[object]]
 kind = "box"
+label = "east"
+style = "crate"
 box = [900, 4600, 2500, 5500]
 top = -3233
 bottom = -2600
 material = "crate"
-omit = []
-art_faces = ["east"]
-picture = "gh-crate-label"
 [[object]]
 kind = "box"
+style = "crate"
 box = [900, 5600, 2500, 6600]
 top = -3150
 bottom = -2600
 material = "crate"
-omit = []
 [[object]]          # white chest on the floor under it (cam1: top -500, x 870-1700)
 kind = "box"
 box = [900, 4100, 1700, 5000]
@@ -449,12 +441,11 @@ material = "paper"
 omit = []
 [[object]]          # crate stack by the north shelves (block 3)
 kind = "box"
+label = "south"
+style = "crate"
 box = [5652, 5832, 6696, 6116]
 top = -1800
 material = "crate"
-omit = []
-art_faces = ["south"]
-picture = "gh-crate-label"
 
 # Timber frame across the middle (cam0's posts, beam bottom -4850).
 [[object]]

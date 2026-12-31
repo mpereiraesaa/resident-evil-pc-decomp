@@ -25,6 +25,8 @@ the bosses were fought.
 - `RE1_PLAY_SIZE=1920x1080` before `start` sets the window; the usual one is 960x540.
 - `hardy 1` keeps the player's health up, for watching enemies. `limbs 1` counts
   joints past a wall or furniture (`limbs` in the state).
+- `look X Y Z [BACK]` holds the camera at the player's shoulder (BACK units behind it) and turns
+  it to a point of the room, for pictures of one thing; `look 0 0 0` lets go.
 - `kill` / `autokill 1` skip bosses. `route` uses save slots 97 and 98 as scratch.
 - Do not save inside a cutscene: running events are not stored.
 - The self-destruct clock is not stored either (as in the original): a save made

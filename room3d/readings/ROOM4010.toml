@@ -152,57 +152,18 @@ art_picture = "gh-oak-door"
 # Furniture placed by projecting the collision blocks into the five views.
 [[object]]          # iron bed in the north-east (block 4)
 kind = "bed"
+pillow_puff = 0.6
+pillow = "linen"
+sheet_fold = 46
+sheet = 330
+bend = 220
+bars = 9
+foot = -820
+headboard = -1800
+top = -700
+style = "iron"
 box = [6858, 12852, 10782, 15030]
 head = "west"
-headboard = -660     # no solid slab: the art's head is an iron rail (below)
-[[object]]          # the bed's iron head (cam2): two thin posts, a top rail at
-kind = "box"        # -1800 and spindles (a solid slab read as a black wall)
-box = [6860, 12900, 6920, 12960]
-top = -1800
-material = "iron"
-[[object]]
-kind = "box"
-box = [6860, 14920, 6920, 14980]
-top = -1800
-material = "iron"
-[[object]]
-kind = "box"
-box = [6860, 12900, 6920, 14980]
-top = -1800
-bottom = -1740
-material = "iron"
-omit = []
-[[object]]
-kind = "box"
-box = [6860, 12900, 6920, 14980]
-top = -1100
-bottom = -1060
-material = "iron"
-omit = []
-[[object]]
-kind = "box"
-box = [6875, 13300, 6905, 13330]
-top = -1740
-bottom = -660
-material = "iron"
-[[object]]
-kind = "box"
-box = [6875, 13700, 6905, 13730]
-top = -1740
-bottom = -660
-material = "iron"
-[[object]]
-kind = "box"
-box = [6875, 14100, 6905, 14130]
-top = -1740
-bottom = -660
-material = "iron"
-[[object]]
-kind = "box"
-box = [6875, 14500, 6905, 14530]
-top = -1740
-bottom = -660
-material = "iron"
 [[object]]          # writing desk on the east side (block 3) with a lamp
 kind = "table"
 box = [9576, 10242, 10782, 11736]

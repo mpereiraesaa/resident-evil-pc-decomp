@@ -69,6 +69,7 @@ class Mesh:
         # Set by a reading's [relief]: takes the rock faces (room3d_relief.py).
         self.relief = None
         self.floor_material = None
+        self.turned = None     # (x, z, angle): what is emitted stands turned about that point
 
     def set_group(self, group):
         if group != self.group:
@@ -125,6 +126,11 @@ class Mesh:
                 axes = (0, 1, -1.0)
             su, sv = spec["tile"][0], spec["tile"][-1]   # across, up (equal for a square tile)
             uvs = [((p[axes[0]] + ph[axes[0]]) / su, 1.0 - axes[2] * (p[axes[1]] + ph[axes[1]]) / sv) for p in local]
+        if self.turned:
+            cx, cz, angle = self.turned
+            c, s = math.cos(angle), math.sin(angle)
+            points = [(cx + (p[0] - cx) * c - (p[2] - cz) * s, p[1], cz + (p[0] - cx) * s + (p[2] - cz) * c) for p in points]
+            normal = (normal[0] * c - normal[2] * s, normal[1], normal[0] * s + normal[2] * c)
         if self.relief and self.relief.take(points, uvs, material, normal, self.group, self.floor_material):
             return
         refs = []
@@ -139,7 +145,7 @@ class Mesh:
                 f = spec["static_light"] * (lit[0] + lit[1] + lit[2]) / 3.0
                 color = (min(f, 1.0),) * 3
                 if self.headroom:
-                    self.raw_light.append((len(self.lines), material, f))
+                    self.raw_light.append((len(self.lines), spec.get("tone_of", material), f))
             else:
                 color = self.illumination(point, normal)
             self.vertex_count += 1

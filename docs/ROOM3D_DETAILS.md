@@ -55,6 +55,17 @@ Each arm is a single closed sweep, with no overlapping capped elbow segments.
 The turned backplate, arms, cups and globes are closed solids; assembly joints
 overlap locally to avoid visible gaps. All sides and undersides are emitted.
 
+## Everyday props, statues and rock
+
+- `tools/room3d_props.py` holds the one good model of each kind of plain
+  thing: crate, carton, chair, table, toilet, basin, bookshelf. Improve that
+  model instead of adding a variant.
+- `tools/room3d_blend.py` melts simple volumes into one closed skin; the
+  statues of the art room are made with it (`tools/sculpt_marbles.py`).
+- `[relief]` cuts rock out of flat walls (`tools/room3d_relief.py`): `ribs`
+  for broken rock with ledges, `rubble` for loose stones along the walls. Its
+  pictures come from `tools/make_cave_rock.py`.
+
 ## Export and validation
 
 Both helpers round in `mesh.phase`'s shared base frame to three decimal places,

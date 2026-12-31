@@ -49,9 +49,14 @@ void RoomObjectMesh_BeginLoad()
     g_roomObjectMeshSources.Invalidate();
 }
 
+static void ForgetMeshSourceRange(unsigned int begin, unsigned int end);
+
 void RoomObjectMesh_RegisterRaw(const void* bytes, size_t size, unsigned stage,
                                 unsigned fileStage, unsigned room, unsigned variant)
 {
+    // The room lands where an earlier room's enemies lay: its objects must not
+    // be rounded like the body parts that were read from there.
+    ForgetMeshSourceRange((unsigned int)bytes, (unsigned int)bytes + (unsigned int)size);
     const char* directory = getenv("RE1_ROOM_OBJECT_MESH_DIR");
     if (directory == NULL || directory[0] == 0) return;
     g_roomObjectMeshSources.RegisterRaw(bytes, size, (unsigned int)bytes,
@@ -108,8 +113,7 @@ bool EntityMeshSourceInfo(unsigned int address, const char** path,
     return false;
 }
 
-static void RegisterMeshSourceRange(unsigned int begin, unsigned int end,
-                                    const char* emdPath, bool allowRefine)
+static void ForgetMeshSourceRange(unsigned int begin, unsigned int end)
 {
     for (size_t i = 0; i < g_entityMeshSources.size();) {
         const EntityMeshSource& source = g_entityMeshSources[i];
@@ -118,6 +122,12 @@ static void RegisterMeshSourceRange(unsigned int begin, unsigned int end,
         else
             ++i;
     }
+}
+
+static void RegisterMeshSourceRange(unsigned int begin, unsigned int end,
+                                    const char* emdPath, bool allowRefine)
+{
+    ForgetMeshSourceRange(begin, end);
     if (begin >= end) return;
     const bool chris = emdPath && strcmp(emdPath, "enemy/char10.emd") == 0;
     // Player-facing switch: the authored HD model set uses the full curved

@@ -12,7 +12,7 @@ fixture_flicker = 0.0
 [[light]]
 at = [6000, -3000, 14000]
 color = [1.0, 0.80, 0.54]
-intensity = 1.8
+intensity = 1.12
 range = 11500
 radius = 45
 flicker = 0.0
@@ -20,7 +20,7 @@ flicker = 0.0
 [[light]]
 at = [19200, -3000, 14500]
 color = [0.62, 0.76, 0.72]
-intensity = 1.8
+intensity = 1.12
 range = 11000
 radius = 45
 flicker = 0.0
@@ -28,7 +28,7 @@ flicker = 0.0
 [[light]]
 at = [28100, -5200, 13200]
 color = [1.0, 0.80, 0.54]
-intensity = 2.0
+intensity = 1.24
 range = 12500
 radius = 45
 flicker = 0.0
@@ -36,7 +36,7 @@ flicker = 0.0
 [[light]]
 at = [28000, -2800, 5500]
 color = [0.62, 0.76, 0.72]
-intensity = 1.5
+intensity = 0.93
 range = 9000
 radius = 45
 flicker = 0.0

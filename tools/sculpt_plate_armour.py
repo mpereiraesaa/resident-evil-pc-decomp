@@ -28,7 +28,7 @@ from room3d_sculpt import (Sculpt, catmull_rom, ellipsoid, loft, plate, prism, r
 
 HELMET_TOP = 3400.0
 SEG = 14          # round sections of the big parts (16 suits share a ~126k-triangle room budget)
-SEG_LIMB = 8
+SEG_LIMB = 12
 
 
 def lerp(a, b, t):
@@ -256,6 +256,7 @@ def halberd(s, foot):
 # ------------------------------------------------------------------ build --
 def build(weapon="halberd"):
     s = Sculpt()
+    s.wrap = 2400.0        # the steel wraps round each plate: no seam down a limb
     for side in (-1, 1):
         leg(s, side)
     torso(s)

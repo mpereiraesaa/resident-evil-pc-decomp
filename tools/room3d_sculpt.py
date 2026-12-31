@@ -350,6 +350,43 @@ def check_closed(V, F, name="part"):
         raise ValueError(f"{name}: winding faces inward")
 
 
+def wrapped_uvs(V, F, parts, repeat):
+    """A texture wrapped round each part along its own axis, per face corner.
+
+    Mapping by the way a face looks changes direction in the middle of a round
+    limb and leaves a seam there. Here `v` runs along the part and `u` round
+    it, out from the front and back again on the other side, so it closes on
+    itself at any size. Faces across the axis (the ends) are mapped flat."""
+    uv = np.zeros((len(F), 3, 2))
+    for index, (_, _, first, count) in enumerate(parts):
+        faces = F[first:first + count]
+        p = V[np.unique(faces)]
+        c = p.mean(0)
+        size, axes = np.linalg.eigh(np.cov((p - c).T))
+        axis = axes[:, 2] if size[2] > 1.7 * size[1] else np.array((0.0, 1.0, 0.0))
+        axis = axis * (1 if axis[1] >= 0 else -1)
+        front = np.array((0.0, 0.0, 1.0)) if abs(axis[2]) < 0.8 else np.array((0.0, 1.0, 0.0))
+        front = front - axis * (front @ axis)
+        front /= np.linalg.norm(front)
+        side = np.cross(axis, front)
+        q = V[faces] - c
+        a, x, y = q @ axis, q @ side, q @ front
+        radius = float(np.median(np.hypot((p - c) @ side, (p - c) @ front)))
+        # A corner on the axis has no angle: it takes the other corners'.
+        angle = np.abs(np.arctan2(x, y))
+        away = np.hypot(x, y) > radius * 0.05
+        mean = (angle * away).sum(1) / np.maximum(away.sum(1), 1)
+        angle = np.where(away, angle, mean[:, None])
+        u, v = angle * radius, a
+        n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        end = np.abs(n @ axis) > 0.92
+        u, v = np.where(end[:, None], x, u), np.where(end[:, None], y, v)
+        shift = (index * 0.381966) % 1.0                     # no two parts show the same scratches
+        uv[first:first + count] = np.stack([u / repeat, v / repeat + shift], -1)
+    return uv
+
+
 # ----------------------------------------------------------------- sculpt --
 class Sculpt:
     """Accumulates parts (closed shells) with a material group per face."""
@@ -361,6 +398,7 @@ class Sculpt:
         self.names = []
         self.parts = []     # (name, group, first face, count)
         self.count = 0
+        self.wrap = None    # room units per texture repeat: saves a picture wrapped round every part
 
     def group_id(self, name):
         if name not in self.names:
@@ -405,8 +443,9 @@ class Sculpt:
 
     def save_npz(self, path):
         V, F, G = self.arrays()
+        extra = {"face_uv": wrapped_uvs(V, F, self.parts, self.wrap).astype(np.float32)} if self.wrap else {}
         np.savez_compressed(path, vertices=V.astype(np.float32), faces=F.astype(np.int32),
-                            groups=G, group_names=np.array(self.names))
+                            groups=G, group_names=np.array(self.names), **extra)
         return Path(path)
 
     def save_obj(self, path, flip_y=False):

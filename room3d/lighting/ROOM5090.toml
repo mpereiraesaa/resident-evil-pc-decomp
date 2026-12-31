@@ -16,8 +16,8 @@ enabled = false
 enabled = false
 
 [[light]]
-ref = "object.41.tube.0.0"
-fixture_ref = "object.41"
+ref = "object.35.tube.0.0"
+fixture_ref = "object.35"
 kind = "strip"
 at = [6466.6669921875, -5682.0, 5895.0]
 color = [1.0, 0.94, 0.79]
@@ -27,8 +27,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.41.tube.0.1"
-fixture_ref = "object.41"
+ref = "object.35.tube.0.1"
+fixture_ref = "object.35"
 kind = "strip"
 at = [7000.0, -5682.0, 5895.0]
 color = [1.0, 0.94, 0.79]
@@ -38,8 +38,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.41.tube.0.2"
-fixture_ref = "object.41"
+ref = "object.35.tube.0.2"
+fixture_ref = "object.35"
 kind = "strip"
 at = [7533.3330078125, -5682.0, 5895.0]
 color = [1.0, 0.94, 0.79]
@@ -49,8 +49,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.41.tube.1.0"
-fixture_ref = "object.41"
+ref = "object.35.tube.1.0"
+fixture_ref = "object.35"
 kind = "strip"
 at = [6466.6669921875, -5682.0, 6105.0]
 color = [1.0, 0.94, 0.79]
@@ -60,8 +60,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.41.tube.1.1"
-fixture_ref = "object.41"
+ref = "object.35.tube.1.1"
+fixture_ref = "object.35"
 kind = "strip"
 at = [7000.0, -5682.0, 6105.0]
 color = [1.0, 0.94, 0.79]
@@ -71,8 +71,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.41.tube.1.2"
-fixture_ref = "object.41"
+ref = "object.35.tube.1.2"
+fixture_ref = "object.35"
 kind = "strip"
 at = [7533.3330078125, -5682.0, 6105.0]
 color = [1.0, 0.94, 0.79]
@@ -115,8 +115,8 @@ radius = 55
 flicker = 0.0
 
 [[light]]
-ref = "object.41.roomwash.0"
-fixture_ref = "object.41"
+ref = "object.35.roomwash.0"
+fixture_ref = "object.35"
 kind = "strip"
 at = [7000, -5400, 5895]
 color = [1.0, 0.94, 0.79]
@@ -126,8 +126,8 @@ radius = 160
 flicker = 0.0
 
 [[light]]
-ref = "object.41.roomwash.1"
-fixture_ref = "object.41"
+ref = "object.35.roomwash.1"
+fixture_ref = "object.35"
 kind = "strip"
 at = [7000, -5400, 6105]
 color = [1.0, 0.94, 0.79]

@@ -16,7 +16,7 @@ seed = 7170
 # (the stained beige walls, as the 2F library's), green-damask (the ornamented ceiling),
 # stained-grey-plaster (the grey floor tiles, grouted), books-mansion,
 # porcelain on the bust, door-walnut-4p-v4-dark, brass-plain-warm.
-# Sculpted asset (sculptor #13): sculpt-bust-short-hair-v2, the white bust
+# Sculpted asset: sculpt-marble-curls (tools/sculpt_marbles.py), the white bust
 # beside the pillar (cams 1, 2), on a cylinder pedestal.
 static_paint = true
 static_gain = 1.8
@@ -135,9 +135,9 @@ kind = "box"        # a tall pale plinth against the pillar's east face: the bus
 box = [3384, 9500, 3800, 9950]
 top = -1450
 material = "stone"
-[[object]]          # the white bust (sculptor #13: sculpt-bust-short-hair, the denser v2)
+[[object]]          # the white bust: the curly marble of the art room
 kind = "library_mesh"
-asset = "sculpt-bust-short-hair-v2"
+asset = "sculpt-marble-curls"
 at = [3600, 9725]
 base = -1450
 height = 850

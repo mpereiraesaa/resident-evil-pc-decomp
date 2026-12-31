@@ -97,7 +97,7 @@ struct MarniMeshDraw {
     int uvSet;                     // 0 art, 1 tile, 2 detail
     bool depthWrite;
     bool cullBack;                 // drop faces turned away from the camera
-    float surface[4];              // modern roughness, metallic, bump, emission
+    float surface[4];              // modern roughness, metallic, bump, wear (mlWear; 5: mlSoftFill)
 };
 
 // Port-only: leaf cards. A negative metallic value marks a picture cut out by

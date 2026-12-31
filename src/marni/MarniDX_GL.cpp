@@ -1641,7 +1641,10 @@ F3 mlBump(F3 p,F3 n,float height){
  // depth output and test, including D24 ties; skip only hidden lighting work.
  if(draw.w<-.5 && gl_FragDepth>texelFetch(roomOcclusion,ivec2(gl_FragCoord.xy),0).r+.0000004){outputColor=vec4(0);return;}
  // Keep authored camera dimming when modern lighting replaces vertex tint.
- if(lit)outputColor.rgb=mlShadeSurfacePrepared(texel.rgb*vColor.rgb,vWorld,normal,vAO,vEmission,eye.xyz,0.0,surface.x,surface.y,receiver)*draw.z;
+ if(lit){vec3 albedo=texel.rgb*vColor.rgb;float rough=surface.x,metal=surface.y,gloss=0.0;
+  if(leaf<.5 && surface.w>=1.0 && surface.w<5.0)mlWear(albedo,normal,rough,metal,gloss,vWorld,receiver,vAO,surface.w);
+  outputColor.rgb=mlShadeSurfacePrepared(albedo,vWorld,normal,vAO,vEmission,eye.xyz,0.0,rough,metal,gloss,receiver)*draw.z;
+  if(surface.w>=5.0)outputColor.rgb+=mlSoftFill(albedo,vWorld,normal,eye.xyz)*draw.z;}
  if(lit && surface.x>1.5)outputColor.a=.985;
  })";
  GLuint a=CompileShader(GL_VERTEX_SHADER,vs),b=CompileShader(GL_FRAGMENT_SHADER,fs.c_str());

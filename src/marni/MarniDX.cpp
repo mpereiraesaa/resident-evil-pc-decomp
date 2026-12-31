@@ -215,7 +215,12 @@ PS_OUTPUT main(MESH_OUT i)
     // tolerance exceeds D24 rounding; only their expensive lighting is skipped.
     if(g_Draw.w<-.5 && o.depth>g_RoomOcclusion.Load(int3(i.pos.xy,0))+.0000004){o.color=0;return o;}
     // Authored camera dimming also applies after modern lighting replaces tint.
-    if(lit)o.color.rgb=mlShadeSurfacePrepared(texel.rgb*i.col.rgb,i.world,normal,i.normalAO.w,i.emission,g_From.xyz,0,g_Surface.x,g_Surface.y,receiver)*g_Draw.z;
+    if(lit){
+        float3 albedo=texel.rgb*i.col.rgb;float rough=g_Surface.x,metal=g_Surface.y,gloss=0;
+        [branch] if(leaf<.5 && g_Surface.w>=1.0 && g_Surface.w<5.0)mlWear(albedo,normal,rough,metal,gloss,i.world,receiver,i.normalAO.w,g_Surface.w);
+        o.color.rgb=mlShadeSurfacePrepared(albedo,i.world,normal,i.normalAO.w,i.emission,g_From.xyz,0,rough,metal,gloss,receiver)*g_Draw.z;
+        [branch] if(g_Surface.w>=5.0)o.color.rgb+=mlSoftFill(albedo,i.world,normal,g_From.xyz)*g_Draw.z;   // statues
+    }
     if(lit && g_Surface.x>1.5)o.color.a=.985;   // see mfOcclusion's caller
     return o;
 }

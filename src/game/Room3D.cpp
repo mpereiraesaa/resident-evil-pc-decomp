@@ -346,6 +346,47 @@ void DefaultSurface(Material* m)
         }
 }
 
+// Things repeated in a room share one model and one picture. The room builder
+// (tools/room3d_reading.py, `tone`) ends a material's name in ".toneN" to draw
+// it in one of these tints, and as much worn as that says.
+struct Tone { float r, g, b, wear; };
+const Tone kTones[] = {
+    { 1.0f, 1.0f, 1.0f, 1.0f },    { 1.24f, 1.18f, 1.08f, .55f }, { .78f, .81f, .87f, 1.0f }, { 1.12f, .96f, .76f, 1.1f },
+    { .90f, .94f, 1.00f, .75f },   { .60f, .61f, .64f, 1.1f },    { 1.10f, 1.00f, .87f, .8f }, { .86f, .78f, .67f, 1.1f },
+    { 1.42f, 1.37f, 1.28f, .45f } };
+
+const Tone& MaterialTone(const char* name)
+{
+    static const bool on = []() { const char* v = std::getenv("RE1_TONES"); return !v || v[0] != '0'; }();
+    const char* at = on ? strstr(name, ".tone") : NULL;
+    const int index = at ? at[5] - '0' : 0;
+    return kTones[index > 0 && index < (int)(sizeof(kTones) / sizeof(kTones[0])) ? index : 0];
+}
+
+// How unevenly a material shines: the kind and amount mlWear reads, by family
+// name. Things that glow, glass and the sky (roughness 2) stay as they are.
+float SurfaceWear(const Material& m)
+{
+    static const bool on = []() { const char* v = std::getenv("RE1_WEAR"); return !v || v[0] != '0'; }();
+    if (!on || m.surface[0] > 1.5f || m.surface[1] < 0.0f || m.surface[3] > 0.0f || m.opacity < 1.0f) return 0.0f;
+    static const struct { const char* family; float wear; } kFamilies[] = {
+        { "rock.shaft", 0 }, { "rock", 1.95f }, { "stone.floor", 1.45f }, { "stone.medallion", 0 },
+        { "stone.sculpture", 5 }, { "stone.bust", 5 }, { "statue", 5 },   // no wear: the soft fill of statues (mlSoftFill)
+        { "stone", 1.50f }, { "brick", 1.45f }, { "concrete", 1.50f }, { "plaster.stain", 1.60f },
+        { "wood", 2.85f }, { "planks", 2.90f }, { "panel", 2.75f }, { "parquet", 2.95f }, { "door.lab", 3.70f },
+        { "door.metal", 3.80f }, { "door.cell", 3.80f }, { "door", 2.70f }, { "double_door.lab", 3.70f }, { "double_door", 2.70f },
+        { "chest", 2.80f }, { "crate", 2.60f }, { "coffer", 2.60f }, { "books", 0 },
+        { "steel", 3.85f }, { "iron", 3.70f }, { "brass", 3.60f }, { "copper", 3.80f }, { "armor", 3.90f }, { "tank", 3.80f },
+        { "drum", 3.90f }, { "rust", 3.60f }, { "grating", 3.80f }, { "enamel", 3.45f },
+        { "marble", 4.80f }, { "tiles", 4.90f }, { "checker", 4.90f }, { "porcelain", 4.60f }, { "lacquer", 2.50f } };
+    for (const auto& f : kFamilies)
+        if (strncmp(m.name, f.family, strlen(f.family)) == 0) {
+            const float kind = floorf(f.wear), amount = f.wear - kind;
+            return f.wear >= 5.0f || f.wear <= 0.0f ? f.wear : kind + std::min(amount * MaterialTone(m.name).wear, .97f);
+        }
+    return 0.0f;
+}
+
 bool IsTextSpace(char c)
 {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
@@ -1560,6 +1601,7 @@ void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<
     for (size_t i = 0; i < triangles.size(); ++i) {
         const Triangle& t = triangles[i];
         const Material& m = materials[t.material];
+        const Tone& tone = MaterialTone(m.name);
         const float e1[3] = { t.v[1].x - t.v[0].x, t.v[1].y - t.v[0].y, t.v[1].z - t.v[0].z };
         const float e2[3] = { t.v[2].x - t.v[0].x, t.v[2].y - t.v[0].y, t.v[2].z - t.v[0].z };
         float n[3] = { e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0] };
@@ -1573,8 +1615,8 @@ void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<
             const float ao = bake ? bake->corners[i * 3 + k].ao : 1.0f;
             const float shade = ContactShade(ao, m.surface[3]);
             (*out)[i * 3 + k] = { v.x, v.y, v.z, v.u, v.v, m.surface[1] < 0.0f ? CardSway(t, m, k) : v.tu, v.tv, v.du, v.dv,
-                                  (m.diffuseMap[0] ? 1.0f : m.r) * shade, (m.diffuseMap[0] ? 1.0f : m.g) * shade,
-                                  (m.diffuseMap[0] ? 1.0f : m.b) * shade,
+                                  (m.diffuseMap[0] ? 1.0f : m.r) * shade * tone.r, (m.diffuseMap[0] ? 1.0f : m.g) * shade * tone.g,
+                                  (m.diffuseMap[0] ? 1.0f : m.b) * shade * tone.b,
                                   v.a * m.opacity, nx, ny, nz, ao, m.surface[3], v.density };
         }
     }
@@ -3142,9 +3184,10 @@ bool UploadMeshVertices(bool lit)
             const auto n=prepared?prepared->corners[i*3+k].normal:flat;
             const float ao=prepared?prepared->corners[i*3+k].ao:1;
             const float shade=ContactShade(ao,m.surface[3]);
-            const float r=lit?(m.diffuseMap[0]?1:m.r)*shade:v.r;
-            const float g=lit?(m.diffuseMap[0]?1:m.g)*shade:v.g;
-            const float blue=lit?(m.diffuseMap[0]?1:m.b)*shade:v.b;
+            const Tone& tone=MaterialTone(m.name);
+            const float r=lit?(m.diffuseMap[0]?1:m.r)*shade*tone.r:v.r;
+            const float g=lit?(m.diffuseMap[0]?1:m.g)*shade*tone.g:v.g;
+            const float blue=lit?(m.diffuseMap[0]?1:m.b)*shade*tone.b:v.b;
             vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,m.surface[1]<0?CardSway(t,m,k):v.tu,v.tv,v.du,v.dv,r,g,blue,v.a*m.opacity,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
         }
     }
@@ -3202,6 +3245,7 @@ bool BuildMeshView(int key, MeshView* view)
                                          blend == MARNI_BLEND_DISABLE || s_materials[s_triangles[tri].material].surface[1] < 0.0f, cull };
             group.draw = draw;
             memcpy(group.draw.surface,s_materials[s_triangles[tri].material].surface,sizeof(group.draw.surface));
+            group.draw.surface[3] = SurfaceWear(s_materials[s_triangles[tri].material]);   // glow is in the vertices
         }
         for (unsigned int k = 0; k < 3; ++k) group.indices.push_back((unsigned int)tri * 3 + k);
     };
@@ -3220,6 +3264,7 @@ bool BuildMeshView(int key, MeshView* view)
                 group.draw = {0, 0, material.texture, material.sampler,
                               MARNI_BLEND_ALPHA, MARNI_MESH_TINTED, 0, false, cull};
                 memcpy(group.draw.surface, material.surface, sizeof(group.draw.surface));
+                group.draw.surface[3] = 0.0f;
             }
             Center& center = centers[tri.object];
             for (unsigned int k = 0; k < 3; ++k) {

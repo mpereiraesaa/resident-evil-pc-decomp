@@ -1,8 +1,8 @@
 # B3 passage: 14 physical sloped wall panels and the green EXIT lens.
 inherit = "_MANSION"
 source = "ROOM5050"
-lamp_gain = 2.16
-ambient = [0.091, 0.11, 0.14]
+lamp_gain = 3.4
+ambient = [0.064, 0.077, 0.098]
 exposure = 2.95
 fog = [0.000001, 0.025, 0.032, 0.040, 0.0]
 effects = [0.0, 0.001]

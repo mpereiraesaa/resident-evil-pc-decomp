@@ -267,65 +267,29 @@ art = false
 
 [[object]]          # cardboard boxes along the north wall (block 2)
 kind = "box"
+tape = "paper.tape"
+style = "carton"
 box = [7900, 9500, 9200, 10782]
 top = -900
 material = "crate"
 [[object]]
 kind = "box"
+tape = "paper.tape"
+style = "carton"
 box = [9200, 9600, 10400, 10782]
 top = -1000
 material = "crate"
 [[object]]
 kind = "box"
+tape = "paper.tape"
+style = "carton"
 box = [8300, 9800, 9500, 10700]
 top = -1500
 bottom = -900
 material = "crate"
-omit = []
-[[object]]          # their lids, a little wider, and the tape over the seam
-kind = "box"
-box = [7882, 9482, 9218, 10782]
-top = -914
-bottom = -730
-material = "crate"
-omit = []
-[[object]]
-kind = "box"
-box = [8495, 9476, 8605, 10782]
-top = -920
-bottom = -640
-material = "paper.tape"
-omit = []
-[[object]]          # their lids, a little wider, and the tape over the seam
-kind = "box"
-box = [9182, 9582, 10418, 10782]
-top = -1014
-bottom = -830
-material = "crate"
-omit = []
-[[object]]
-kind = "box"
-box = [9745, 9576, 9855, 10782]
-top = -1020
-bottom = -740
-material = "paper.tape"
-omit = []
-[[object]]          # their lids, a little wider, and the tape over the seam
-kind = "box"
-box = [8282, 9782, 9518, 10718]
-top = -1514
-bottom = -1330
-material = "crate"
-omit = []
-[[object]]
-kind = "box"
-box = [8845, 9776, 8955, 10718]
-top = -1520
-bottom = -1240
-material = "paper.tape"
-omit = []
 [[object]]          # dark crate in the north-east (block 3)
 kind = "box"
+style = "crate"
 box = [10900, 9800, 12000, 10782]
 top = -900
 material = "wood"

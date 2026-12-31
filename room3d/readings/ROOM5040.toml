@@ -269,52 +269,64 @@ material = "iron"
 omit = []
 [[object]]
 kind = "chair"
+padded = true
+seat = "velvet"
+material = "wood"
 at = [5792, 10758]
 facing = "east"
 seat_y = -650
 back = -1750
 half = 270
-material = "velvet"
 [[object]]
 kind = "chair"
+padded = true
+seat = "velvet"
+material = "wood"
 at = [5733, 8631]
 facing = "east"
 seat_y = -650
 back = -1750
 half = 270
-material = "velvet"
 [[object]]
 kind = "chair"
+padded = true
+seat = "velvet"
+material = "wood"
 at = [5796, 6516]
 facing = "east"
 seat_y = -650
 back = -1750
 half = 270
-material = "velvet"
 [[object]]
 kind = "chair"
+padded = true
+seat = "velvet"
+material = "wood"
 at = [8532, 10800]
 facing = "west"
 seat_y = -650
 back = -1750
 half = 270
-material = "velvet"
 [[object]]
 kind = "chair"
+padded = true
+seat = "velvet"
+material = "wood"
 at = [8523, 8577]
 facing = "west"
 seat_y = -650
 back = -1750
 half = 270
-material = "velvet"
 [[object]]
 kind = "chair"
+padded = true
+seat = "velvet"
+material = "wood"
 at = [8604, 6444]
 facing = "west"
 seat_y = -650
 back = -1750
 half = 270
-material = "velvet"
 [[object]]          # projector at the south end of the table, facing the screen
 kind = "box"
 box = [7040, 5370, 7980, 6110]

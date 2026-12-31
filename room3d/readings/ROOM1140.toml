@@ -338,6 +338,7 @@ art_light = true
 # ---- barrels against the wall (cam3)
 [[object]]
 kind = "lathe"
+tone = 7
 at = [17850, 15550]
 profile = [[380, 0], [420, -250], [440, -500], [420, -750], [380, -1000]]
 material = "wood.barrel"
@@ -356,6 +357,7 @@ material = "steel"
 segments = 32
 [[object]]
 kind = "lathe"
+tone = 2
 at = [19250, 15450]
 profile = [[380, 0], [420, -250], [440, -500], [420, -750], [380, -1000]]
 material = "wood.barrel"

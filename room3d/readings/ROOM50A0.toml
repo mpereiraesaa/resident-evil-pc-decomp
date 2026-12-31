@@ -194,10 +194,10 @@ bottom = -1480
 material = "porcelain"
 [[object]]          # small crate beside the basin
 kind = "box"
+style = "crate"
 box = [5200, 10000, 6000, 10836]
 top = -700
 material = "crate"
-omit = []
 
 [[object]]          # the Adam-and-Eve puzzle picture on the west wall (cam 6 places it)
 kind = "box"

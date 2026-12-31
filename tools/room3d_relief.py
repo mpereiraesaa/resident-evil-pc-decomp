@@ -9,19 +9,26 @@ A reading opts in with
     stone = 85                  # how far the stones of the picture stand out of their joints
     arch = 480                  # how far the corner of wall and ceiling closes in
     foot = 130                  # how far the wall's foot stands into the room
+    ribs = 260                  # raw rock: broken faces, ribs and ledges this deep (0 = laid stone)
+    rubble = 0.7                # loose rocks along the walls' feet: 0 none, 1 many
 
 Faces are cut on lines shared by the whole room and each point moves by a
 function of its place alone, so neighbours stay joined. The rock lies flat
 near doors, lamps and furniture, which therefore still fit it. At body height
 it never comes farther than INWARD into the room: the collision stays at the
-flat plane, and arms have that much clearance (docs/ROOM_PROPORTIONS.md).
+flat plane, and arms have that much clearance (docs/ROOM_PROPORTIONS.md). Over
+head height ledges hang out farther. Loose rocks lie within RUBBLE of a wall,
+where no foot treads, and never by a door or another thing.
 """
 import numpy as np
 from scipy.spatial import cKDTree
 
 INWARD = 90.0            # of the clearance of 160 every wall gets
 FLAT, FULL = 120.0, 700.0   # no relief this near to other things; all of it from here
-DEFAULTS = {"step": 130.0, "hollow": 300.0, "stone": 85.0, "arch": 480.0, "foot": 130.0}
+HEAD = 2350.0            # nothing taller walks here
+STONE_TONES = (8, 5, 3, 0, 7)   # of the game's tones: light, dark, earthy, the wall's own, brown
+RUBBLE = 390.0           # the body keeps about 440 from the wall
+DEFAULTS = {"step": 130.0, "hollow": 300.0, "stone": 85.0, "arch": 480.0, "foot": 130.0, "ribs": 0.0, "rubble": 0.0}
 
 
 def settings(reading):
@@ -54,6 +61,32 @@ def noise(points, period, seed):
         value = ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
         total += value * np.where(d == 1, f, 1 - f).prod(axis=1)
     return total
+
+
+def broken(points, period, seed):
+    """Angular rock, about -1..1: every point belongs to the nearest of a loose
+    grid of stones, each a plane with its own height and slant. Stones are
+    wider than high, and lean out over the ones below (-Y is up)."""
+    p = points / (np.array([1.25, 0.8, 1.25]) * period) + 1000.0
+    cell = np.floor(p).astype(np.int64)
+
+    def chance(c, k):
+        h = (c[:, 0] * 374761393 + c[:, 1] * 668265263 + c[:, 2] * 1274126177 + (seed * 8 + k) * 974634777) & 0xFFFFFFFF
+        h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+
+    best, height = np.full(len(p), np.inf), np.zeros(len(p))
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                c = cell + (dx, dy, dz)
+                away = p - c - np.stack([chance(c, k) for k in range(3)], axis=1)
+                distance = (away ** 2).sum(axis=1)
+                nearer = distance < best
+                best = np.where(nearer, distance, best)
+                slant = np.stack([chance(c, 4) - 0.5, -0.45 * chance(c, 5), chance(c, 6) - 0.5], axis=1) * 1.7
+                height = np.where(nearer, 1.3 * (chance(c, 3) - 0.5) + (away * slant).sum(axis=1), height)
+    return np.clip(height, -1, 1)
 
 
 def height_map(image):
@@ -149,7 +182,15 @@ def displaced(faces, others, options, heights, floor, seed):
     hollow = 0.65 * noise(places, 2600.0, seed) + 0.35 * noise(places, 1100.0, seed + 1)
     hollow = np.clip((hollow - 0.25) / 0.5, 0, 1)
     out = -options["hollow"] * hollow + options["stone"] * (stone - 0.5) * 2
-    out = np.minimum(out, INWARD)
+    if options["ribs"]:
+        rough = 0.70 * broken(places, 1450.0, seed + 5) + 0.30 * broken(places, 5.2 * options["step"], seed + 6)
+        # A bed of rock now and then stands out as a ledge, sharp below.
+        bed = (-places[:, 1] + 420 * noise(places, 2100.0, seed + 8)) / 1350.0
+        ledge = (bed - np.floor(bed)) ** 3 * np.clip(noise(places, 1500.0, seed + 9) * 2.2 - 0.7, 0, 1)
+        out = 0.35 * out + options["ribs"] * (1.5 * rough - 0.35 + 0.9 * ledge)
+        up = np.clip((floor - places[:, 1] - HEAD) / 500.0, 0, 1)
+        out = np.minimum(out, INWARD + up * 1.1 * options["ribs"])
+    out = np.minimum(out, INWARD) if not options["ribs"] else out
     move = way * out[:, None]
 
     # The corner of wall and ceiling closes in: a tunnel, not a box.
@@ -176,6 +217,54 @@ def displaced(faces, others, options, heights, floor, seed):
     return [(faces[o], p, uv) for o, p, uv in zip(owner, moved, uvs)]
 
 
+def stone(rng, size):
+    """(points, triangles) of one broken rock of about `size`, base at y 0."""
+    from scipy.spatial import ConvexHull
+    p = rng.normal(size=(13, 3))
+    p /= np.linalg.norm(p, axis=1)[:, None]
+    p *= rng.uniform(0.75, 1.0, (13, 1)) * np.array([1.0, rng.uniform(0.6, 0.95), rng.uniform(0.6, 0.95)]) * size / 2
+    hull = ConvexHull(p)
+    faces = [t if np.dot(np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]), p[t].mean(axis=0)) > 0 else t[::-1] for t in hull.simplices]
+    p[:, 1] += -np.percentile(p[:, 1], 86)      # up is -Y: sunk a little into the ground
+    return p, faces
+
+
+def rubble(faces, others, amount, floor, seed):
+    """[(triangle, normal, tone)] of loose rocks where rock walls meet the floor."""
+    rng = np.random.default_rng(seed)
+    keep_off = cKDTree(others[:, [0, 2]]) if len(others) else None
+    walls = [(np.array(f["points"], float), np.array(f["normal"], float)) for f in faces
+             if abs(f["normal"][1]) < 0.3 and max(p[1] for p in f["points"]) > floor - 30]
+    found = []
+    for points, normal in walls:
+        foot = points[points[:, 1] > floor - 30]
+        a, b = foot[0], foot[np.linalg.norm(foot - foot[0], axis=1).argmax()]
+        length = np.linalg.norm(b - a)
+        side = normal * [1, 0, 1] / max(np.linalg.norm(normal * [1, 0, 1]), 1e-6)
+        # The wall comes in small pieces: each gets its share of the heaps.
+        for at in rng.uniform(0, length, rng.poisson(length / 620)):
+            heap = noise((a + (b - a) * at / length)[None], 1900.0, seed + 11)[0]
+            count = 1 + int(16 * amount * max(heap - 0.40, 0) * rng.uniform(0.6, 1.6))
+            for k in range(count):
+                size = min(rng.uniform(330, 620) if k == 0 else 130 + rng.exponential(110), 620)
+                reach = RUBBLE - size * 0.40              # the wall's foot covers the rest
+                out = rng.uniform(min(130, reach), reach)
+                place = a + (b - a) * np.clip((at + rng.normal(0, 260)) / length, 0, 1) + side * out
+                if keep_off is not None and keep_off.query(place[[0, 2]])[0] < 420 + size:
+                    continue
+                p, triangles = stone(rng, size)
+                tone = STONE_TONES[int(place[0] * 7 + place[2] * 3 + k) % len(STONE_TONES)]
+                turn = rng.uniform(0, 2 * np.pi)
+                c, s = np.cos(turn), np.sin(turn)
+                p = p @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]).T + [place[0], floor, place[2]]
+                for t in triangles:
+                    q = p[t]
+                    n = np.cross(q[1] - q[0], q[2] - q[0])
+                    if q[:, 1].min() < floor and np.linalg.norm(n) > 1:
+                        found.append((q, n / np.linalg.norm(n), tone))
+    return found
+
+
 def points_on(faces, spacing=250.0):
     """Points spread over faces, for distances to them."""
     found = []
@@ -198,6 +287,7 @@ class Relief:
         self.options, self.seed = options, seed
         self.materials = set(options["materials"])
         self.faces, self.others = [], []
+        self.toned = None      # the palette's `toned`: loose rocks differ in tint and wear
 
     def take(self, points, uvs, material, normal, group, floor_material):
         """True when the face is kept back to be displaced."""
@@ -214,7 +304,18 @@ class Relief:
         if not self.faces:
             raise ValueError("[relief] found no faces of its materials on the walls or ceilings")
         taken, self.faces = self.faces, []
-        for face, points, uvs in displaced(taken, points_on(self.others), self.options, heights, floor, self.seed):
+        others = points_on(self.others)
+        for face, points, uvs in displaced(taken, others, self.options, heights, floor, self.seed):
             mesh.set_group(face["group"])
             mesh.emit([tuple(p) for p in points], [tuple(uv) for uv in uvs], face["material"],
                       face["normal"], authored_uv=True)
+        if self.options["rubble"]:
+            mesh.set_group("rubble")
+            material = next((f["material"] for f in taken if abs(f["normal"][1]) < 0.3), taken[0]["material"])
+            for points, normal, tone in rubble(taken, others, self.options["rubble"], floor, self.seed):
+                # The wall's own picture, at a scale that shows its grain.
+                flat = np.abs(normal).argmax()
+                u, v = {0: (2, 1), 1: (0, 2), 2: (0, 1)}[flat]
+                mesh.emit([tuple(p) for p in points], [(p[u] / 1100, p[v] / 1100) for p in points],
+                          self.toned(material, tone) if tone and self.toned else material,
+                          tuple(normal), authored_uv=True)

@@ -426,32 +426,36 @@ material = "wood"
 omit = []
 [[object]]
 kind = "box"
+brace = false
+style = "crate"
 box = [4210, 2560, 4500, 2800]
 top = -3970
 bottom = -3660
 material = "crate.shelf"
-omit = []
 [[object]]
 kind = "box"
+brace = false
+style = "crate"
 box = [4570, 2560, 4850, 2800]
 top = -3970
 bottom = -3660
 material = "crate.shelf"
-omit = []
 [[object]]
 kind = "box"
+brace = false
+style = "crate"
 box = [5480, 2560, 5790, 2800]
 top = -3970
 bottom = -3660
 material = "crate.shelf"
-omit = []
 [[object]]
 kind = "box"
+brace = false
+style = "crate"
 box = [5860, 2560, 6130, 2800]
 top = -3970
 bottom = -3660
 material = "crate.shelf"
-omit = []
 [[object]]
 kind = "cylinder"
 at = [6350, 2650]
@@ -503,18 +507,21 @@ top = -650
 material = "wood"
 [[object]]
 kind = "lathe"
+tone = 7
 at = [8910, 8900]
 profile = [[480, 0], [510, -180], [545, -550], [535, -850], [490, -1200]]
 material = "wood.barrel"
 segments = 32
 [[object]]
 kind = "lathe"
+tone = 2
 at = [8910, 3070]
 profile = [[480, 0], [510, -180], [545, -550], [535, -850], [490, -1200]]
 material = "wood.barrel"
 segments = 32
 [[object]]
 kind = "lathe"
+tone = 4
 at = [7992, 3070]
 profile = [[480, 0], [510, -180], [545, -550], [535, -850], [490, -1200]]
 material = "wood.barrel"

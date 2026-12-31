@@ -5,7 +5,7 @@
 inherit = "_MANSION"
 source = "ROOM7180"
 lamp_gain = 1.2
-ambient = [0.126, 0.136, 0.151]
+ambient = [0.082, 0.088, 0.098]
 exposure = 1.35
 fog = [0.000002, 0.025, 0.030, 0.038, 0]
 effects = [0, 0.001]

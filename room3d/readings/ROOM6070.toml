@@ -251,9 +251,9 @@ material = "marble.green"
 # arms raised to steady the round vase she carries on her head, tilted to
 # the north (her right; cams 0 and 1 agree) with its mouth up and out. She
 # faces cam1 (west). Base on the pedestal top, top of the vase at -4450.
-[[object]]          # sculpted jade vase-bearer (RC1070-1072): hooded figure, both arms up to the tilted urn
+[[object]]          # sculpted jade vase-bearer (RC1070-1072): the urn on her right shoulder, a hand over its top
 kind = "library_mesh"
-asset = "sculpt-vase-bearer-v2"
+asset = "sculpt-jade-bearer"
 at = [9005, 6525]
 base = -2060
 facing = "west"
@@ -325,7 +325,7 @@ segments = 24
 material = "porcelain"
 [[object]]          # sculpted white marble bust: a woman with short curls, on the column (cam6)
 kind = "library_mesh"
-asset = "sculpt-bust-curls-v2"
+asset = "sculpt-marble-curls"
 at = [14700, 12600]
 base = -1800
 height = 900
@@ -333,7 +333,7 @@ facing = "east"
 material = "porcelain"
 [[object]]          # sculpted bald bust on the floor by the cabinet's south end (cam6)
 kind = "library_mesh"
-asset = "sculpt-bust-bald-v2"
+asset = "sculpt-marble-bald"
 at = [13700, 15000]
 height = 760
 facing = "east"

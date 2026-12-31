@@ -14,6 +14,7 @@ import struct
 import sys
 from pathlib import Path
 
+from room3d_modern_lighting import MAX_LIGHTS
 from texture_library import picture_mode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,14 @@ def room_problems(root):
             yield f"{len(files)} {what} (first: {files[0]})"
 
 
+def light_problems(root):
+    """The game refuses a rig of more lamps than it holds and lights nothing."""
+    for path in sorted(Path(root).glob("Stage*/*.lights")):
+        count = sum(line.startswith("light ") for line in path.read_text().splitlines())
+        if count > MAX_LIGHTS:
+            yield f"{path.name}: {count} lamps, the game holds {MAX_LIGHTS}"
+
+
 def picture_problems(library):
     from texture_library import SIDE
     wrong = [p for p in library.glob("*") if p.suffix != ".json" and not 0 < (webp_side(p) or 0) <= SIDE]
@@ -83,6 +92,7 @@ def problems(root=ROOT, limits=LIMITS):
     found = []
     for name in ("assets/room3d", "assets/room3d-original"):
         found += room_problems(root / name)
+        found += light_problems(root / name)
     found += picture_problems(root / "assets/room3d-textures")
     for name, limit in limits.items():
         if (size := disk_mb(root / name)) > limit:

@@ -17,9 +17,9 @@ door_art = true
 door_light = 1.0
 [[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses (cams 0-6)
 material = "rock.cave"
-texture = "cave-stack-green-v2"
-tile = 4600
-gain = 0.9
+texture = "cave-raw-green"
+tile = 5200
+gain = 1.26
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
 texture = "cave-floor"
@@ -77,6 +77,8 @@ cell = 900
 
 [relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
 materials = ["rock.cave"]
+ribs = 260             # broken faces and ledges, not courses
+rubble = 0.7
 step = 190           # a big room: coarser
 
 [materials]

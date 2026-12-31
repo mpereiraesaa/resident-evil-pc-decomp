@@ -16,9 +16,9 @@ door_art = true
 door_light = 1.2
 [[exemplar]]
 material = "rock.cave"
-texture = "cave-stack-v2"
-tile = 4600
-gain = 1.25
+texture = "cave-raw"
+tile = 5200
+gain = 1.75
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
 texture = "cave-floor"
@@ -52,6 +52,8 @@ cell = 800
 
 [relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
 materials = ["rock.cave"]
+ribs = 260             # broken faces and ledges, not courses
+rubble = 0.7
 
 [materials]
 "rock.cave" = [0.42, 0.40, 0.22]

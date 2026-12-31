@@ -22,9 +22,9 @@ depth = 2200
 
 [[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses
 material = "rock.cave"
-texture = "cave-stack-v2"
-tile = 4600
-gain = 1.25
+texture = "cave-raw"
+tile = 5200
+gain = 1.75
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
 texture = "cave-floor"
@@ -42,9 +42,9 @@ tile = 1600
 gain = 0.8
 [[exemplar]]        # the ceiling: the same stacked stone
 material = "rock.ceiling"
-texture = "cave-stack-v2"
-tile = 4600
-gain = 1.0
+texture = "cave-raw"
+tile = 5200
+gain = 1.40
 
 [[exemplar]]        # the walk through the turning tunnel
 material = "rock.turn"
@@ -53,9 +53,9 @@ tile = 3800
 gain = 1.35
 [[exemplar]]        # what lies in the dark: the pit, the lift shaft, the hidden hole
 material = "rock.shaft"
-texture = "cave-stack-v2"
-tile = 4600
-gain = 0.06
+texture = "cave-raw"
+tile = 5200
+gain = 0.08
 
 [shell]
 floor = 0
@@ -69,6 +69,8 @@ cell = 900
 
 [relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
 materials = ["rock.cave", "rock.ceiling"]
+ribs = 260             # broken faces and ledges, not courses
+rubble = 0.7
 step = 190           # a big room: coarser
 
 [materials]

@@ -44,6 +44,7 @@
 extern bool ModernCamera_Active(void);
 extern bool ModernCamera_GetView(float from[3], float to[3]);
 extern float ModernCamera_WallClipDepth(void);
+extern void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distance, float pitch);
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
 extern char g_testShotName[64];
 extern unsigned char DAT_00ae9f23;   // MainMenu.cpp: the inventory cursor (0-6 tabs, 8.. slots)
@@ -391,6 +392,12 @@ unsigned int RunStep(DWORD* raw)
         return 0;
     }
     if (s.op == "hardy") { s_hardy = s.a != 0; Next(); return 0; }
+    // Holds the camera at the player's shoulder, turned to a point of the room; 0 0 0 lets go.
+    if (s.op == "look") {
+        ModernCamera_SetQaLook(s.a != 0 || s.b != 0 || s.c != 0, s.a, s.b, s.c, s.d, 0);
+        Next();
+        return 0;
+    }
     if (s.op == "limbs") { s_limbsOn = s.a != 0; if (s_limbsOn) memset(s_limbs, 0, sizeof(s_limbs)); Next(); return 0; }
     if (s.op == "autokill") { s_autokill = s.a != 0; Next(); return 0; }
     if (s.op == "turbo") { s_turbo = s.a != 0; Next(); return 0; }

@@ -60,6 +60,8 @@ cell = 900
 
 [relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
 materials = ["rock.cave", "stone.web"]
+ribs = 260             # broken faces and ledges, not courses
+rubble = 0.7
 
 [materials]
 "rock.cave" = [0.22, 0.22, 0.18]

@@ -117,6 +117,19 @@ y 0, thins out by knee height and drifts; -0.8 is a night garden, -0.5 thin.
 Each room is installed twice, `room???0` for Chris and `room???1` for Jill:
 name both to `apply`. `tools/room_light.py apply ROOM ...` gives installed rooms the air, lamp
 colours, strengths and gain of their profiles without a rebuild.
+**Uneven shine.** `SurfaceWear` in `Room3D.cpp` gives each family of material
+names a kind and amount of wear, and `mlWear` in the shared shader draws it: 1
+damp patches, runs and pools on stone, 2 worn wax on wood, 3 scuffs on metal, 4
+sheen on tiles. It follows the place in the room, so it needs no pictures and
+crosses faces without a seam. Kind 5 (`statue`, `stone.bust`,
+`stone.sculpture`) is no wear but a soft fill and rim light (`mlSoftFill`) that
+keeps faces turned from the lamps readable. `RE1_WEAR=0` turns both off.
+
+**Tones.** Repeated things share one model and one picture. A material name
+ending in `.toneN` (1 to 8) is drawn in the tint and with the wear of `kTones`.
+In a reading: `tone = N` on any object; crates and cartons are dealt tones and
+a slight turn by themselves. `RE1_TONES=0` turns them off.
+
 Explicit material values override the initial modern-only family defaults:
 matte `.85 0 0 0`, wood/door/parquet `.38 0 .08 0`,
 brass/iron/steel `.3 .8 .04 0`, and `glow`/`emissive`/`shade` emission 2.5.
@@ -250,6 +263,11 @@ does so from light N on, for the second half of a joined room pair. The profile
 key is `lamp_gain`. `python3 tools/room_light.py` lists, applies and tries gains on
 installed rooms without a bake; positions and shadows stay. A game built before
 this line existed rejects such a rig, so install the new executable with it.
+
+A rig holds 64 lamps; the game refuses a longer one and then lights nothing.
+Rooms joined by a stair share one rig: when both together have more, each tube
+of the far room becomes one lamp (`join_lights` in `tools/room3d_join.py`).
+`tools/check_assets.py` names a rig over the limit.
 
 ## Validation and shader caches
 

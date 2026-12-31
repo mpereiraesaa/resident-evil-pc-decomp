@@ -55,6 +55,15 @@ class Formats(unittest.TestCase):
         compact_mods(self.root / "assets/room3d", apply=True)
         self.assertEqual(self.problems(), [])
 
+    def test_a_rig_with_too_many_lamps(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "Stage5").mkdir()
+            rig = Path(folder) / "Stage5/room5050.lights"
+            rig.write_text("modern_lighting 1\n" + "light 0 0 0 500 1 1 1 1 0 0 35 0\n" * 64)
+            self.assertEqual(list(check_assets.light_problems(folder)), [])
+            rig.write_text(rig.read_text() + "light 0 0 0 500 1 1 1 1 0 0 35 0\n")
+            self.assertEqual(list(check_assets.light_problems(folder)), ["room5050.lights: 65 lamps, the game holds 64"])
+
     def test_a_folder_over_its_limit(self):
         (self.stage / "room1050.space").write_bytes(b"x" * 2_100_000)
         os.link(self.stage / "room1050.space", self.stage / "room1051.space")

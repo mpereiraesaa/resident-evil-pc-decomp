@@ -13,16 +13,16 @@ static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
-[[exemplar]]        # walls: dry-stacked mossy stone in rough courses
+[[exemplar]]        # walls: raw broken rock
 material = "rock.cave"
-texture = "cave-stack-v2"
-tile = 4600
-gain = 1.25
+texture = "cave-raw"
+tile = 5200
+gain = 1.75
 [[exemplar]]        # the ceiling: the same stone
 material = "rock.ceiling"
-texture = "cave-stack-v2"
-tile = 4600
-gain = 1.0
+texture = "cave-raw"
+tile = 5200
+gain = 1.40
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
 texture = "cave-floor"
@@ -49,6 +49,12 @@ texture = "black-enamel"
 tile = 800
 gain = 1.4
 
+[[exemplar]]        # lantern cages and fittings
+material = "iron.lamp"   # throws no shadow: thin bars this near the light
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+
 [shell]
 floor = 0
 ceiling = -5200
@@ -61,6 +67,8 @@ cell = 900
 
 [relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
 materials = ["rock.cave", "rock.ceiling"]
+ribs = 260             # broken faces and ledges, not courses
+rubble = 0.7
 
 [materials]
 "rock.cave" = [0.29, 0.32, 0.22]
@@ -128,7 +136,7 @@ at = [2100, 2601]
 radius = 25
 top = -5200
 bottom = -4981
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "cylinder"
@@ -136,63 +144,63 @@ at = [2100, 2601]
 radius = 220
 top = -5011
 bottom = -4961
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [1945, -4376, 2446]
 to = [2255, -4376, 2446]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [2255, -4376, 2446]
 to = [2255, -4376, 2756]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [2255, -4376, 2756]
 to = [1945, -4376, 2756]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [1945, -4376, 2756]
 to = [1945, -4376, 2446]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [1945, -4981, 2446]
 to = [1945, -4381, 2446]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [1945, -4981, 2756]
 to = [1945, -4381, 2756]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [2255, -4981, 2446]
 to = [2255, -4381, 2446]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [2255, -4981, 2756]
 to = [2255, -4381, 2756]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[light]]
 at = [14807, -4153, 2791]
@@ -214,7 +222,7 @@ at = [14807, 2791]
 radius = 25
 top = -5200
 bottom = -4453
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "cylinder"
@@ -222,63 +230,63 @@ at = [14807, 2791]
 radius = 220
 top = -4483
 bottom = -4433
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [14652, -3848, 2636]
 to = [14962, -3848, 2636]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [14962, -3848, 2636]
 to = [14962, -3848, 2946]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [14962, -3848, 2946]
 to = [14652, -3848, 2946]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [14652, -3848, 2946]
 to = [14652, -3848, 2636]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [14652, -4453, 2636]
 to = [14652, -3853, 2636]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [14652, -4453, 2946]
 to = [14652, -3853, 2946]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [14962, -4453, 2636]
 to = [14962, -3853, 2636]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [14962, -4453, 2946]
 to = [14962, -3853, 2946]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[light]]
 at = [29204, -4278, 2970]
@@ -300,7 +308,7 @@ at = [29204, 2970]
 radius = 25
 top = -5200
 bottom = -4578
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "cylinder"
@@ -308,61 +316,61 @@ at = [29204, 2970]
 radius = 220
 top = -4608
 bottom = -4558
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [29049, -3973, 2815]
 to = [29359, -3973, 2815]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [29359, -3973, 2815]
 to = [29359, -3973, 3125]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [29359, -3973, 3125]
 to = [29049, -3973, 3125]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]          # the cage is open below: a plate here threw a black arch on the wall
 kind = "pipe"
 from = [29049, -3973, 3125]
 to = [29049, -3973, 2815]
 radius = 20
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [29049, -4578, 2815]
 to = [29049, -3978, 2815]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [29049, -4578, 3125]
 to = [29049, -3978, 3125]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [29359, -4578, 2815]
 to = [29359, -3978, 2815]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16
 [[object]]
 kind = "pipe"
 from = [29359, -4578, 3125]
 to = [29359, -3978, 3125]
 radius = 16
-material = "iron"
+material = "iron.lamp"
 segments = 16

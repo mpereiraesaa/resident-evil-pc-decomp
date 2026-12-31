@@ -4,9 +4,10 @@ A reading with `[join] reading = "ROOMxxxx", at = [x, y, z]` draws that room
 too, its origin at `at` in this room's coordinates, so both storeys are one
 model whichever room the player is in. Works on the exported files
 (room.obj, .mtl, .cameras, .lights) before they are packed."""
+import math
 from pathlib import Path
 
-from room3d_modern_lighting import lamp_gain, raise_lamps
+from room3d_modern_lighting import MAX_LIGHTS, lamp_gain, raise_lamps
 from room3d_storage import atomic_copy2, atomic_write_text
 
 
@@ -80,17 +81,55 @@ def join_objects(own, other, at, suffix):
     return "\n".join(out + _void(own_void, other_void, at, total)) + "\n", groups
 
 
+TUBE = 800.0   # samples of one lamp tube stand no farther apart than this
+
+
+def _whole_tubes(rig):
+    """A rig with each lit tube as one lamp: three samples in a row become the
+    middle one at their joint strength. Enough for a room seen across a stair."""
+    lines = rig.splitlines()
+    lamps = [line.split() for line in lines if line.startswith("light ")]
+    spots = {int(line.split()[1]) for line in lines if line.startswith("spot ")}
+    kept, new_index, i = [], {}, 0
+    while i < len(lamps):
+        three = lamps[i:i + 3]
+        places = [[float(v) for v in lamp[1:4]] for lamp in three]
+        tube = (len(three) == 3 and not spots & {i, i + 1, i + 2}
+                and all(lamp[4:10] == three[0][4:10] and lamp[11:] == three[0][11:] for lamp in three)
+                and all(abs(a + c - 2 * b) < 1.0 for a, b, c in zip(*places)) and math.dist(places[0], places[1]) <= TUBE)
+        lamp = list(three[1]) if tube else list(three[0])
+        if tube:
+            lamp[8] = _number(3 * float(lamp[8]))
+        for k in range(3 if tube else 1):
+            new_index[i + k] = len(kept)
+        kept.append(" ".join(lamp))
+        i += 3 if tube else 1
+    rest = [line for line in lines if not line.startswith("light ")]
+    for n, line in enumerate(rest):
+        if line.startswith("spot "):
+            words = line.split()
+            rest[n] = " ".join(["spot", str(new_index[int(words[1])]), *words[2:]])
+    return "\n".join(kept + rest) + "\n"
+
+
 def join_lights(own, other, at):
-    """Both rigs' lights under `own`'s settings; `spot` lines count lights."""
+    """Both rigs' lights under `own`'s settings; `spot` lines count lights.
+    The game refuses a rig of more than MAX_LIGHTS and then lights nothing."""
     lines = own.splitlines()
     first = sum(line.startswith("light ") for line in lines)
+    gain = lamp_gain(other)
+    if first + sum(line.startswith("light ") for line in other.splitlines()) > MAX_LIGHTS:
+        other = _whole_tubes(other)
     for line in other.splitlines():
         words = line.split()
         if words and words[0] == "light":
             lines.append(" ".join(["light", *_moved(words[1:4], at), *words[4:]]))
         elif words and words[0] == "spot":
             lines.append(" ".join(["spot", str(int(words[1]) + first), *words[2:]]))
-    return raise_lamps("\n".join(lines) + "\n", lamp_gain(own), (first, lamp_gain(other)))
+    count = sum(line.startswith("light ") for line in lines)
+    if count > MAX_LIGHTS:
+        raise ValueError(f"the joined rooms have {count} lamps, the game holds {MAX_LIGHTS}")
+    return raise_lamps("\n".join(lines) + "\n", lamp_gain(own), (first, gain))
 
 
 def join_room(folder, name, other_folder, other_name, at, cameras):

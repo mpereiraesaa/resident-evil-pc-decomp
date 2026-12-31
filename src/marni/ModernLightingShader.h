@@ -15,6 +15,7 @@ inline std::string ModernLightingShader(bool gl, bool uniformBlock=false) {
 #define ML_DDX(p) dFdx(p)
 #define ML_DDY(p) dFdy(p)
 #define ML_UNROLL
+#define ML_BRANCH
 uniform sampler2D mlShadow;
 #ifdef ML_UNIFORM_BLOCK
 // std140 vec4 members match the shared CPU/D3D constant buffer exactly.
@@ -37,6 +38,7 @@ uniform vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],ml
 #define ML_DDX(p) ddx(p)
 #define ML_DDY(p) ddy(p)
 #define ML_UNROLL [unroll]
+#define ML_BRANCH [branch]
 Texture2D mlShadow : register(t1);
 SamplerState mlShadowSampler : register(s1);
 cbuffer ModernLighting : register(b2) {
@@ -46,10 +48,11 @@ cbuffer ModernLighting : register(b2) {
 )";
  s=std::string("#define ML_MAX_LIGHTS ")+std::to_string(ModernLight::MaxLights)+"\n"+(gl && uniformBlock?"#define ML_UNIFORM_BLOCK\n":"")+s;
  s+=R"(
-F3 mlCubeRay(float face,F2 uv){F2 v=uv*2.0-1.0;F3 ray;
+// Through (x, y), each -1..1, of a side of the cube; not of unit length.
+F3 mlCubeSide(float face,F2 v){F3 ray;
  if(face<.5)ray=F3(1,v.y,-v.x);else if(face<1.5)ray=F3(-1,v.y,v.x);
  else if(face<2.5)ray=F3(v.x,1,-v.y);else if(face<3.5)ray=F3(v.x,-1,v.y);
- else if(face<4.5)ray=F3(v.x,v.y,1);else ray=F3(-v.x,v.y,-1);return normalize(ray);}
+ else if(face<4.5)ray=F3(v.x,v.y,1);else ray=F3(-v.x,v.y,-1);return ray;}
 float mlVisibilitySurface(F3 p,F3 n,int l) {
  // A shadowless fixture keeps its direct light and dynamic actor shadows, but
  // avoids four static depth samples for every shaded receiver.
@@ -58,6 +61,8 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
  if(a.x>=a.y && a.x>=a.z){if(d.x>0.0){face=0.0;uv=F2(-d.z,d.y)/a.x;}else{face=1.0;uv=F2(d.z,d.y)/a.x;}}
  else if(a.y>=a.z){if(d.y>0.0){face=2.0;uv=F2(d.x,-d.z)/a.y;}else{face=3.0;uv=F2(d.x,d.z)/a.y;}}
  else {if(d.z>0.0){face=4.0;uv=F2(d.x,d.y)/a.z;}else{face=5.0;uv=F2(-d.x,d.y)/a.z;}}
+ // One side for every sample below: its three axes are worked out once.
+ F3 middle=mlCubeSide(face,F2(0,0)),across=mlCubeSide(face,F2(1,0))-middle,down=mlCubeSide(face,F2(0,1))-middle;
  uv=uv*.5+.5;float visibility=0.0;
  // Quadratic B-spline over 3x3 depths: a kernel one texel wide leaves the
  // atlas grid visible as saw-teeth along every raked or distant edge.
@@ -70,7 +75,7 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
   // Compare against the receiver plane at the sampled ray, not the centre
   // ray's radial depth. This removes grazing-wall/stair shadow acne without
   // pushing every shadow away from its contact edge.
-  F3 ray=mlCubeRay(face,cell);float den=dot(ray,n);float expected=r;
+  F2 v=cell*2.0-1.0;F3 ray=normalize(middle+across*v.x+down*v.y);float den=dot(ray,n);float expected=r;
   if(abs(den)>.025)expected=dot(d,n)/den;
   float bias=dot(n,n)>.5?30.0:max(40.0,r*(2.0/128.0));
   // The kernel weighs comparison results, never encoded depth.
@@ -123,10 +128,13 @@ F3 mlRadiancePrepared(F3 p,F3 n,float ao,float self,F3 base,float rough,float me
   F3 H=(L+V)/max(length(L+V),.00001);float nh=max(dot(n,H),0.0),nv=max(dot(n,V),.001),vh=sat(dot(V,H));
   // A source of some size spreads its highlight, more the nearer it is: the wide
   // helper lights must not leave a hot spot on a wall like an unseen bulb.
-  float a=rough*rough,wide=min(a+mlShape[l].z/max(d,1.0),1.0),spread=a/max(wide,.0001);
+  // Radius 1 marks a fill light: there is nothing there to be mirrored.
+  float a=rough*rough,wide=min(a+(mlShape[l].z<1.5?4000.0:mlShape[l].z)/max(d,1.0),1.0),spread=a/max(wide,.0001);
   float a2=wide*wide,den=nh*nh*(a2-1.0)+1.0;float distribution=a2*spread*spread/max(3.141593*den*den,.00001);
   float k=(rough+1.0)*(rough+1.0)*.125;float geometry=(nv/(nv*(1.0-k)+k))*(diffuse/(diffuse*(1.0-k)+k));
-  F3 fresnel=F0+(F3(1,1,1)-F0)*pow(1.0-vh,5.0);
+  // Matte room surfaces do not turn into mirrors edge on; characters keep theirs.
+  float graze=mix3(1.0-.9*rough,1.0,step(.5,self));
+  float away=1.0-vh;F3 fresnel=F0+max(F3(graze,graze,graze)-F0,F3(0,0,0))*(away*away*away*away*away);
   F3 spec=distribution*geometry*fresnel/max(4.0*nv*diffuse,.001);
   spec*=1.0-.75*leaf;
   F3 diffuseColor=base*(1.0-metal)*(F3(1,1,1)-fresnel);
@@ -186,15 +194,80 @@ F3 mlNightSky(F3 ray){
  sky+=F3(.115,.135,.165)*(pow(moon,14.0)*(.30+.70*cloud)+pow(moon,220.0)*open*3.0);
  return sky*smoothstep(-.02,.30,up)+F3(.0050,.0068,.0095);
 }
-F3 mlShadeSurfacePrepared(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self,float rough,float metal,F3 receiverNormal){
+// As mlCloud, for every lit pixel: its four corners at once and no sine.
+float mlStain(F2 q){F2 c=floor(q),f=q-c;f=f*f*(3.0-2.0*f);
+ F4 a=ML_FRACT(F4(c.x,c.x+1.0,c.x,c.x+1.0)*.1031),b=ML_FRACT(F4(c.y,c.y,c.y+1.0,c.y+1.0)*.1031);
+ F4 d=a*(b+33.33)+b*(a+33.33)+a*(a+33.33);a+=d;b+=d;F4 h=ML_FRACT((a+b)*a);
+ F2 row=mix3(h.xz,h.yw,f.x);return mix3(row.x,row.y,f.y);}
+// Uneven shine. `wear` is a kind plus its amount (0..0.99): 1 damp stone, 2
+// waxed wood, 3 handled metal, 4 tiles, 0 none (Room3D.cpp, SurfaceWear). It
+// depends on the place in the room alone, so it runs on across faces and needs
+// no pictures; the two slanted axes keep it from smearing on any of them. Call
+// it for a wear of 1 or more: an early return here overflows fxc's stack.
+void mlWear(inout F3 albedo,inout F3 n,inout float rough,inout float metal,out float gloss,F3 p,F3 geometric,float ao,float wear){
+ float kind=floor(wear),amount=wear-kind,level=abs(geometric.y),upright=1.0-smoothstep(.35,.75,level);
+ float along=p.x*.8+p.z*.6;F2 q=F2(along,p.y+p.z*.8-p.x*.6);
+ float broad=mlStain(q/980.0+F2(3.7,8.1)),middle=mlStain(q/270.0);
+ float mixed=broad*.6+middle*.4;
+ ML_BRANCH if(kind<1.5){
+  // Seeps out of the upper rock in runs, gathers in patches and lies in pools.
+  float run=0.0;
+  ML_BRANCH if(upright>0.0)run=smoothstep(.56,.80,mlStain(F2(along/64.0,p.y/1500.0)))*smoothstep(.40,.66,broad);
+  float patches=smoothstep(.44,.74,mixed+.10*sat(1.0+p.y/700.0)*upright);
+  float wet=amount*max(patches,run*upright*.95);
+  float pool=step(.985,-geometric.y)*smoothstep(.55,.61,broad*.7+middle*.3+.07*smoothstep(.8,.95,amount))*smoothstep(.45,.75,amount);
+  albedo*=(1.0-.26*wet)*(1.0-.42*pool);gloss=max(wet*(.75-.45*upright),pool*2.2);
+  rough=mix3(rough,.34+.16*upright,wet);rough=mix3(rough,.14,pool);
+  n=normalize(mix3(n,geometric,max(wet*.35,pool*.94)));
+ }else ML_BRANCH if(kind<2.5){
+  // Wax worn off where hands and feet go, thick where nobody touches it.
+  float dry=smoothstep(.32,.72,mixed);
+  rough=mix3(rough,mix3(max(rough*.72,.24),min(rough+.24,.92),dry),amount);
+  albedo*=1.0-amount*(.13*(1.0-ao)+.05*(1.0-dry));gloss=amount*(.34-.24*upright)*(1.0-dry);
+ }else ML_BRANCH if(kind<3.5){
+  // Fine scuffs one way, dull tarnish in patches.
+  float scuff=mlStain(F2(along/9.0,p.y/170.0));
+  float dull=smoothstep(.46,.70,mixed);
+  rough=mix3(rough,sat(rough*(.78+.50*scuff)+.34*dull),amount);
+  metal*=1.0-.55*dull*amount;albedo*=1.0-amount*(.30*dull*(1.0-.5*scuff)+.10*scuff);gloss=amount*.35*(1.0-dull);
+ }else{
+  // Wiped tiles: a clear sheen, smeared here and there, dirt in the corners.
+  float smear=smoothstep(.36,.74,mixed),light=dot(albedo,F3(.33,.34,.33));
+  rough=mix3(rough,sat(max(rough*.62,.14)+.30*smear+.25*(1.0-smoothstep(.05,.22,light))),amount);
+  albedo*=1.0-amount*(.10*smear+.30*sat(1.0-ao));gloss=amount*.65*(1.0-.8*smear);
+ }
+ rough=clamp(rough,.08,1.0);
+}
+F3 mlShadeSurfacePrepared(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self,float rough,float metal,float gloss,F3 receiverNormal){
  if(rough>1.5){F3 ray=normalize(p-camera);return mlMist(mlNightSky(ray),camera+ray*9000.0,camera);}
  F3 base=pow(max(albedo,F3(0,0,0)),F3(2.2,2.2,2.2));
  F3 radiance=mlRadiancePrepared(p,n,ao,self,base,rough,metal,camera,receiverNormal)+base*emission;
+ // A glossy surface shows the lit room about it, most when seen edge on: the
+ // light that reaches this very place stands in for a picture of the room.
+ ML_BRANCH if(gloss>0.0){float edge=1.0-sat(dot(n,normalize(camera-p)));edge*=edge;
+  F3 about=radiance/max(dot(base,F3(.33,.34,.33)),.03);
+  radiance+=about/(1.0+.35*dot(about,F3(.33,.34,.33)))*(gloss*(.015+.45*edge*sqrt(edge)));
+ }
  return mlFinish(radiance,p,camera);
 }
 F3 mlShadeSurface(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self,float rough,float metal){
- n=normalize(n);return mlShadeSurfacePrepared(albedo,p,n,ao,emission,camera,self,rough,metal,mlReceiverNormal(p,n));
+ n=normalize(n);return mlShadeSurfacePrepared(albedo,p,n,ao,emission,camera,self,rough,metal,0.0,mlReceiverNormal(p,n));
 }
-F3 mlShade(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self){return mlShadeSurface(albedo,p,n,ao,emission,camera,self,.75,0.0);}
+// Light thrown back by the room onto statues, busts and loose objects: it wraps
+// round from every lamp in reach, shadow or not, and draws the outline. Weak
+// against a lit side; on a side no lamp reaches it keeps the face readable.
+F3 mlSoftFill(F3 albedo,F3 p,F3 n,F3 camera){
+ F3 sum=mlAmbient.xyz*.45;
+ for(int l=0;l<ML_MAX_LIGHTS;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-p;float d=length(delta);
+  float fall=sat(1.0-d/mlPos[l].w);
+  sum+=mlColor[l].xyz*(mlColor[l].w*mlFlicker(l)*fall*fall*(.55+.45*dot(n,delta/max(d,1.0)))*.06);
+ }
+ float rim=1.0-sat(dot(n,normalize(camera-p)));rim=rim*rim*rim;
+ F3 base=pow(max(albedo,F3(0,0,0)),F3(2.2,2.2,2.2))+F3(.022,.022,.022);
+ sum/=1.0+dot(sum,F3(.33,.34,.33));
+ return base*sum*(1.0+2.2*rim)+sum*(.035*rim);
+}
+// Some original models have triangles without a normal: they take no side here.
+F3 mlShade(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self){return mlShadeSurface(albedo,p,n,ao,emission,camera,self,.75,0.0)+mlSoftFill(albedo,p,n/max(length(n),.0001),camera);}
 )";return s;
 }

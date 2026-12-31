@@ -128,147 +128,20 @@ art_picture = "gh-diamond-door"
 # Furniture placed by projecting the collision blocks into the three views.
 [[object]]          # iron bed along the south wall (block 7), foot to the west
 kind = "bed"
+pillow_puff = 0.5
+sheet_fold = 22
+sheet = 150
+tube = 26
+bend = 110
+foot_bars = 8
+bars = 8
+foot = -950
+headboard = -1150
+top = -640
+frame = "steel.bed"
+style = "iron"
 box = [6912, 1836, 10512, 3564]
 head = "east"
-headboard = -640     # no slab: white tubular iron ends (cam2 sees the foot)
-# Foot: cam2 puts its top rail at -940.
-[[object]]
-kind = "box"
-box = [6920, 1836, 6980, 1896]
-top = -950
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6920, 3504, 6980, 3564]
-top = -950
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6920, 1836, 6980, 3564]
-top = -950
-bottom = -900
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6920, 1836, 6980, 3564]
-top = -500
-bottom = -450
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6935, 2071, 6965, 2101]
-top = -900
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6935, 2321, 6965, 2351]
-top = -900
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6935, 2571, 6965, 2601]
-top = -900
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6935, 2821, 6965, 2851]
-top = -900
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6935, 3071, 6965, 3101]
-top = -900
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [6935, 3321, 6965, 3351]
-top = -900
-bottom = -500
-material = "steel.bed"
-omit = []
-# Head against the east wall (no camera sees it), a little taller.
-[[object]]
-kind = "box"
-box = [10440, 1836, 10500, 1896]
-top = -1150
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10440, 3504, 10500, 3564]
-top = -1150
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10440, 1836, 10500, 3564]
-top = -1150
-bottom = -1100
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10440, 1836, 10500, 3564]
-top = -500
-bottom = -450
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10455, 2071, 10485, 2101]
-top = -1100
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10455, 2321, 10485, 2351]
-top = -1100
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10455, 2571, 10485, 2601]
-top = -1100
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10455, 2821, 10485, 2851]
-top = -1100
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10455, 3071, 10485, 3101]
-top = -1100
-bottom = -500
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [10455, 3321, 10485, 3351]
-top = -1100
-bottom = -500
-material = "steel.bed"
-omit = []
 [[object]]          # small table with the typewriter and lamp (block 6)
 kind = "table"
 box = [3636, 1836, 5600, 3100]   # cam2's rim

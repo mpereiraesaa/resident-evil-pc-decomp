@@ -57,6 +57,21 @@ class StairRoomTests(unittest.TestCase):
         joined = join_lights("exposure 1\nlight 1 2 3 500\n", "exposure 2\nlight 1 2 3 500\nspot 0 0 1 0 0.2\n", [10, 20, 30])
         self.assertEqual(joined, "exposure 1\nlight 1 2 3 500\nlight 11 22 33 500\nspot 1 0 1 0 0.2\n")
 
+    def test_joined_lights_fit_the_game(self):
+        lamp = "light {} 0 0 500 1 1 1 0.4 0 {} 35 0\n"
+        own = "".join(lamp.format(i, i) for i in range(50))
+        tubes = "".join(lamp.format(10000 * t + 400 * k, t) for t in range(4) for k in range(3))
+        self.assertEqual(join_lights(own, tubes, [0, 0, 0]).count("light "), 62)     # it fits: nothing merged
+        spot = lamp.format(90000, 9) + "spot 24 0 1 0 0.2\n"
+        more = "".join(lamp.format(10000 * t + 400 * k, t) for t in range(8) for k in range(3))
+        joined = join_lights(own, more + spot, [5, 0, 0]).splitlines()
+        lamps = [line for line in joined if line.startswith("light ")]
+        self.assertEqual(len(lamps), 50 + 8 + 1)
+        self.assertEqual(lamps[51], "light 10405 0 0 500 1 1 1 1.2 0 1 35 0")        # the tube's middle, its whole strength
+        self.assertEqual(joined[-1], "spot 58 0 1 0 0.2")
+        with self.assertRaises(ValueError):
+            join_lights(own, own, [0, 0, 0])
+
     def test_seam_lines(self):
         for line in ("seam 3 6500", "seam 3 6000 shifted 1650 7032", "seam 2 -4800 turned 23000 -100"):
             slot, *seam = seam_fields(line.split())

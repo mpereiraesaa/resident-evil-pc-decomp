@@ -59,6 +59,9 @@ skirting = 0
 trim = "stone"
 cell = 900
 
+[relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
+materials = ["rock.cave", "rock.ceiling"]
+
 [materials]
 "rock.cave" = [0.29, 0.32, 0.22]
 "rock.floor" = [0.29, 0.32, 0.22]
@@ -135,12 +138,32 @@ top = -5011
 bottom = -4961
 material = "iron"
 segments = 16
-[[object]]
-kind = "cylinder"
-at = [2100, 2601]
-radius = 220
-top = -4401
-bottom = -4351
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [1945, -4376, 2446]
+to = [2255, -4376, 2446]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [2255, -4376, 2446]
+to = [2255, -4376, 2756]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [2255, -4376, 2756]
+to = [1945, -4376, 2756]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [1945, -4376, 2756]
+to = [1945, -4376, 2446]
+radius = 20
 material = "iron"
 segments = 16
 [[object]]
@@ -201,12 +224,32 @@ top = -4483
 bottom = -4433
 material = "iron"
 segments = 16
-[[object]]
-kind = "cylinder"
-at = [14807, 2791]
-radius = 220
-top = -3873
-bottom = -3823
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [14652, -3848, 2636]
+to = [14962, -3848, 2636]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [14962, -3848, 2636]
+to = [14962, -3848, 2946]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [14962, -3848, 2946]
+to = [14652, -3848, 2946]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [14652, -3848, 2946]
+to = [14652, -3848, 2636]
+radius = 20
 material = "iron"
 segments = 16
 [[object]]
@@ -267,12 +310,32 @@ top = -4608
 bottom = -4558
 material = "iron"
 segments = 16
-[[object]]
-kind = "cylinder"
-at = [29204, 2970]
-radius = 220
-top = -3998
-bottom = -3948
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [29049, -3973, 2815]
+to = [29359, -3973, 2815]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [29359, -3973, 2815]
+to = [29359, -3973, 3125]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [29359, -3973, 3125]
+to = [29049, -3973, 3125]
+radius = 20
+material = "iron"
+segments = 16
+[[object]]          # the cage is open below: a plate here threw a black arch on the wall
+kind = "pipe"
+from = [29049, -3973, 3125]
+to = [29049, -3973, 2815]
+radius = 20
 material = "iron"
 segments = 16
 [[object]]

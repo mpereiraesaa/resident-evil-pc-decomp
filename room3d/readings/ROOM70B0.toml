@@ -8,7 +8,7 @@ seed = 2110
 static_paint = true   # one texture per material (projected, the rug fell back to a procedural pattern)
 door_art = true
 static_gain = 1.6
-static_brightness = { "plaster" = 1.6, "plaster.chimney" = 0.9, "steel.mirror" = 0.9, "stone.firebox" = 0.45, "wood.board" = 0.6, "marble.surround" = 0.5 }
+static_brightness = { "plaster" = 1.6, "plaster.chimney" = 0.9, "steel.mirror" = 0.3, "stone.firebox" = 0.45, "wood.board" = 0.6, "marble.surround" = 0.5 }
 vertex_headroom = true
 door_light = 1.0
 [[exemplar]]          # the yellowed stained plaster: the north wall west of the teal door (cam0)
@@ -48,6 +48,7 @@ skirting = 200
 cell = 600
 
 [materials]
+"steel.mirror" = { surface = [0.6, 0.0, 0.02, 0.0] }   # tarnished: it mirrors nothing, so it must not flare
 plaster = { color = [0.80, 0.72, 0.44], stains = 0.5 }
 "carpet.ceiling" = { color = [0.36, 0.22, 0.16], motif = [0.56, 0.44, 0.30], tile = [3000, 3000] }
 planks = [0.30, 0.17, 0.10]
@@ -118,10 +119,10 @@ omit = ["south"]     # its top closed: open edges along the ceiling otherwise
 group = "chimney"
 [[painting]]        # tilted mirror over the mantel (triangulated corners): its top leans out
 wall = "south"      # (cam2 from above); cut flat, the art's tilted glass sat skewed in a square frame
-line = 2400
-span = [4950, 5940]
-y = [-3340, -2430]
-lean = 200
+line = 2355         # fitted to the game's own panel in it, object 1: 1212 x 970 round
+span = [4504, 5716]   # (5110, -2950, 2439), turned 15 degrees in its plane
+y = [-3435, -2465]
+rotate = 14.94
 material = "steel.mirror"
 art = false         # the art's mirror is turned in its own plane: any cut of it sat skewed in the frame
 frame = "wood"

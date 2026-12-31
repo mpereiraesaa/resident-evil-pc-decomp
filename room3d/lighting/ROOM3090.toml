@@ -3,7 +3,8 @@
 # modeled lanterns are weak accents; the art shows no directly visible lamps.
 inherit = "_MANSION"
 source = "ROOM3090"
-ambient = [0.066, 0.082, 0.052]
+ambient = [0.072, 0.094, 0.080]
+lamp_gain = 1.5
 exposure = 1.45
 fog = [0.000001, 0.020, 0.030, 0.018, 0.0]
 effects = [0.0, 0.001]
@@ -15,7 +16,7 @@ fixture_flicker = 0.004
 tint = [1.0, 1.0, 1.0]
 
 [override."light.0"]
-color = [1.0, 0.86, 0.63]
+color = [1.0, 0.78, 0.50]
 intensity = 1.6
 range = 7500
 flicker = 0

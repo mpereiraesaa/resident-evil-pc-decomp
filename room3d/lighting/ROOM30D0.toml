@@ -2,7 +2,7 @@
 # Near-white lamp pools reveal olive stone; dim neutral fill between fixtures.
 inherit = "_MANSION"
 source = "ROOM30D0"
-ambient = [0.065, 0.065, 0.045]
+ambient = [0.038, 0.046, 0.042]
 exposure = 1.45
 fog = [0.000001, 0.025, 0.027, 0.018, 0.0]
 effects = [0.0, 0.001]
@@ -18,4 +18,4 @@ tint = [1.0, 1.0, 1.0]
 # the whole opposite wall. Near-fixture ceiling shadows still require review.
 [kind.light]
 offset = [0, 0, 150]
-color = [1.0, 0.96, 0.83]
+color = [1.0, 0.82, 0.55]

@@ -167,6 +167,17 @@ def main():
     post['post']=(1/256,1/256,2,.1);pv.render(vertices=3);with_bloom=np.frombuffer(color.read(),np.float32).reshape(256,256,4).copy()
     assert with_bloom[116:120,120:136,:3].mean()>without[116:120,120:136,:3].mean()+.01
     assert (with_bloom[0:20,0:20,:3]==0).all() # no full-screen brightness wash
+    # The film look: halo from the mip levels, darker toe, muted colour, corners dimmed.
+    def film(pixels,strength=1.):
+     tex=ctx.texture((256,256),4,pixels.astype('f4').tobytes(),dtype='f4');tex.build_mipmaps();tex.filter=(moderngl.LINEAR_MIPMAP_LINEAR,moderngl.LINEAR);tex.repeat_x=tex.repeat_y=False;tex.use(0)
+     post['post']=(1/256,1/256,1.4,0);post['look']=(strength,0,0,0);pv.render(vertices=3);return np.frombuffer(color.read(),np.float32).reshape(256,256,4)[:,:,:3].copy()
+    halo=film(source);assert halo[100:110,120:136].mean()>.02 and halo[100:110,120:136].mean()>halo[0:10,120:136].mean()*3
+    flat=lambda rgb:np.dstack([np.full((256,256),v,np.float32) for v in (*rgb,1)])
+    dark,plain=film(flat((.02,.02,.02))),film(flat((.02,.02,.02)),0.);assert .4<dark[118:138,118:138].mean()/plain[118:138,118:138].mean()<1
+    assert np.ptp(dark[118:138,118:138,1])>.001 # dithered
+    assert dark[0:4,0:4].mean()<dark[118:138,118:138].mean()
+    ramp=[film(flat((v,v,v)))[128,128,1] for v in (.01,.05,.2,.6,2.,8.)];assert all(b>a for a,b in zip(ramp,ramp[1:])) and ramp[-1]<=1.002
+    red,old=film(flat((.5,.05,.05)))[128,128],film(flat((.5,.05,.05)),0.)[128,128];assert red[0]/red[1]<old[0]/old[1]*1.15
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     for name,data in [('unshadowed',a),('shadowed',b),('caster-moved',c)]:
      display=np.power(np.maximum(data[:,:,:3]*2,0)/(1+np.maximum(data[:,:,:3]*2,0)),1/2.2);Image.fromarray(np.clip(display*255,0,255).astype('uint8')[::-1]).save(out/(name+'.png'))

@@ -26,7 +26,7 @@ vertex_headroom = true
 door_light = 1.2
 [[exemplar]]            # the gallery's dusty blue plaster with fine veins (cams 0 and 2); the square cut
 material = "plaster.blue"   # from cam 0 was electric blue once lit, and mirrored into ink blots
-texture = "gallery-plaster-dusty-blue"   # r1110-plaster-blue-vein-v1, tinted
+texture = "gallery-plaster-slate"   # r1110-plaster-blue-vein-v1, tinted, then greyed to slate
 tile = 3600
 [[exemplar]]
 material = "wallpaper"
@@ -196,6 +196,7 @@ wall = "west"
 span = [4700, 8800]
 top = -3800
 material = "door.west"
+art_picture = "door-blue-double-navy"   # two navy leaves; cam 0 painted the statue's hand on them
 [[door]]            # wooden door south of the curtain (cam2)
 wall = "east"
 span = [3500, 5000]
@@ -267,11 +268,12 @@ span = [4086, 6283]
 y = [-4607, -1479]
 lean = 275
 frame = "iron.frame"
-[[painting]]        # snow scene (cam0 shows its west end; ends where cam0's view does)
-wall = "north"
-span = [7132, 8300]
+[[painting]]        # snow scene: its picture cut from cam0's corners (cut on the wall it took in
+wall = "north"      # the art's own frame and wall as well). The art hangs it farther out (915);
+span = [7132, 9180] # from behind the player that read as a mistake
 y = [-4618, -1830]
-lean = 915
+picture = "r1070-painting-snow"
+lean = 320
 frame = "iron.frame"
 [[painting]]        # landscape (cam1, cam2)
 wall = "north"
@@ -388,42 +390,42 @@ material = "plaster.cream"
 
 [[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
 kind = "spotlight"
-at = [5000, -5000, 3000]
+at = [5000, -5000, 4100]
 ceiling = -5600
 aim = [5000, -3000, 1850]
 [[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
 kind = "spotlight"
-at = [11000, -5000, 3000]
+at = [11000, -5000, 4100]
 ceiling = -5600
 aim = [11000, -3000, 1850]
 [[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
 kind = "spotlight"
-at = [5000, -5000, 10200]
+at = [5000, -5000, 9150]
 ceiling = -5600
 aim = [5000, -3000, 11400]
 [[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
 kind = "spotlight"
-at = [11000, -5000, 10200]
+at = [11000, -5000, 9150]
 ceiling = -5600
 aim = [11000, -3000, 11400]
 # spotlights on the gallery paintings
 [[light]]
-at = [5000, -5000, 3000]
+at = [5000, -5000, 4100]
 color = [0.90, 0.95, 1.0]
 strength = 0.45
 reach = 4500
 [[light]]
-at = [11000, -5000, 3000]
+at = [11000, -5000, 4100]
 color = [0.90, 0.95, 1.0]
 strength = 0.45
 reach = 4500
 [[light]]
-at = [5000, -5000, 10200]
+at = [5000, -5000, 9150]
 color = [0.90, 0.95, 1.0]
 strength = 0.45
 reach = 4500
 [[light]]
-at = [11000, -5000, 10200]
+at = [11000, -5000, 9150]
 color = [0.90, 0.95, 1.0]
 strength = 0.45
 reach = 4500

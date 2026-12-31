@@ -327,7 +327,7 @@ class Scene
             {
                 frame.env[2] = a[0];
                 for (int j = 0; j < 4; ++j)
-                    frame.fog[j] = std::max(0.f, std::min(a[j + 1], 1.f));
+                    frame.fog[j] = std::max(j == 3 ? -1.f : 0.f, std::min(a[j + 1], 1.f));   // below 0: ground mist
             }
             else if (key == "effects" && n == 2)
             {

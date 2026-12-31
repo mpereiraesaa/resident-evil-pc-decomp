@@ -43,6 +43,15 @@ used when it lies in the same folder as the packed room that is drawn.
   room scripts ask which camera is active.
 - Walls a script moves during play (`boundary_set`) go through the same field.
 
+### Uneven rock
+
+The caves have a `[relief]` in their reading (`tools/room3d_relief.py`): the
+rock is cut into small faces and moved, up to 90 units into the room at body
+height, less than the clearance every wall gets. The solver needs straight
+walls, so these rooms keep the field solved from their flat ones
+(`keep_field = true` in `room3d/space.toml`). To solve one again, take
+`[relief]` out, build and install, solve, and put it back.
+
 ## Use
 
 Settings and per-room exceptions: `room3d/space.toml`.

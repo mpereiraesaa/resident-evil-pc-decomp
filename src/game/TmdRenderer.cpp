@@ -2393,6 +2393,7 @@ static void RoomObjectRender(unsigned char* obj)
 // g_dwRoomObjectRenderEnabled is set; was an empty stub, which is why room
 // items and 3D objects never appeared.
 bool Room3D_HidesObjectModel(int index);   // Room3D.cpp
+bool ModernCamera_CutsObject(int x, int z);   // ModernCamera.cpp
 
 // Port addition: rooms given real proportions (RoomSpace.h) moved the walls
 // and the furniture that these objects hang on or lie on. They are drawn with
@@ -2435,6 +2436,7 @@ void render_room_objects(void)
             // Port addition: a room mesh that models an object itself hides
             // the original's low-poly copy (the item box lid).
             if (pass == 0 && Room3D_HidesObjectModel(i)) continue;
+            if (pass == 0 && obj != NULL && ModernCamera_CutsObject(*(int*)(obj + 0x34), *(int*)(obj + 0x3c))) continue;
             if ((obj != NULL) && ((*obj & 1) != 0) && (*(int*)(obj + 0x14) != 0)) {
                 // 0x0047405b: rebuild the rotation matrix from the record's
                 // SVECTOR; 0x00474063: mark the ScaMatrixData dirty so

@@ -1,7 +1,8 @@
 # Private B1 small-globe source rig; native review pending.
 inherit = "_MANSION"
 source = "ROOM71A0"
-ambient = [0.090, 0.100, 0.110]
+lamp_gain = 1.2
+ambient = [0.059, 0.073, 0.09]
 exposure = 1.40
 fog = [0.000001, 0.025, 0.032, 0.042, 0.0]
 effects = [0.0, 0.001]

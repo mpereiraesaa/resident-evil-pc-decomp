@@ -48,6 +48,7 @@ import room3d_furniture as furniture  # noqa: E402
 import room3d_foliage as foliage  # noqa: E402
 import room3d_details as details  # noqa: E402
 import room3d_images as images  # noqa: E402
+from room3d_relief import Relief, height_map, settings as relief_settings  # noqa: E402
 from texture_library import load as load_picture, texture_library  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1166,6 +1167,10 @@ class Builder:
         self.mesh = Mesh(reading["room"].lower(), self.palette.spec, self.rig, header=header, cell=reading.get("shell", {}).get("cell", 900.0))
         self.mesh.headroom = bool(reading.get("vertex_headroom"))
         self.mesh.phase = (0.0, -float(reading.get("frame_dy", 0)), 0.0)   # a storey repeats its base exactly
+        options = relief_settings(reading)
+        if options:
+            self.mesh.relief = Relief(options, int(reading.get("seed", 1)))
+            self.mesh.floor_material = reading.get("shell", {}).get("floor_material")
         self.hides = []
         self.auto_hides = []   # (camera, group) pairs derived from camera positions
         self.door_leaves = []  # leaves textured from the art (room3d_door_art)
@@ -3398,6 +3403,10 @@ class Builder:
                 if cursor < b:
                     pieces.append((cursor, b))
                 for p0, p1 in pieces:
+                    if o.get("folds"):
+                        furniture.hanging(mesh, side, line + (d[0] + d[2]) * inset, d[0] + d[2], p0, p1, bottom, top, o,
+                                          material, self.use)
+                        continue
                     wall_rect(mesh, side, line + (d[0] + d[2]) * inset, p0, p1, bottom, top, material)
                     if o.get("panels"):
                         # Raised fields on the band (a gallery's wainscot), as the shell's dado_panels.
@@ -4242,8 +4251,17 @@ class Builder:
         self.objects()
         self.sconces()
         self.chandeliers()
+        self.relief()
         self.enclosure()
         return self.mesh
+
+    def relief(self):
+        """Displace the rock kept back by [relief] (room3d_relief.py)."""
+        relief, self.mesh.relief = self.mesh.relief, None
+        if relief:
+            heights = {name: height_map(load_picture(self.static_tiles[name]["texture"], TEXTURE_LIBRARY))
+                       for name in relief.materials if "texture" in self.static_tiles.get(name, {})}
+            relief.finish(self.mesh, heights, self.floor)
 
     def enclosure(self, margin=3000):
         """A dark box around the whole room, faces inward: where a camera sees

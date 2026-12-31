@@ -66,6 +66,9 @@ class Mesh:
         # gets phase (0, -dy, 0), so it is cut and textured exactly as the
         # storey it repeats.
         self.phase = (0.0, 0.0, 0.0)
+        # Set by a reading's [relief]: takes the rock faces (room3d_relief.py).
+        self.relief = None
+        self.floor_material = None
 
     def set_group(self, group):
         if group != self.group:
@@ -122,6 +125,8 @@ class Mesh:
                 axes = (0, 1, -1.0)
             su, sv = spec["tile"][0], spec["tile"][-1]   # across, up (equal for a square tile)
             uvs = [((p[axes[0]] + ph[axes[0]]) / su, 1.0 - axes[2] * (p[axes[1]] + ph[axes[1]]) / sv) for p in local]
+        if self.relief and self.relief.take(points, uvs, material, normal, self.group, self.floor_material):
+            return
         refs = []
         for point, uv in zip(points, uvs):
             if spec.get("emissive"):

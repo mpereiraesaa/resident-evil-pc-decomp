@@ -221,7 +221,7 @@ span = [15200, 19000]
 top = -3800
 material = "door"
 frame = "stone"
-art_picture = "fountain-shed-door"   # X-braced brown boards (cams 0, 1; texgen/door3050.py)
+art_picture = "fountain-shed-door-weathered"   # X-braced brown boards (cams 0, 1; texgen/door3050.py)
 leaf_recess = 60
 [[object]]          # lift machinery beside the shed (block 14)
 kind = "box"

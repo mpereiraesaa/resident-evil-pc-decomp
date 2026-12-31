@@ -5,9 +5,10 @@
 # neutral, faintly warm ambient carry it (the art reads grey-olive, not blue).
 inherit = "_MANSION"
 source = "ROOM1140"
-ambient = [0.090, 0.090, 0.078]
+lamp_gain = 1.2
+ambient = [0.063, 0.07, 0.068]
 exposure = 1.55
-fog = [0.0000015, 0.028, 0.040, 0.038, 0.0]
+fog = [0.0000015, 0.028, 0.040, 0.038, -0.8]
 effects = [0.0, 0.0]
 fixture_flicker = 0.0
 tint = [1.0, 1.0, 1.0]
@@ -21,7 +22,19 @@ flicker = 0.0
 
 [override."light.1"]
 color = [0.86, 0.88, 0.80]
-intensity = 1.6
+intensity = 0.7
 range = 13000
 radius = 200
 flicker = 0.0
+
+# Moonlight from the open side, just over the treetops: farther off, the
+# shadow map would lose the railings, whose shadow falls on the walkway.
+[[light]]
+ref = "moon.rail"
+kind = "moon"
+at = [2300, -9800, 18500]
+color = [0.70, 0.79, 0.84]
+range = 32000
+intensity = 3.4
+radius = 60
+flicker = 0

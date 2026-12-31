@@ -1642,6 +1642,7 @@ F3 mlBump(F3 p,F3 n,float height){
  if(draw.w<-.5 && gl_FragDepth>texelFetch(roomOcclusion,ivec2(gl_FragCoord.xy),0).r+.0000004){outputColor=vec4(0);return;}
  // Keep authored camera dimming when modern lighting replaces vertex tint.
  if(lit)outputColor.rgb=mlShadeSurfacePrepared(texel.rgb*vColor.rgb,vWorld,normal,vAO,vEmission,eye.xyz,0.0,surface.x,surface.y,receiver)*draw.z;
+ if(lit && surface.x>1.5)outputColor.a=.985;
  })";
  GLuint a=CompileShader(GL_VERTEX_SHADER,vs),b=CompileShader(GL_FRAGMENT_SHADER,fs.c_str());
  if(!a||!b){if(a)glDeleteShader(a);if(b)glDeleteShader(b);return false;}
@@ -1692,7 +1693,7 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
  for(int i=0;i<9;++i){glEnableVertexAttribArray(i);glVertexAttribPointer(i,sizes[i],GL_FLOAT,GL_FALSE,sizeof(MarniMeshVertex),(void*)(uintptr_t)offsets[i]);}
  glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);
  static const bool forward=[](){const char* e=std::getenv("RE1_TEST_FORWARD_ROOM");return e&&e[0]=='1';}();
- bool occlusion=MarniMeshHasOpaqueDepthWrites(draws,count) && p->modernWorld && p->modernFrame.effects[2]>=16 && !forward && PrepareRoomOcclusion(p);
+ bool occlusion=MarniMeshHasOpaqueDepthWrites(draws,count) && p->modernWorld && p->modernFrame.effects[2]>=3 && !forward && PrepareRoomOcclusion(p);
  glUniform1i(glGetUniformLocation(program,"roomOcclusion"),2);
  if(occlusion){
   GLint previous=0,scissor=0;glGetIntegerv(GL_FRAMEBUFFER_BINDING,&previous);glGetIntegerv(GL_SCISSOR_TEST,&scissor);
@@ -1887,8 +1888,10 @@ void MarniDX::EndModernWorld(){
   scene=p->fogCompositeColor;
  }
  glBindFramebuffer(GL_FRAMEBUFFER,0);glViewport(0,0,p->width,p->height);SetPresentation(p->presentation,p->verticalPan);glUseProgram(p->modernPost);
- float values[]={1.f/p->width,1.f/p->height,p->modernFrame.env[1],p->modernFrame.effects[0]};glUniform4fv(glGetUniformLocation(p->modernPost,"post"),1,values);glUniform1i(glGetUniformLocation(p->modernPost,"scene"),0);
- glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,scene);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glBindVertexArray(p->roomVao);glDrawArrays(GL_TRIANGLES,0,3);glBindVertexArray(0);
+ float values[8];ModernPostValues(values,p->width,p->height,p->modernFrame.env[1],p->modernFrame.effects[0]);glUniform4fv(glGetUniformLocation(p->modernPost,"post"),1,values);glUniform4fv(glGetUniformLocation(p->modernPost,"look"),1,values+4);glUniform1i(glGetUniformLocation(p->modernPost,"scene"),0);
+ glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,scene);if(values[4]>0){glGenerateMipmap(GL_TEXTURE_2D);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);}
+ glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glBindVertexArray(p->roomVao);glDrawArrays(GL_TRIANGLES,0,3);glBindVertexArray(0);
+ glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
  ModernLight::configureFogPipeline(p->modernFrame,p->fogReady,false,p->width,p->height);p->modernUniformDirty=true;
 }
 

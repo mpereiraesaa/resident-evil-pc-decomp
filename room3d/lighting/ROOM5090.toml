@@ -1,7 +1,8 @@
 # B3 office source revision: real desk lens and shifted fixture IDs.
 inherit = "_MANSION"
 source = "ROOM5090"
-ambient = [0.105, 0.095, 0.079]
+lamp_gain = 1.2
+ambient = [0.07, 0.07, 0.065]
 exposure = 1.4
 fog = [1e-06, 0.025, 0.027, 0.029, 0.0]
 effects = [0.0, 0.001]

@@ -95,7 +95,7 @@ int main(){
         worker.submit(input); // destructor must cancel/join without game state.
     }
     {   // Leaf cards: shaded as one crown, half of them cast, solid keys unmoved.
-        assert(foliageKind("foliage.tree")==FoliageCrown && foliageKind("foliage.grass")==FoliageGround && foliageKind("foliage.still-vine")==FoliageTrail && foliageKind("foliage.shrub")==FoliageGround && foliageKind("leaves.tree")==NotFoliage);
+        assert(foliageKind("foliage.tree")==FoliageCrown && foliageKind("foliage.grass")==FoliageGround && foliageKind("foliage.still-vine")==FoliageTrail && foliageKind("foliage.still-hanging-vine")==FoliageHanging && foliageKind("foliage.shrub")==FoliageGround && foliageKind("leaves.tree")==NotFoliage);
         // the wind: nothing at the root, most at the tip, none indoors
         assert(foliageSway("foliage.tree",1.0f,.75f)==0 && foliageSway("foliage.tree",.5f,.75f)>100);
         assert(foliageSway("foliage.grass",0,.25f)==0 && foliageSway("foliage.grass",.5f,.25f)>50);

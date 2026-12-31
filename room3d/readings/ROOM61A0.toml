@@ -35,23 +35,23 @@ static_gain = 1.8
 door_art = true
 # leaf cards (docs/VEGETATION.md)
 [[exemplar]]
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 texture = "foliage-vine"
 tile = 1
 gain = 0.42
 [[exemplar]]        # walls under and over the ledge, arches, end walls
 material = "plaster.upper"
-texture = "r11a0-plaster"
+texture = "r11a0-plaster-damp"
 tile = [3000, 3600]
 gain = 1.0
 [[exemplar]]        # the lower walls (gallery slab fronts): the same plaster
 material = "plaster.ivy"
-texture = "r11a0-plaster"
+texture = "r11a0-plaster-damp"
 tile = [3000, 3600]
 gain = 0.95
 [[exemplar]]        # the arcade piers: the same stone, a shade paler (cam 1)
 material = "stone.pier"
-texture = "r11a0-plaster"
+texture = "r11a0-plaster-damp"
 tile = [2400, 2400]
 gain = 1.1
 [[exemplar]]        # crazy paving (cams 1-3)
@@ -285,176 +285,176 @@ picture = "r11a0-bronze-relief-v1"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 3350], [1922, -3050, 3470], [1922, -2510, 3380], [1922, -1990, 3510], [1922, -1180, 3460]]
+points = [[1982, -3570, 3350], [1982, -3050, 3470], [1982, -2510, 3380], [1982, -1990, 3510], [1982, -1180, 3460]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 3950], [1922, -3000, 3820], [1922, -2450, 4020], [1922, -1760, 3920]]
+points = [[1982, -3570, 3950], [1982, -3000, 3820], [1982, -2450, 4020], [1982, -1760, 3920]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 7050], [1922, -3020, 6910], [1922, -2420, 7100], [1922, -1600, 6980]]
+points = [[1982, -3570, 7050], [1982, -3020, 6910], [1982, -2420, 7100], [1982, -1600, 6980]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 9570], [1922, -3000, 9680], [1922, -2380, 9480], [1922, -1220, 9590]]
+points = [[1982, -3570, 9570], [1982, -3000, 9680], [1982, -2380, 9480], [1982, -1220, 9590]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 13250], [1922, -2880, 13410], [1922, -2180, 13180], [1922, -1710, 13350]]
+points = [[1982, -3570, 13250], [1982, -2880, 13410], [1982, -2180, 13180], [1982, -1710, 13350]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 17600], [1922, -3110, 17470], [1922, -2480, 17750], [1922, -1350, 17630]]
+points = [[1982, -3570, 17600], [1982, -3110, 17470], [1982, -2480, 17750], [1982, -1350, 17630]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 21050], [1922, -3070, 21190], [1922, -2370, 20980], [1922, -1800, 21110]]
+points = [[1982, -3570, 21050], [1982, -3070, 21190], [1982, -2370, 20980], [1982, -1800, 21110]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 2920], [5300, -3060, 3030], [5300, -2370, 2830], [5300, -1500, 2990]]
+points = [[5240, -3570, 2920], [5240, -3060, 3030], [5240, -2370, 2830], [5240, -1500, 2990]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 5350], [5300, -3000, 5210], [5300, -2330, 5460], [5300, -1210, 5350]]
+points = [[5240, -3570, 5350], [5240, -3000, 5210], [5240, -2330, 5460], [5240, -1210, 5350]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 8400], [5300, -3120, 8540], [5300, -2480, 8280], [5300, -1790, 8450]]
+points = [[5240, -3570, 8400], [5240, -3120, 8540], [5240, -2480, 8280], [5240, -1790, 8450]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 11850], [5300, -2990, 11710], [5300, -2200, 11950], [5300, -1420, 11820]]
+points = [[5240, -3570, 11850], [5240, -2990, 11710], [5240, -2200, 11950], [5240, -1420, 11820]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 15100], [5300, -3010, 15260], [5300, -2450, 14990], [5300, -1820, 15180]]
+points = [[5240, -3570, 15100], [5240, -3010, 15260], [5240, -2450, 14990], [5240, -1820, 15180]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 18550], [5300, -3090, 18410], [5300, -2420, 18720], [5300, -1310, 18560]]
+points = [[5240, -3570, 18550], [5240, -3090, 18410], [5240, -2420, 18720], [5240, -1310, 18560]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 21600], [5300, -2970, 21750], [5300, -2300, 21480], [5300, -1660, 21620]]
+points = [[5240, -3570, 21600], [5240, -2970, 21750], [5240, -2300, 21480], [5240, -1660, 21620]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 # Smaller companion trails thicken the clumps visible near each end of the
 # original cameras while leaving broad stretches of bare plaster.
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 2850], [1922, -3040, 2770], [1922, -2560, 2910], [1922, -2050, 2840]]
+points = [[1982, -3570, 2850], [1982, -3040, 2770], [1982, -2560, 2910], [1982, -2050, 2840]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 4450], [1922, -2970, 4570], [1922, -2330, 4380], [1922, -1500, 4500]]
+points = [[1982, -3570, 4450], [1982, -2970, 4570], [1982, -2330, 4380], [1982, -1500, 4500]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 6400], [1922, -3000, 6300], [1922, -2450, 6490], [1922, -1850, 6360]]
+points = [[1982, -3570, 6400], [1982, -3000, 6300], [1982, -2450, 6490], [1982, -1850, 6360]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 16900], [1922, -3050, 16770], [1922, -2400, 17010], [1922, -1740, 16880]]
+points = [[1982, -3570, 16900], [1982, -3050, 16770], [1982, -2400, 17010], [1982, -1740, 16880]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 19700], [1922, -3090, 19850], [1922, -2430, 19590], [1922, -1440, 19720]]
+points = [[1982, -3570, 19700], [1982, -3090, 19850], [1982, -2430, 19590], [1982, -1440, 19720]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 3550], [5300, -3000, 3660], [5300, -2440, 3480], [5300, -1700, 3590]]
+points = [[5240, -3570, 3550], [5240, -3000, 3660], [5240, -2440, 3480], [5240, -1700, 3590]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 5900], [5300, -3010, 5790], [5300, -2380, 6000], [5300, -1690, 5870]]
+points = [[5240, -3570, 5900], [5240, -3010, 5790], [5240, -2380, 6000], [5240, -1690, 5870]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 7850], [5300, -3050, 7950], [5300, -2500, 7760], [5300, -1530, 7890]]
+points = [[5240, -3570, 7850], [5240, -3050, 7950], [5240, -2500, 7760], [5240, -1530, 7890]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 12700], [5300, -3050, 12590], [5300, -2400, 12820], [5300, -1750, 12670]]
+points = [[5240, -3570, 12700], [5240, -3050, 12590], [5240, -2400, 12820], [5240, -1750, 12670]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 19300], [5300, -3020, 19430], [5300, -2390, 19190], [5300, -1550, 19320]]
+points = [[5240, -3570, 19300], [5240, -3020, 19430], [5240, -2390, 19190], [5240, -1550, 19320]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 # Leaf-bearing branches cross the existing hanging trails; the short upper
 # runs climb selected arcade piers as in RC11A1/2. The stone stays visible
@@ -462,129 +462,129 @@ material = "foliage.still-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 3100], [1965, -4470, 3230], [1965, -4170, 3420], [1965, -3730, 3350]]
+points = [[2025, -4730, 3100], [2025, -4470, 3230], [2025, -4170, 3420], [2025, -3730, 3350]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 7000], [1965, -4470, 7130], [1965, -4170, 7320], [1965, -3730, 7250]]
+points = [[2025, -4730, 7000], [2025, -4470, 7130], [2025, -4170, 7320], [2025, -3730, 7250]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 10900], [1965, -4470, 11030], [1965, -4170, 11220], [1965, -3730, 11150]]
+points = [[2025, -4730, 10900], [2025, -4470, 11030], [2025, -4170, 11220], [2025, -3730, 11150]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 14800], [1965, -4470, 14930], [1965, -4170, 15120], [1965, -3730, 15050]]
+points = [[2025, -4730, 14800], [2025, -4470, 14930], [2025, -4170, 15120], [2025, -3730, 15050]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 18700], [1965, -4470, 18830], [1965, -4170, 19020], [1965, -3730, 18950]]
+points = [[2025, -4730, 18700], [2025, -4470, 18830], [2025, -4170, 19020], [2025, -3730, 18950]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 3100], [5255, -4470, 3230], [5255, -4170, 3420], [5255, -3730, 3350]]
+points = [[5195, -4730, 3100], [5195, -4470, 3230], [5195, -4170, 3420], [5195, -3730, 3350]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 7000], [5255, -4470, 7130], [5255, -4170, 7320], [5255, -3730, 7250]]
+points = [[5195, -4730, 7000], [5195, -4470, 7130], [5195, -4170, 7320], [5195, -3730, 7250]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 10900], [5255, -4470, 11030], [5255, -4170, 11220], [5255, -3730, 11150]]
+points = [[5195, -4730, 10900], [5195, -4470, 11030], [5195, -4170, 11220], [5195, -3730, 11150]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 14800], [5255, -4470, 14930], [5255, -4170, 15120], [5255, -3730, 15050]]
+points = [[5195, -4730, 14800], [5195, -4470, 14930], [5195, -4170, 15120], [5195, -3730, 15050]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 18700], [5255, -4470, 18830], [5255, -4170, 19020], [5255, -3730, 18950]]
+points = [[5195, -4730, 18700], [5195, -4470, 18830], [5195, -4170, 19020], [5195, -3730, 18950]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3550, 2940], [1922, -3190, 3290], [1922, -2600, 3470], [1922, -1890, 3530]]
+points = [[1982, -3550, 2940], [1982, -3190, 3290], [1982, -2600, 3470], [1982, -1890, 3530]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3550, 5340], [1922, -3190, 5690], [1922, -2600, 5870], [1922, -1890, 5930]]
+points = [[1982, -3550, 5340], [1982, -3190, 5690], [1982, -2600, 5870], [1982, -1890, 5930]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3550, 9540], [1922, -3190, 9890], [1922, -2600, 10070], [1922, -1890, 10130]]
+points = [[1982, -3550, 9540], [1982, -3190, 9890], [1982, -2600, 10070], [1982, -1890, 10130]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3550, 17440], [1922, -3190, 17790], [1922, -2600, 17970], [1922, -1890, 18030]]
+points = [[1982, -3550, 17440], [1982, -3190, 17790], [1982, -2600, 17970], [1982, -1890, 18030]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3550, 3540], [5300, -3190, 3890], [5300, -2600, 4070], [5300, -1890, 4130]]
+points = [[5240, -3550, 3540], [5240, -3190, 3890], [5240, -2600, 4070], [5240, -1890, 4130]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3550, 6140], [5300, -3190, 6490], [5300, -2600, 6670], [5300, -1890, 6730]]
+points = [[5240, -3550, 6140], [5240, -3190, 6490], [5240, -2600, 6670], [5240, -1890, 6730]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3550, 11740], [5300, -3190, 12090], [5300, -2600, 12270], [5300, -1890, 12330]]
+points = [[5240, -3550, 11740], [5240, -3190, 12090], [5240, -2600, 12270], [5240, -1890, 12330]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3550, 18640], [5300, -3190, 18990], [5300, -2600, 19170], [5300, -1890, 19230]]
+points = [[5240, -3550, 18640], [5240, -3190, 18990], [5240, -2600, 19170], [5240, -1890, 19230]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 # Camera 2's near west wall and camera 1's foreground need complete clumps,
 # not isolated stems. Each diagonal shoot starts from a parent wall vine.
@@ -592,157 +592,157 @@ material = "foliage.still-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 11500], [1922, -3040, 11630], [1922, -2370, 11380], [1922, -1060, 11580]]
+points = [[1982, -3570, 11500], [1982, -3040, 11630], [1982, -2370, 11380], [1982, -1060, 11580]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -2800, 11600], [1922, -2430, 11830], [1922, -1910, 12020]]
+points = [[1982, -2800, 11600], [1982, -2430, 11830], [1982, -1910, 12020]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -2400, 11380], [1922, -2060, 11150], [1922, -1520, 10980]]
+points = [[1982, -2400, 11380], [1982, -2060, 11150], [1982, -1520, 10980]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -3570, 15500], [1922, -3040, 15630], [1922, -2370, 15380], [1922, -1060, 15580]]
+points = [[1982, -3570, 15500], [1982, -3040, 15630], [1982, -2370, 15380], [1982, -1060, 15580]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -2800, 15600], [1922, -2430, 15830], [1922, -1910, 16020]]
+points = [[1982, -2800, 15600], [1982, -2430, 15830], [1982, -1910, 16020]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1922, -2400, 15380], [1922, -2060, 15150], [1922, -1520, 14980]]
+points = [[1982, -2400, 15380], [1982, -2060, 15150], [1982, -1520, 14980]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 13500], [5300, -3040, 13630], [5300, -2370, 13380], [5300, -1060, 13580]]
+points = [[5240, -3570, 13500], [5240, -3040, 13630], [5240, -2370, 13380], [5240, -1060, 13580]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -2800, 13600], [5300, -2430, 13830], [5300, -1910, 14020]]
+points = [[5240, -2800, 13600], [5240, -2430, 13830], [5240, -1910, 14020]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -2400, 13380], [5300, -2060, 13150], [5300, -1520, 12980]]
+points = [[5240, -2400, 13380], [5240, -2060, 13150], [5240, -1520, 12980]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -3570, 16000], [5300, -3040, 16130], [5300, -2370, 15880], [5300, -1060, 16080]]
+points = [[5240, -3570, 16000], [5240, -3040, 16130], [5240, -2370, 15880], [5240, -1060, 16080]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -2800, 16100], [5300, -2430, 16330], [5300, -1910, 16520]]
+points = [[5240, -2800, 16100], [5240, -2430, 16330], [5240, -1910, 16520]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5300, -2400, 15880], [5300, -2060, 15650], [5300, -1520, 15480]]
+points = [[5240, -2400, 15880], [5240, -2060, 15650], [5240, -1520, 15480]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 5050], [1965, -4390, 5340], [1965, -4010, 5130], [1965, -3730, 5300]]
+points = [[2025, -4730, 5050], [2025, -4390, 5340], [2025, -4010, 5130], [2025, -3730, 5300]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 8950], [1965, -4390, 9240], [1965, -4010, 9030], [1965, -3730, 9200]]
+points = [[2025, -4730, 8950], [2025, -4390, 9240], [2025, -4010, 9030], [2025, -3730, 9200]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 12850], [1965, -4390, 13140], [1965, -4010, 12930], [1965, -3730, 13100]]
+points = [[2025, -4730, 12850], [2025, -4390, 13140], [2025, -4010, 12930], [2025, -3730, 13100]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 16750], [1965, -4390, 17040], [1965, -4010, 16830], [1965, -3730, 17000]]
+points = [[2025, -4730, 16750], [2025, -4390, 17040], [2025, -4010, 16830], [2025, -3730, 17000]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[1965, -4730, 20650], [1965, -4390, 20940], [1965, -4010, 20730], [1965, -3730, 20900]]
+points = [[2025, -4730, 20650], [2025, -4390, 20940], [2025, -4010, 20730], [2025, -3730, 20900]]
 normal = [1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 5050], [5255, -4390, 5340], [5255, -4010, 5130], [5255, -3730, 5300]]
+points = [[5195, -4730, 5050], [5195, -4390, 5340], [5195, -4010, 5130], [5195, -3730, 5300]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 8950], [5255, -4390, 9240], [5255, -4010, 9030], [5255, -3730, 9200]]
+points = [[5195, -4730, 8950], [5195, -4390, 9240], [5195, -4010, 9030], [5195, -3730, 9200]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 12850], [5255, -4390, 13140], [5255, -4010, 12930], [5255, -3730, 13100]]
+points = [[5195, -4730, 12850], [5195, -4390, 13140], [5195, -4010, 12930], [5195, -3730, 13100]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 16750], [5255, -4390, 17040], [5255, -4010, 16830], [5255, -3730, 17000]]
+points = [[5195, -4730, 16750], [5195, -4390, 17040], [5195, -4010, 16830], [5195, -3730, 17000]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5255, -4730, 20650], [5255, -4390, 20940], [5255, -4010, 20730], [5255, -3730, 20900]]
+points = [[5195, -4730, 20650], [5195, -4390, 20940], [5195, -4010, 20730], [5195, -3730, 20900]]
 normal = [-1, 0, 0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 # Bay vines are separate from the plaster on the curved bastions. Camera 3
 # shows their branches wrapping across the round fronts and hanging to the
@@ -750,186 +750,186 @@ material = "foliage.still-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[7670, -3580, 23599], [7569, -3010, 23653], [7433, -2240, 23711], [7371, -550, 23732]]
+points = [[7700, -3580, 23651], [7599, -3010, 23705], [7463, -2240, 23763], [7401, -550, 23784]]
 normal = [0.5, 0, 0.866]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[7293, -3580, 23756], [7384, -3010, 23728], [7499, -2240, 23684], [7549, -1150, 23662]]
+points = [[7309, -3580, 23814], [7400, -3010, 23786], [7515, -2240, 23742], [7565, -1150, 23720]]
 normal = [0.259, 0, 0.966]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[6887, -3580, 23809], [6744, -3010, 23802], [6561, -2240, 23775], [6481, -350, 23756]]
+points = [[6887, -3580, 23869], [6744, -3010, 23862], [6561, -2240, 23835], [6481, -350, 23816]]
 normal = [0.0, 0, 1.0]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[6481, -3580, 23756], [6556, -3010, 23774], [6653, -2240, 23791], [6696, -800, 23797]]
+points = [[6465, -3580, 23814], [6540, -3010, 23832], [6637, -2240, 23849], [6680, -800, 23855]]
 normal = [-0.259, 0, 0.966]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[6104, -3580, 23599], [6022, -3010, 23549], [5922, -2240, 23477], [5880, -500, 23442]]
+points = [[6074, -3580, 23651], [5992, -3010, 23601], [5892, -2240, 23529], [5850, -500, 23494]]
 normal = [-0.5, 0, 0.866]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5779, -3580, 23350], [5863, -3010, 23428], [5979, -2240, 23519], [6034, -1000, 23556]]
+points = [[5737, -3580, 23392], [5821, -3010, 23470], [5937, -2240, 23561], [5992, -1000, 23598]]
 normal = [-0.707, 0, 0.707]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5530, -3580, 23026], [5476, -3010, 22924], [5418, -2240, 22788], [5397, -350, 22726]]
+points = [[5478, -3580, 23056], [5424, -3010, 22954], [5366, -2240, 22818], [5345, -350, 22756]]
 normal = [-0.866, 0, 0.5]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5373, -3580, 22648], [5395, -3010, 22721], [5428, -2240, 22814], [5445, -700, 22854]]
+points = [[5315, -3580, 22664], [5337, -3010, 22737], [5370, -2240, 22830], [5387, -700, 22870]]
 normal = [-0.966, 0, 0.259]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5321, -3580, 22297], [5320, -3010, 22249], [5321, -2240, 22187], [5322, -1050, 22160]]
+points = [[5261, -3580, 22299], [5260, -3010, 22251], [5261, -2240, 22189], [5262, -1050, 22162]]
 normal = [-0.999, 0, 0.035]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[2859, -3580, 26484], [2947, -3010, 26426], [3064, -2240, 26360], [3118, -650, 26334]]
+points = [[2825, -3580, 26435], [2913, -3010, 26377], [3030, -2240, 26311], [3084, -650, 26285]]
 normal = [-0.574, 0, -0.819]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[3285, -3580, 26267], [3216, -3010, 26292], [3129, -2240, 26329], [3091, -1000, 26347]]
+points = [[3265, -3580, 26210], [3196, -3010, 26235], [3109, -2240, 26272], [3071, -1000, 26290]]
 normal = [-0.326, 0, -0.946]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[3724, -3580, 26177], [3850, -3010, 26173], [4012, -2240, 26181], [4083, -300, 26190]]
+points = [[3720, -3580, 26117], [3846, -3010, 26113], [4008, -2240, 26121], [4079, -300, 26130]]
 normal = [-0.07, 0, -0.998]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[4172, -3580, 26205], [4068, -3010, 26188], [3934, -2240, 26175], [3874, -750, 26173]]
+points = [[4183, -3580, 26146], [4079, -3010, 26129], [3945, -2240, 26116], [3885, -750, 26114]]
 normal = [0.191, 0, -0.982]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[4597, -3580, 26347], [4680, -3010, 26390], [4784, -2240, 26453], [4829, -450, 26484]]
+points = [[4623, -3580, 26293], [4706, -3010, 26336], [4810, -2240, 26399], [4855, -450, 26430]]
 normal = [0.438, 0, -0.899]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[4970, -3580, 26594], [4898, -3010, 26534], [4799, -2240, 26463], [4754, -950, 26434]]
+points = [[5009, -3580, 26549], [4937, -3010, 26489], [4838, -2240, 26418], [4793, -950, 26389]]
 normal = [0.656, 0, -0.755]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5267, -3580, 26930], [5302, -3010, 26983], [5343, -2240, 27052], [5360, -550, 27084]]
+points = [[5317, -3580, 26896], [5352, -3010, 26949], [5393, -2240, 27018], [5410, -550, 27050]]
 normal = [0.829, 0, -0.559]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[2317, -3580, 24824], [2401, -3010, 24841], [2508, -2240, 24870], [2555, -1050, 24885]]
+points = [[2327, -3580, 24765], [2411, -3010, 24782], [2518, -2240, 24811], [2565, -1050, 24826]]
 normal = [0.174, 0, -0.985]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[2828, -3580, 25010], [2761, -3010, 24973], [2672, -2240, 24931], [2632, -550, 24914]]
+points = [[2858, -3580, 24958], [2791, -3010, 24921], [2702, -2240, 24879], [2662, -550, 24862]]
 normal = [0.5, 0, -0.866]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[3245, -3580, 25360], [3299, -3010, 25427], [3362, -2240, 25518], [3388, -950, 25560]]
+points = [[3291, -3580, 25321], [3345, -3010, 25388], [3408, -2240, 25479], [3434, -950, 25521]]
 normal = [0.766, 0, -0.643]
 leaf_length = 135
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[6588, -3200, 23780], [6338, -2780, 23710], [5993, -2430, 23529], [5779, -1800, 23350]]
+points = [[6577, -3200, 23839], [6327, -2780, 23769], [5982, -2430, 23588], [5768, -1800, 23409]]
 normal = [-0.191, 0, 0.982]
 leaf_length = 132
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5603, -3200, 23141], [5759, -2780, 23330], [6043, -2430, 23562], [6275, -2050, 23684]]
+points = [[5554, -3200, 23175], [5710, -2780, 23364], [5994, -2430, 23596], [6226, -2050, 23718]]
 normal = [-0.819, 0, 0.574]
 leaf_length = 132
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[4142, -3200, 26199], [4434, -2780, 26277], [4834, -2430, 26487], [5079, -1750, 26697]]
+points = [[4152, -3200, 26140], [4444, -2780, 26218], [4844, -2430, 26428], [5089, -1750, 26638]]
 normal = [0.174, 0, -0.985]
 leaf_length = 132
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5037, -3200, 26655], [4844, -2780, 26494], [4515, -2430, 26309], [4259, -2000, 26224]]
+points = [[5079, -3200, 26612], [4886, -2780, 26451], [4557, -2430, 26266], [4301, -2000, 26181]]
 normal = [0.695, 0, -0.719]
 leaf_length = 132
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 
 # Rear plaster and upper corners receive the same sparse ovate growth
@@ -937,90 +937,90 @@ material = "foliage.still-vine"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5480, -3550, 27175], [5575, -2920, 27175], [5415, -2180, 27175], [5615, -550, 27175]]
+points = [[5480, -3550, 27115], [5575, -2920, 27115], [5415, -2180, 27115], [5615, -550, 27115]]
 normal = [0, 0, -1]
 leaf_length = 130
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5760, -3550, 27175], [5855, -2920, 27175], [5695, -2180, 27175], [5895, -1100, 27175]]
+points = [[5760, -3550, 27115], [5855, -2920, 27115], [5695, -2180, 27115], [5895, -1100, 27115]]
 normal = [0, 0, -1]
 leaf_length = 130
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[6060, -3550, 27175], [6155, -2920, 27175], [5995, -2180, 27175], [6195, -650, 27175]]
+points = [[6060, -3550, 27115], [6155, -2920, 27115], [5995, -2180, 27115], [6195, -650, 27115]]
 normal = [0, 0, -1]
 leaf_length = 130
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[6320, -3550, 27175], [6415, -2920, 27175], [6255, -2180, 27175], [6455, -1400, 27175]]
+points = [[6320, -3550, 27115], [6415, -2920, 27115], [6255, -2180, 27115], [6455, -1400, 27115]]
 normal = [0, 0, -1]
 leaf_length = 130
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[6800, -3550, 27175], [6895, -2920, 27175], [6735, -2180, 27175], [6935, -2200, 27175]]
+points = [[6800, -3550, 27115], [6895, -2920, 27115], [6735, -2180, 27115], [6935, -2200, 27115]]
 normal = [0, 0, -1]
 leaf_length = 130
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5740, -3360, 27175], [6020, -2950, 27175], [6280, -2600, 27175], [6450, -2250, 27175]]
+points = [[5740, -3360, 27115], [6020, -2950, 27115], [6280, -2600, 27115], [6450, -2250, 27115]]
 normal = [0, 0, -1]
 leaf_length = 122
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[5500, -2860, 27175], [5720, -2490, 27175], [5950, -2070, 27175], [6150, -1680, 27175]]
+points = [[5500, -2860, 27115], [5720, -2490, 27115], [5950, -2070, 27115], [6150, -1680, 27115]]
 normal = [0, 0, -1]
 leaf_length = 122
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[8668, -5200, 22750], [8668, -4700, 22850], [8668, -4425, 22670], [8668, -3650, 22870]]
+points = [[8608, -5200, 22750], [8608, -4700, 22850], [8608, -4425, 22670], [8608, -3650, 22870]]
 normal = [-1, 0, 0]
 leaf_length = 124
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[8668, -5200, 23250], [8668, -4700, 23350], [8668, -4425, 23170], [8668, -3650, 23370]]
+points = [[8608, -5200, 23250], [8608, -4700, 23350], [8608, -4425, 23170], [8608, -3650, 23370]]
 normal = [-1, 0, 0]
 leaf_length = 124
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[8668, -5200, 23850], [8668, -4700, 23950], [8668, -4250, 23770], [8668, -3300, 23970]]
+points = [[8608, -5200, 23850], [8608, -4700, 23950], [8608, -4250, 23770], [8608, -3300, 23970]]
 normal = [-1, 0, 0]
 leaf_length = 124
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[8668, -4550, 22900], [8668, -4250, 23350], [8668, -3970, 23700], [8668, -3750, 23950]]
+points = [[8608, -4550, 22900], [8608, -4250, 23350], [8608, -3970, 23700], [8608, -3750, 23950]]
 normal = [-1, 0, 0]
 leaf_length = 118
-material = "foliage.still-vine"
+material = "foliage.still-hanging-vine"
 
 [[light]]
 at = [3600, -3000, 12000]

@@ -90,8 +90,14 @@ gain = 1.3
 material = "steel.shelf"
 texture = "lab-wall"
 tile = 1500
-gain = 1.25
-contrast = 0.2
+gain = 0.8
+contrast = 1.0
+[[exemplar]]        # the shelving's frame, a shade darker
+material = "steel.frame"
+texture = "lab-wall"
+tile = 1500
+gain = 0.5
+contrast = 1.0
 [[exemplar]]        # the pale grey steel desk (cam 1)
 material = "plastic.desk"
 texture = "lab-wall"
@@ -179,6 +185,7 @@ cell = 800
 "velvet.bodybag" = [0.045,0.045,0.04]
 "iron.cot" = [0.15,0.15,0.14]
 "steel.shelf" = [0.40,0.41,0.39]
+"steel.frame" = [0.30,0.31,0.30]
 "plastic.desk" = [0.55,0.55,0.48]
 "steel.exit" = [0.15,0.15,0.15]
 "steel.printer" = [0.36, 0.40, 0.46]
@@ -979,6 +986,126 @@ box = [13800,9780,14616,13000]
 top = -800
 bottom = -740
 material = "steel.shelf"
+omit = []
+# its frame: angle-iron posts, a kick plate, lips on the shelves and a cross brace on the open side
+[[object]]
+kind = "box"
+box = [13770, 9764, 13830, 9804]
+top = -3470
+bottom = 0
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [14570, 9764, 14630, 9804]
+top = -3470
+bottom = 0
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13770, 12976, 13830, 13016]
+top = -3470
+bottom = 0
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [14570, 12976, 14630, 13016]
+top = -3470
+bottom = 0
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13782, 9840, 13800, 12940]
+top = -170
+bottom = 0
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13784, 9840, 13800, 12940]
+top = -3458
+bottom = -3372
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13784, 9840, 13800, 12940]
+top = -2608
+bottom = -2522
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13784, 9840, 13800, 12940]
+top = -1708
+bottom = -1622
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13784, 9840, 13800, 12940]
+top = -808
+bottom = -722
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13830, 9766, 14570, 9780]
+top = -2620
+bottom = -2560
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13830, 9766, 14570, 9780]
+top = -1720
+bottom = -1660
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13830, 9766, 14570, 9780]
+top = -820
+bottom = -760
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13830, 13000, 14570, 13014]
+top = -2620
+bottom = -2560
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13830, 13000, 14570, 13014]
+top = -1720
+bottom = -1660
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13830, 13000, 14570, 13014]
+top = -820
+bottom = -760
+material = "steel.frame"
+omit = []
+[[object]]
+kind = "box"
+box = [13980, 10150, 14480, 10900]
+top = -960
+bottom = -800
+material = "iron.cot"
+omit = []
+[[object]]
+kind = "box"
+box = [14040, 11900, 14420, 12500]
+top = -2700
+bottom = -2600
+material = "iron.cot"
 omit = []
 [[object]]          # deep beams across the ceiling
 kind = "box"

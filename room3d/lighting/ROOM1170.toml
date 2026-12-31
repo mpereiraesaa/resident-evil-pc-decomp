@@ -4,7 +4,8 @@
 # plaster between the pools stays dark, as in the art. The hatch is dark.
 inherit = "_CORRIDOR"
 source = "ROOM1170"
-ambient = [0.085, 0.066, 0.038]
+lamp_gain = 1.2
+ambient = [0.061, 0.052, 0.034]
 exposure = 1.55
 fog = [0.000002, 0.030, 0.028, 0.022, 0.012]
 effects = [0.0, 0.002]

@@ -315,6 +315,37 @@ void MaterialColor(const char* name, float* r, float* g, float* b)
     else                       { *r = 0.28f; *g = 0.30f; *b = 0.33f; }
 }
 
+// How polished a material is when its room does not say: nearly every room was
+// authored before materials could, and is read as plaster. The night sky round
+// an open court is roughness 2, which the shader draws (mlNightSky).
+void DefaultSurface(Material* m)
+{
+    if (strcmp(m->name, "soot.open") == 0 || strcmp(m->name, "sky") == 0) {
+        m->surface[0] = 2.0f; m->surface[1] = m->surface[2] = m->surface[3] = 0.0f;
+        return;
+    }
+    if (strncmp(m->name, "iron.root", 9) == 0) {   // Plant 42's roots: wet, and no iron
+        m->surface[0] = .30f; m->surface[1] = 0.0f; m->surface[2] = .12f;
+        return;
+    }
+    if (m->surface[0] != .85f || m->surface[1] != 0.0f || m->surface[3] > 0.0f) return;   // it says
+    static const struct { const char* family; float roughness, metallic, bump; } kFamilies[] = {
+        { "rock.flag", .34f, 0, .12f }, { "rock.paving", .36f, 0, .12f }, { "concrete.walk", .32f, 0, .07f },   // wet ground
+        { "marble", .26f, 0, .03f }, { "tiles", .32f, 0, .05f }, { "checker", .30f, 0, .04f },
+        { "planks", .52f, 0, .07f }, { "panel", .50f, 0, .06f }, { "porcelain", .22f, 0, 0 },
+        { "enamel", .28f, 0, 0 },    { "lacquer", .30f, 0, 0 },  { "plastic", .45f, 0, 0 },
+        { "armor", .32f, .35f, .03f }, { "copper", .34f, .6f, .04f }, { "tank", .35f, .2f, 0 },
+        { "drum", .45f, .3f, .03f }, { "rust", .70f, .3f, .10f }, { "statue", .38f, 0, .02f },
+        { "rock", .55f, 0, .14f },   { "stone", .62f, 0, .09f }, { "brick", .74f, 0, .12f },
+        { "concrete", .66f, 0, .06f } };
+    for (const auto& f : kFamilies)
+        if (strncmp(m->name, f.family, strlen(f.family)) == 0) {
+            m->surface[0] = f.roughness; m->surface[1] = f.metallic;
+            m->surface[2] = std::max(m->surface[2], f.bump);
+            return;
+        }
+}
+
 bool IsTextSpace(char c)
 {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
@@ -2110,7 +2141,10 @@ bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std:
             if (ReadPackedRoom(packedPath, out)) {
                 // Old painted doors are flat leaves: at polished wood's gloss one lamp
                 // reads as a grey smear across the whole leaf.
-                for (Material& m : out->materials) if (strstr(m.name, "door") && m.surface[0] < 0.7f) m.surface[0] = 0.7f;
+                for (Material& m : out->materials) {
+                    if (strstr(m.name, "door") && m.surface[0] < 0.7f) m.surface[0] = 0.7f;
+                    DefaultSurface(&m);
+                }
                 size_t sep = std::string(packedPath).find_last_of("/\\");
                 out->path = packedPath;
                 out->objDirectory = sep == std::string::npos ? std::string() : std::string(packedPath, sep + 1);
@@ -3504,9 +3538,32 @@ void Room3D_Render(void)
         f.env[3]=s_lightingTime;
         for(int j=0;j<3;++j){f.camera[0][j]=camera.from[j];f.camera[1][j]=camera.right[j];f.camera[2][j]=camera.down[j];f.camera[3][j]=camera.forward[j];}
         f.effects[3]=0;
-        const auto actor=[&](float x,float y,float z){int i=(int)f.effects[3];if(i>=ModernLight::MaxActors)return;f.actors[i][0]=x;f.actors[i][1]=y-900;f.actors[i][2]=z;f.actors[i][3]=240;f.height[i][0]=600;f.effects[3]+=1;};
-        actor((float)g_playerEntity.scaMatrixData.localMatrix.t[0],(float)g_playerEntity.scaMatrixData.localMatrix.t[1],(float)g_playerEntity.scaMatrixData.localMatrix.t[2]);
-        for(int i=0;i<30;++i) if((g_EnemiesList[i].status_flags&1)!=0)actor((float)g_EnemiesList[i].scaMatrixData.localMatrix.t[0],(float)g_EnemiesList[i].scaMatrixData.localMatrix.t[1],(float)g_EnemiesList[i].scaMatrixData.localMatrix.t[2]);
+        // A person is an upright capsule: centre 900 over the feet, 600 half height.
+        const auto actor=[&](float x,float y,float z,float radius,float half){int i=(int)f.effects[3];if(i>=ModernLight::MaxActors)return;f.actors[i][0]=x;f.actors[i][1]=y;f.actors[i][2]=z;f.actors[i][3]=radius;f.height[i][0]=half;f.effects[3]+=1;};
+        const auto person=[&](const auto& entity){const auto* t=entity.scaMatrixData.localMatrix.t;actor((float)t[0],(float)t[1]-900,(float)t[2],240,600);};
+        person(g_playerEntity);
+        // Plant 42 (id 8) is six parts hung from the ceiling at y -7000. Human
+        // capsules up there shaded nothing: its first part, the body, stands
+        // for the root bundle that reaches down to the rug.
+        bool plant=false;
+        for(int i=0;i<30;++i) if((g_EnemiesList[i].status_flags&1)!=0){
+            const auto* t=g_EnemiesList[i].scaMatrixData.localMatrix.t;
+            if(g_EnemiesList[i].id==8 && t[1]<-5000){
+                if(!plant)actor((float)t[0],-2700,(float)t[2],620,1900);
+                plant=true;
+            } else person(g_EnemiesList[i]);
+        }
+        // Statues and crates that can be pushed are object models: the baked
+        // shadows know nothing of them, so they stood on the floor with none.
+        for(int i=0;i<14 && i<g_RdtPointer->omodel_slot_count;++i){
+            unsigned char* o=(unsigned char*)g_omodel_table[i];
+            if(!o || (o[0]&1)==0 || *(int*)(o+0x14)==0 || Room3D_HidesObjectModel(i))continue;
+            const float hx=*(short*)(o+0x8a),hz=*(short*)(o+0x8e),half=hx<hz?hx:hz;
+            if(half<300 || hx>900 || hz>900)continue;          // switches; cupboards and lifts
+            float dx=0,dz=0;RoomObject_SpaceShift(o,true,&dx,&dz);
+            const float tall=2.0f**(short*)(o+0x8c),rise=tall>600 && tall<3600?tall*.5f:1000.0f;
+            actor((float)*(int*)(o+0x34)+dx,(float)*(int*)(o+0x38)-rise,(float)*(int*)(o+0x3c)+dz,half*.85f,rise);
+        }
         Marni_DX()->SetModernLighting(f,s_shadowAtlas);
     }
     const bool followCamera = ModernCamera_Active();
@@ -3921,6 +3978,9 @@ bool Room3D_PrefetchRoom(unsigned int stage, unsigned int room, unsigned int var
         std::vector<int> points;
         for (int i = 0; arrivalXZ && i < arrivals && i < 16; ++i) { points.push_back(arrivalXZ[i * 2]); points.push_back(arrivalXZ[i * 2 + 1]); }
         s_staging.worker = std::thread([fileStage, room, variant, entryCamera, points]() {
+            // An exception leaving a thread ends the game (out of memory, a file being
+            // replaced): drop the prefetch instead, the room then loads on entry.
+            try {
             std::unique_ptr<RoomParse> parse(new RoomParse());
             const auto start = std::chrono::steady_clock::now();
             // The arrival cameras' HD backgrounds are decoded twice on arrival
@@ -3970,6 +4030,10 @@ bool Room3D_PrefetchRoom(unsigned int stage, unsigned int room, unsigned int var
                            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count(),
                            (unsigned)parse->triangles.size(), (unsigned)parse->textures.size());
                 s_staging.result = std::move(parse);
+            }
+            } catch (...) {
+                s_staging.result.reset();
+                dbg_printf("[room3d] prefetch failed\n");
             }
             s_staging.done = true;
         });

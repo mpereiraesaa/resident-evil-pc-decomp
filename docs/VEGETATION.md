@@ -50,7 +50,8 @@ The material name decides (`foliageKind`, `src/marni/ModernLightingBake.h`):
 - **Light:** it wraps round leaves and a little shines through them
   (`ModernLightingShader.h`, `leaf`).
 - **Shadows** are baked, so one of a card's two triangles casts; grass and litter
-  cast none, nor do beds, pots and vines.
+  cast none, nor do beds, pots and vines. A trail hung clear of its wall casts
+  when its material is named `hanging-vine` (1:1A).
 - **Wind:** the vertex shader moves the cards: gusts travel over the room, with a
   slow sway and a quick flutter. `foliageSway` sets how far each corner goes by
   its material and its height in the picture, so roots stay put. Plants indoors

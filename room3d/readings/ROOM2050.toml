@@ -37,7 +37,7 @@ material = "armor"
 texture = "armour-steel"
 tile = 1200
 side = 600
-gain = 0.5
+gain = 0.95
 [[exemplar]]          # the gloves' black leather (build/texgen/library/black-leather.png)
 material = "lacquer.leather"
 texture = "black-leather"
@@ -54,7 +54,7 @@ material = "armor.dark"
 texture = "armour-steel"
 tile = 1200
 side = 600
-gain = 0.32
+gain = 0.6
 [[exemplar]]          # the plinths' tan worn stone (cams 0-2)
 material = "stone.plinth"
 texture = "oak-furniture"
@@ -189,6 +189,7 @@ at = [2980, 3700]
 height = 5000
 base = -530
 facing = "north"
+turn = -4
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
@@ -198,6 +199,7 @@ at = [2980, 10590]
 height = 5320
 base = -530
 facing = "south"
+turn = -2
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
@@ -207,6 +209,7 @@ at = [4760, 3700]
 height = 5320
 base = -530
 facing = "north"
+turn = 5
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
@@ -216,6 +219,7 @@ at = [4760, 10590]
 height = 5000
 base = -530
 facing = "south"
+turn = 4
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
@@ -225,6 +229,7 @@ at = [6540, 3700]
 height = 5000
 base = -530
 facing = "north"
+turn = -3
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
@@ -234,6 +239,7 @@ at = [6540, 10590]
 height = 5320
 base = -530
 facing = "south"
+turn = -5
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
@@ -243,6 +249,7 @@ at = [8320, 3700]
 height = 5320
 base = -530
 facing = "north"
+turn = 2
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
@@ -252,6 +259,7 @@ at = [8320, 10590]
 height = 5000
 base = -530
 facing = "south"
+turn = 1
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
@@ -261,6 +269,7 @@ at = [10100, 3700]
 height = 5000
 base = -530
 facing = "north"
+turn = -4
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
@@ -270,6 +279,7 @@ at = [10100, 10590]
 height = 5320
 base = -530
 facing = "south"
+turn = 3
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
@@ -279,6 +289,7 @@ at = [11880, 3700]
 height = 5320
 base = -530
 facing = "north"
+turn = -2
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
@@ -288,6 +299,7 @@ at = [11880, 10590]
 height = 5000
 base = -530
 facing = "south"
+turn = 3
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
@@ -297,6 +309,7 @@ at = [13660, 3700]
 height = 5000
 base = -530
 facing = "north"
+turn = -4
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
@@ -306,6 +319,7 @@ at = [13660, 10590]
 height = 5320
 base = -530
 facing = "south"
+turn = -2
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
@@ -315,6 +329,7 @@ at = [15440, 3700]
 height = 5320
 base = -530
 facing = "north"
+turn = 5
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 [[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
@@ -324,6 +339,7 @@ at = [15440, 10590]
 height = 5000
 base = -530
 facing = "south"
+turn = 4
 material = "armor"
 materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
 

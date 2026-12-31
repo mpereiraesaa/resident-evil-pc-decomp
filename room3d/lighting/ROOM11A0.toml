@@ -6,5 +6,41 @@
 inherit = "_MANSION"
 source = "ROOM11A0"
 exposure = 1.30
-ambient = [0.032, 0.031, 0.026]
-tint = [1.0, 0.91, 0.70]
+ambient = [0.026, 0.030, 0.034]
+tint = [0.94, 0.95, 0.88]
+
+# Night light through the open gallery above: cool, from one side and steep,
+# so the hanging ivy throws its shadow down the wall.
+[[light]]
+ref = "gallery.moon.0"
+kind = "spot"
+at = [3700, -6300, 2600]
+direction = [-0.4, 0.62, 0.67]
+cone = 0.55
+color = [0.56, 0.70, 0.92]
+range = 9000
+intensity = 5.0
+radius = 40
+flicker = 0
+[[light]]
+ref = "gallery.moon.1"
+kind = "spot"
+at = [3500, -6300, 8900]
+direction = [0.4, 0.62, 0.67]
+cone = 0.55
+color = [0.56, 0.70, 0.92]
+range = 9000
+intensity = 5.0
+radius = 40
+flicker = 0
+[[light]]
+ref = "gallery.moon.2"
+kind = "spot"
+at = [3700, -6300, 15400]
+direction = [-0.4, 0.62, 0.67]
+cone = 0.55
+color = [0.56, 0.70, 0.92]
+range = 9000
+intensity = 5.0
+radius = 40
+flicker = 0

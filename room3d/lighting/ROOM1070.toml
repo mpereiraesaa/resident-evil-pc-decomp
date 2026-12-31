@@ -3,8 +3,27 @@
 # (cams 0 and 2); lit by the lamps alone the walls were black in the 3D view.
 inherit = "_MANSION"
 source = "ROOM1070"
-ambient = [0.040, 0.052, 0.082]
+ambient = [0.036, 0.042, 0.054]
 exposure = 1.6
-lamp_gain = 7.0
+lamp_gain = 7.5
 tint = [0.92, 0.97, 1.0]   # the cans are cool white
 fog = [0.000002, 0.020, 0.027, 0.042, 0.012]
+
+# The statue's own spotlight: a tight pool that leaves the pedestal's far side
+# and its shadow on the floor dark.
+[[light]]
+ref = "statue.key"
+kind = "spot"
+at = [8000, -5900, 4900]
+direction = [0.24, 0.80, 0.55]
+cone = 0.90
+color = [0.95, 0.97, 1.0]
+range = 9000
+intensity = 1.0
+radius = 40
+flicker = 0
+
+# The soft helper over the statue stays weak: it filled in the plinth's shadow.
+[override."light.4"]
+intensity = 0.35
+radius = 300

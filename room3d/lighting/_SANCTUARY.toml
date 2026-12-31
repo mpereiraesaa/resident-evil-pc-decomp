@@ -1,6 +1,6 @@
 inherit = "_MANSION"
 # Save rooms remain a readable warm refuge, with shadow in the far corners.
-ambient = [0.028, 0.021, 0.017]
+ambient = [0.036, 0.027, 0.022]
 exposure = 1.45
 fixture_intensity = 2.2
 fixture_flicker = 0.008

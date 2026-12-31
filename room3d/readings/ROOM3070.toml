@@ -71,6 +71,9 @@ skirting = 0
 trim = "stone"
 cell = 800
 
+[relief]            # uneven rock instead of flat walls (tools/room3d_relief.py)
+materials = ["rock.cave"]
+
 [materials]
 "rock.cave" = [0.475, 0.446, 0.288]
 "rock.floor" = [0.475, 0.446, 0.288]

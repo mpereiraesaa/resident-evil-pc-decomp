@@ -3,7 +3,7 @@
 # original RC1160/RC1161 camera angles.
 inherit = "_MANSION"
 source = "ROOM1160"
-ambient = [0.028, 0.026, 0.021]
+ambient = [0.034, 0.032, 0.026]
 exposure = 1.45
 fog = [0.000004, 0.030, 0.031, 0.026, 0.018]
 effects = [0.03, 0.002]
@@ -13,3 +13,14 @@ fixture_flicker = 0.0
 fixture_intensity = 3.7
 fixture_min_reach = 7400
 radius = 120
+
+# Port addition: a dying fire. It flickers on the rug and the brass.
+[[light]]
+ref = "hearth.embers"
+kind = "embers"
+at = [3120, -420, 6367]
+color = [1.0, 0.42, 0.13]
+range = 4600
+intensity = 1.5
+radius = 70
+flicker = 0.14

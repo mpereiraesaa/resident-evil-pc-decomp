@@ -1,7 +1,8 @@
 # Escape elevator: warm shaft light enters from above the open cage; no fixture is visible in the owner's original-camera reading.
 inherit = "_MANSION"
 source = "ROOM50D0"
-ambient = [0.090, 0.075, 0.055]
+lamp_gain = 1.2
+ambient = [0.063, 0.058, 0.048]
 exposure = 1.55
 fog = [0.000001, 0.023, 0.024, 0.026, 0.0]
 effects = [0.0, 0.001]

@@ -2188,6 +2188,11 @@ void yawn_init(void)
             eub(ENTITY, 0x84) = 4;
         }
     }
+
+    // Port addition: the original leaves the saved word empty until the first
+    // tick of state 1. A hit before that restored 0, which ran this function
+    // again and counted twelve more segments than there are.
+    eu(ENTITY, 0x178) = eu(ENTITY, 0x84);
 }
 
 // ============================================================================

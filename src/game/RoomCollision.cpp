@@ -998,7 +998,7 @@ void update_room_objects(void)
                         ChkEntitySlide((unsigned char*)em, obj, 0);
                     }
                     em++;
-                } while ((int)emCount > 0);
+                } while ((int)emCount > 0 && em < g_EnemiesList + 30);   // port: never past the list
             }
         }
 
@@ -1074,7 +1074,7 @@ void update_room_objects(void)
                             }
                         }
                         em++;
-                    } while ((int)emCount > 0);
+                    } while ((int)emCount > 0 && em < g_EnemiesList + 30);   // port: never past the list
                 }
 
                 // So does another object in the way - and that one aborts the

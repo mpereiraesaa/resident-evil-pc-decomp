@@ -1,6 +1,8 @@
 // InputSystem.cpp - Game input handling
 // JoyToPSX (0x00404c90), ReadPadBoth (0x00497ba0), PlayerPad_Update (0x0044e000)
 // InputUpdate (0x00497c00)
+#include "ModernMelee.h"
+#include "../platform/platform.h"
 #include "../Globals.h"
 #include "../platform/platform.h"
 #include "../marni/MarniInput.h"
@@ -144,10 +146,20 @@ DWORD ReadPadBoth(void)
 	if (g_pMasterInputState.frameFlag != 0) {
 		g_PadBtnWord = JoyToPSX(g_pMasterInputState.keyboardPrev, 0);
 	}
+	// Port addition: the quick knife's button (ModernMelee.h) - its own key, and
+	// LB / L1, one of the four aim buttons of the pad.
+	bool knife = g_nQuickKnifeKey != 0 && (plat_key_state(g_nQuickKnifeKey) & 0x8000) != 0;
+	const DWORD kPadKnife = 1u << 12;
 	if ((1 < g_NumControllers) && (g_pMasterInputState.joysticks[0].enabled != 0)) {
-		tmp = JoyToPSX(g_pMasterInputState.joysticks[0].currPress, 1);
+		DWORD pad = g_pMasterInputState.joysticks[0].currPress;
+		if (ModernMelee_Enabled()) {
+			knife = knife || (pad & kPadKnife) != 0;
+			pad &= ~kPadKnife;
+		}
+		tmp = JoyToPSX(pad, 1);
 		g_PadBtnWord |= tmp;
 	}
+	ModernMelee_SetButton(g_DisablePad == 0 && (knife || PlayBot_Knife()));
 	if (g_DisablePad != 0) {
 		return 0;
 	}

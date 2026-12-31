@@ -22,6 +22,7 @@ float Room3D_Raycast(const float[3], const float[3], float maxDistance, int) { r
 BOOL plat_is_debugger_present() { return TRUE; }
 void plat_debug_output(const char*) {}
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+bool RoomCluster_OtherFloor(int, int, int) { return false; }
 static int s_sfxPlays = 0;
 // ModernPose has its own test; here only that a killing hit hands it the body.
 static int s_kills = 0, s_killJoint = -1;
@@ -119,7 +120,7 @@ static void TestOriginalOwnsLethalGrabbedAndOthers() {
     e->id = ENEMY_HUNTER;
     damage = 10;
     assert(HitReaction_Decide(e, kHandgun, Shot(2, true), &damage, &flags));
-    assert(damage == 10);                      // zone damage is zombies only
+    assert(damage == 16);                      // its head counts for more; the reaction is the original one
 }
 
 static void TestFlinchPoseIsRestored() {
@@ -190,7 +191,107 @@ static void TestHeadShotNeedsTheHead() {
     assert(!HitReaction_IsHeadShot(e, Shot(2, false)));     // classic aim: the original rule
 }
 
+// The quick knife and the other rules of docs/MODERN_GAMEPLAY.md "Close combat".
+static void Reel(Entity* e) { e->state = 2; e->ignore_player_flag = 1; e->hit_state = 1; }
+
+static void TestKnifeStaggersThenThrowsDown() {
+    HitReaction_Reset();
+    Entity* e = Zombie(3, 90);
+    e->state = 1;
+    g_playerEntity.scaMatrixData.localMatrix.t[0] = 1500;
+    short damage = 8; unsigned char flags = 0;
+    assert(HitReaction_Decide(e, 0, Shot(1, true), &damage, &flags));      // the first slash stops it
+    assert(damage == 12);
+    assert(!HitReaction_KnockDown(e));                                     // it was on its feet
+    damage = 8;
+    assert(!HitReaction_Decide(e, 0, Shot(1, true), &damage, &flags));     // not over and over
+    Reel(e);
+    damage = 8;
+    assert(HitReaction_Decide(e, 0, Shot(1, true), &damage, &flags));
+    assert(damage == 24);
+    assert(HitReaction_KnockDown(e));
+    assert(e->state == 1 && e->action_behavior == 7 && e->action_state == 0);
+    // it falls aside: a hundred degrees off the player, who stands along +x
+    for (int i = 0; i < 40; ++i) HitReaction_FallTurn(e);
+    int off = e->angle & 4095; if (off > 2048) off = 4096 - off;
+    assert(off > 1000 && off < 1300);
+    e->action_speed |= 0x80;
+    damage = 8;
+    HitReaction_Decide(e, 0, Shot(1, true), &damage, &flags);
+    assert(damage == 16);                                                  // lying
+}
+
+static void TestScriptedZombieIsNotThrown() {
+    HitReaction_Reset();
+    Entity* e = Zombie(4, 90);
+    e->behavior_flags = 5;                                                 // eating
+    Reel(e);
+    short damage = 8; unsigned char flags = 0;
+    HitReaction_Decide(e, 0, Shot(1, true), &damage, &flags);
+    assert(!HitReaction_KnockDown(e));
+}
+
+static void TestHitsCountDuringAReaction() {
+    Entity* e = Zombie(5, 90);
+    assert(HitReaction_CanHit(e, 2));
+    Reel(e);
+    assert(HitReaction_CanHit(e, 2));
+    assert(!HitReaction_CanHit(e, 6));        // a rocket or a flame keeps the original rule
+    e->id = ENEMY_TYRANT_1;
+    assert(!HitReaction_CanHit(e, 2));        // and so does a boss
+    e->id = ENEMY_ZOMBIE; e->health = -1;
+    assert(!HitReaction_CanHit(e, 2));
+}
+
+static void TestHeadsOfOtherEnemies() {
+    Entity* e = Zombie(6, 200);
+    const struct { int id, head, body; } rigs[] = {{ENEMY_CERBERUS, 3, 1}, {ENEMY_HUNTER, 2, 1}, {ENEMY_CHIMERA, 3, 2}};
+    for (const auto& r : rigs) {
+        HitReaction_Reset();
+        e->id = (unsigned char)r.id;
+        short head = 20, body = 20; unsigned char flags = 0;
+        HitReaction_Decide(e, 1, Shot(r.head, true), &head, &flags);
+        HitReaction_Decide(e, 1, Shot(r.body, true), &body, &flags);
+        assert(head == 32 && body == 20);
+        assert(HitReaction_IsHeadJoint(e, r.head) && !HitReaction_IsHeadJoint(e, r.body));
+    }
+    e->id = ENEMY_TYRANT_1;
+    assert(!HitReaction_IsHeadJoint(e, 2));
+}
+
+static void TestShotgunGraze() {
+    const int expect[4] = {0, 27, 40, 53};
+    for (int pellets = 1; pellets <= 3; ++pellets) {
+        HitReaction_Reset();
+        Entity* e = Zombie(7, 200);
+        short damage = 53; unsigned char flags = 0;
+        HitReaction_SetPellets(pellets);
+        HitReaction_Decide(e, 2, Shot(1, true), &damage, &flags);
+        assert(damage == expect[pellets]);
+    }
+}
+
+static void TestZombiesHearShots() {
+    for (int i = 0; i < 30; ++i) g_EnemiesList[i] = {};
+    Entity* near1 = Zombie(8, 90); Entity* far1 = Zombie(9, 90); Entity* script = Zombie(10, 90);
+    for (Entity* e : {near1, far1, script}) { e->status_flags = 1; e->state = 1; }
+    far1->scaMatrixData.localMatrix.t[0] = 30000;
+    script->behavior_flags = 0x80;
+    HitReaction_Noise();
+    assert(near1->is_moving & 1);
+    assert(near1->player_pos_x == 1500);
+    assert(!far1->is_moving && !script->is_moving);
+}
+
 int main() {
+    TestKnifeStaggersThenThrowsDown();
+    TestScriptedZombieIsNotThrown();
+    TestHitsCountDuringAReaction();
+    TestHeadsOfOtherEnemies();
+    TestShotgunGraze();
+    TestZombiesHearShots();
+    g_playerEntity = {};
+
     TestZoneDamage();
     TestHeadshotStaggers();
     TestLegsBuildUpToADrop();

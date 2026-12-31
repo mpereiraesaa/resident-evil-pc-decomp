@@ -5,6 +5,7 @@
 // answers with a pad word, so everything it does goes through the same input
 // path as a controller. Dormant unless RE1_PLAYBOT names the command file.
 bool PlayBot_Enabled(void);
+bool PlayBot_Knife(void);          // the quick knife button (step `knife`)
 // The raw pad word to merge for this tick; called once per pad update.
 DWORD PlayBot_PadWord(void);
 // Uncapped ticks, on request (long walks and dialogue).

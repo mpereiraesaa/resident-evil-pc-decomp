@@ -4,6 +4,8 @@
 #include "ModernSfx.h"
 #include "ModernReticle.h"
 #include "ModernPose.h"
+#include "ModernMelee.h"
+#include "RoomCluster.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "Entities.h"
@@ -13,6 +15,8 @@
 #include <cstring>
 
 extern unsigned char g_enemyHitJointLists[20][6];   // WeaponDamage.cpp 0x004bb5d0
+
+extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
 
 namespace {
 
@@ -40,10 +44,32 @@ bool IsZombie(const Entity* e) {
     return e->id == ENEMY_ZOMBIE || e->id == ENEMY_ZOMBIE_NAKED || e->id == ENEMY_ZOMBIE_VARIANT;
 }
 
+int s_pellets = 3;
+bool s_opening = false;     // the hit in progress found its target reeling
+
+// Lying after a fall (zombie_falldown), where it can be struck freely.
+bool Fallen(const Entity* e) {
+    return IsZombie(e) && e->state == 1 && e->action_behavior == 7 && (e->action_speed & 0x80) != 0;
+}
+bool Reeling(const Entity* e) { return e->state == 2 && e->ignore_player_flag != 0; }
+
+// From the skeletons in ENEMY/EM10xx.EMD. The others are all body (spider,
+// crow, wasp, adder) or a boss, which keeps its own rules.
+bool HeadJoint(const Entity* e, int joint) {
+    switch (e->id) {
+    case ENEMY_CERBERUS: return joint == 3 || joint == 4;   // skull and muzzle
+    case ENEMY_HUNTER:   return joint == 2 || joint == 3;   // skull and jaw
+    case ENEMY_CHIMERA:  return joint == 3;
+    default:             return IsZombie(e) && joint == 2;
+    }
+}
+
+int s_fallTurn[30];         // angle a thrown zombie still has to turn as it falls
+
 // Zombie rig: root/pelvis 0, chest 1, head 2, arms 3..8, legs 9..14.
 Zone ZoneOf(const Entity* e, int joint) {
+    if (HeadJoint(e, joint)) return kHead;
     if (!IsZombie(e)) return kTorso;
-    if (joint == 2) return kHead;
     if (joint >= 3 && joint <= 8) return kArms;
     if (joint >= 9 && joint <= 14) return kLegs;
     return kTorso;
@@ -68,6 +94,7 @@ struct Feel {
     Entity* ent;
     float meter[kZones];
     double meterTime;
+    double knifeReady;      // when a slash can stop it again
     Impulse imp[8];
     double freezeUntil;
     MATRIX frozen[32];
@@ -216,9 +243,17 @@ bool HitReaction_Decide(Entity* e, unsigned int weaponAdj, const HitShot& shot, 
     Zone zone = ZoneOf(e, shot.joint);
     if (shot.precise && IsZombie(e)) {
         float mult = kZoneDamage[zone];
+        // The quick knife: worth using, and at its best on what cannot answer.
+        if (weaponAdj == 0) mult = (zone == kHead ? 1.8f : 1.0f) * (Reeling(e) ? 3.0f : Fallen(e) || (e->behavior_flags & 2) ? 2.0f : 1.5f);
         int d = (int)std::lround(*damage * mult);
         *damage = (short)(d < 1 ? 1 : d);
+    } else if (shot.precise && zone == kHead) {
+        *damage = (short)std::lround(*damage * 1.6f);
     }
+    if (weaponAdj == 2 && shot.precise && s_pellets < 3)
+        *damage = (short)std::lround(*damage * (s_pellets == 2 ? 0.75f : 0.5f));   // a graze
+    s_pellets = 3;
+    s_opening = Reeling(e);
     // drain the meters since the last hit
     double now = Now();
     float decay = (float)std::pow(0.5, (now - f->meterTime) / kMeterHalfLife);
@@ -232,10 +267,16 @@ bool HitReaction_Decide(Entity* e, unsigned int weaponAdj, const HitShot& shot, 
     if (!IsZombie(e) || lethal || grabbed) {
         if (IsZombie(e) && shot.precise)
             *aimFlags = zone == kHead ? 0x80 : zone == kLegs ? 0x20 : 0x40;
-        return true;
+        // struck again while it reels: the wound counts, the reaction goes on
+        return lethal || grabbed || e->hit_state == 0;
     }
+    if (weaponAdj == 0 && s_opening) return true;           // HitReaction_KnockDown
+    if (e->hit_state != 0 || Fallen(e)) return false;
     float threshold = kThreshold[meter] * Rnd(0.85f, 1.15f);
-    if (f->meter[meter] < threshold) return false;          // flinch only
+    // A slash stops a zombie short, but not the same one over and over.
+    const bool stopped = weaponAdj == 0 && shot.precise && now >= f->knifeReady;
+    if (stopped) f->knifeReady = now + 5.0;
+    if (!stopped && f->meter[meter] < threshold) return false;          // flinch only
     f->meter[meter] = 0;
     for (float& m : f->meter) m *= 0.5f;
     *aimFlags = meter == kHead ? 0x80 : meter == kLegs ? 0x20 : 0x40;
@@ -324,8 +365,85 @@ void HitReaction_Impact(Entity* e, unsigned int weaponAdj, const HitShot& shot, 
                    f->meter[kHead], f->meter[kTorso], f->meter[kLegs], shot.precise ? 1 : 0);
 }
 
+bool HitReaction_CanHit(const Entity* e, unsigned int weaponId) {
+    if (e->hit_state == 0) return true;
+    if (!HitReaction_Enabled() || weaponId < 1 || weaponId > 5 || e->health < 0) return false;
+    switch (e->id) {        // the bosses keep their own rules for when they can be hurt
+    case ENEMY_ZOMBIE: case ENEMY_ZOMBIE_NAKED: case ENEMY_ZOMBIE_VARIANT: case ENEMY_CERBERUS:
+    case ENEMY_WEB_SPINNER: case ENEMY_CROW: case ENEMY_HUNTER: case ENEMY_CHIMERA: case ENEMY_ADDER:
+        return Reeling(e) || Fallen(e);
+    }
+    return false;
+}
+
+bool HitReaction_IsLimbJoint(const Entity* e, int joint) { return e && IsZombie(e) && joint >= 3; }
+
+bool HitReaction_IsHeadJoint(const Entity* e, int joint) { return e && HeadJoint(e, joint); }
+
+void HitReaction_SetPellets(int count) { s_pellets = count; }
+
+void HitReaction_Noise(void) {
+    if (!HitReaction_Enabled()) return;
+    const int* p = (const int*)g_playerEntity.scaMatrixData.localMatrix.t;
+    for (int i = 0; i < 30; ++i) {
+        Entity* e = &g_EnemiesList[i];
+        // on its feet, idle or wandering, and not held by a room script
+        if (!(e->status_flags & 1) || !IsZombie(e) || e->health < 0 || e->state != 1 || (e->behavior_flags & 0x80)) continue;
+        const int kind = e->behavior_flags & 15;
+        if ((kind != 0 && kind != 1 && kind != 4 && kind != 8) || e->is_moving != 0) continue;
+        const int* t = (const int*)e->scaMatrixData.localMatrix.t;
+        const float x = (float)(t[0] - p[0]), z = (float)(t[2] - p[2]);
+        if (x * x + z * z > 14000.0f * 14000.0f || RoomCluster_OtherFloor(t[1], p[1])) continue;
+        // what its own eyes set when they find the player (zombie_walk1)
+        e->is_moving |= 1;
+        e->player_pos_x = (short)p[0]; e->player_pos_z = (short)p[2];
+        dbg_printf("[combat] heard enemy=%d\n", i);
+    }
+}
+
+bool HitReaction_KnockDown(Entity* e) {
+    const int kind = e->behavior_flags & 15;
+    if (!s_opening || !IsZombie(e) || (e->behavior_flags & 0x82) || kind == 5 || kind == 7) return false;   // standing, not a script's
+    // zombie_falldown from its start (0x004368a0)
+    e->state = 1; e->ignore_player_flag = 1; e->action_behavior = 7; e->action_state = 0;
+    e->hit_state = 1;
+    // It drops forward, a body's length: along the cut, past the player, on the
+    // side with more room.
+    const int* at = (const int*)e->scaMatrixData.localMatrix.t;
+    const int* p = (const int*)g_playerEntity.scaMatrixData.localMatrix.t;
+    const float toPlayer = std::atan2(-(float)(p[2] - at[2]), (float)(p[0] - at[0]));
+    const float from[3] = {(float)at[0], (float)at[1] - 600.0f, (float)at[2]};
+    float best = -1, turn = 0;
+    for (int side = -1; side <= 1; side += 2) {
+        const float a = toPlayer + side * 1.75f;           // a hundred degrees off the player
+        const float dir[3] = {std::cos(a), 0, -std::sin(a)};
+        const float room = Room3D_Raycast(from, dir, 2600.0f, 1) + (side > 0 ? 1.0f : 0.0f);
+        if (room > best) { best = room; turn = a; }
+    }
+    int angle = ((int)std::lround(turn * 2048 / 3.14159265f) - e->angle) & 4095;
+    if (angle > 2048) angle -= 4096;
+    if (e >= g_EnemiesList && e < g_EnemiesList + 30) s_fallTurn[e - g_EnemiesList] = angle;
+    return true;
+}
+
+void HitReaction_FallTurn(Entity* e) {
+    if (e < g_EnemiesList || e >= g_EnemiesList + 30) return;
+    int& left = s_fallTurn[e - g_EnemiesList];
+    if (left == 0) return;
+    const int step = left > 110 ? 110 : left < -110 ? -110 : left;
+    e->angle = (short)((e->angle + step) & 4095);
+    left -= step;
+}
+
 bool HitReaction_IsHeadShot(const Entity* e, const HitShot& shot) {
     return shot.valid && shot.precise && ZoneOf(e, shot.joint) == kHead;
+}
+
+void HitReaction_GripStab(Entity* e) {
+    if (!HitReaction_Enabled() || !ModernFx::Enabled() || !e->jointsStructs || e->jointCount < 3) return;
+    const V3 head = T(e->jointsStructs[2].world), away = Unit(head - T(g_playerEntity.scaMatrixData.localMatrix));
+    const float at[3] = {head.x, head.y + 150, head.z}, dir[3] = {away.x, 0, away.z};
+    ModernFx::BloodHit(at, dir, 1.4f, ModernFx::BloodColorFor(e->id), FloorOf(e));
 }
 
 void HitReaction_PelletBlood(Entity* e, const HitShot& shot) {

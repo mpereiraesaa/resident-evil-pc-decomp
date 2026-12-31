@@ -206,6 +206,7 @@ struct Slot {
     bool have, blending, pushed;
     Pose prevGame, from, shown;
     V3 prevWorld[kMaxJoints], prevRoot;
+    M3 prevTurn;                       // the actor's rotation at the last draw
     double prevTime, blendStart;
     MATRIX saved[kMaxJoints];
     Ragdoll rag;
@@ -281,6 +282,15 @@ void Blend(const Pose& a, const Pose& b, float w, Pose& out) {
         out.q[j] = Slerp(a.q[j], b.q[j], w);
         out.s[j] = a.s[j] + (b.s[j] - a.s[j]) * w;
         out.t[j] = a.t[j] + (b.t[j] - a.t[j]) * w;
+    }
+}
+
+// The heading was turned round in one step while the body stays where it is (the
+// end of a grip): the remembered poses keep their place in the room.
+void TurnPose(Pose& pose, const M3& turn) {
+    for (int j = 0; j < pose.n; ++j) {
+        pose.q[j] = QuatOf(Mul(turn, MatOf(pose.q[j])));
+        pose.t[j] = MulV(turn, pose.t[j]);
     }
 }
 
@@ -965,6 +975,10 @@ void ModernPose_Push(Entity* e) {
     Capture(e, root, game);
     // teleports (scripted placement) and first sight: no blend
     const bool jumped = !s.have || Len(root.t - s.prevRoot) > 2000.0f;
+    if (!jumped) {
+        const M3 turn = Mul(root.inv, s.prevTurn);
+        if (turn.r[0][0] < -0.8f) { TurnPose(s.prevGame, turn); TurnPose(s.from, turn); TurnPose(s.shown, turn); }
+    }
     bool snap = !jumped && locomotion != s.locoAnim && (locomotion || s.locoAnim);
     // Normal motion inside the same imported cycle must not continually
     // restart a whole-body crossfade when a fast foot swings over 35 degrees.
@@ -1017,6 +1031,7 @@ void ModernPose_Push(Entity* e) {
     s.prevGame = game;
     for (int j = 0; j < n; ++j) s.prevWorld[j] = T(s.saved[j]);
     s.prevRoot = root.t;
+    s.prevTurn = root.r;
     s.prevTime = now;
     s.have = true;
 }

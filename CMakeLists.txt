@@ -87,6 +87,7 @@ set(RE1_SOURCES
     src/game/QaReport.cpp
     src/game/Profile.cpp
     src/game/ModernAim.cpp
+    src/game/ModernMelee.cpp
     src/game/ModernFx.cpp
     src/game/ModernFxEffects.cpp
     src/game/ModernPose.cpp

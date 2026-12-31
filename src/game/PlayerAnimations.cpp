@@ -1,3 +1,4 @@
+#include "ModernMelee.h"
 #include "ModernStairs.h"
 #include "ModernDoors.h"
 #include "ModernAim.h"
@@ -18,6 +19,20 @@
 // These are dispatched by FUN_00495290 based on g_playerEntity.animFrameId
 // Full implementations to be decompiled from Ghidra.
 // ============================================================================
+// Port addition: the motions that end a zombie's grip turn the body half round
+// inside the pose, and the heading takes the turn over on their last frame. The
+// next pose is blended from this one, so its root must give the turn up, or the
+// player spins to face away for a moment. The classic view keeps the original.
+extern bool ModernCamera_Active(void);
+static void TurnRootWithHeading(void)
+{
+    JointStruct* root = g_playerEntity.jointsStructs;
+    if (!ModernCamera_Active() || root == NULL) return;
+    root->rotation.y = (short)((root->rotation.y + 0x800) & 0xfff);
+    if (root->rotation.y > 0x800) root->rotation.y -= 0x1000;
+    RotMatrix(&root->rotation, &root->transform);
+}
+
 // 0x00437a80
 void player_anim_attack_recoil(void) {
     char cVar1;
@@ -61,6 +76,7 @@ void player_anim_attack_recoil(void) {
             g_playerEntity.flags &= 0xfd;
             if ((g_playerEntity.attackAnim == 2) || (g_playerEntity.attackAnim == 8)) {
                 g_playerEntity.directionAngle += 0x800;
+                TurnRootWithHeading();   // port
             }
             g_playerEntity.isBeingAttackedFlag = 0;
             if (g_playerEntity.attackTimer == 0) {
@@ -92,6 +108,7 @@ void player_anim_simple_recovery(void) {
     cVar1 = Joint_move(0, g_playerEntity.emdScratchPtr1, g_playerEntity.emdScratchPtr2, 0x200);
     if (cVar1 != 0) {
         g_playerEntity.directionAngle += 0x800;
+        TurnRootWithHeading();   // port
         g_playerEntity.action_state++;
     }
 }
@@ -3227,6 +3244,7 @@ static void player_input_to_behavior(void)
 {
     player_apply_alternate_controls();
     QaMode_PlayerInput();
+    if (ModernMelee_TryStart()) return;   // port: the quick knife
     unsigned int held = (unsigned int)g_PlayerDpadHeld;
 
     // 0x004956a0: action button newly pressed
@@ -5738,10 +5756,13 @@ static void player_behavior_14_knife_swing(void)
 
     g_playerEntity.isBeingAttackedFlag = 0;
 
+    // Port addition: the quick knife's slash has its own reach and hits.
+    if (ModernMelee_Active()) ModernMelee_Swing();
+
     // Fire window: table entry ((id&1)*3 + attackAnim)*2 - 12
     int e = ((g_playerEntity.id & 1) * 3 + (int)g_playerEntity.attackAnim) * 2 - 12;
     if ((unsigned char)(g_playerEntity.animation_frame_id - kFireWindow[e]) < kFireWindow[e + 1]
-        && (g_playerEntity.weaponAimFlags & 2) == 0) {
+        && (g_playerEntity.weaponAimFlags & 2) == 0 && !ModernMelee_Active()) {
         if (apply_weapon_damage(1) != 0
             && (g_playerEntity.attackAnim != 6 || g_EnemiesList[0].id == 8
                 || g_EnemiesList[0].id == 0xd || g_EnemiesList[1].id == 0x13)) {
@@ -5755,7 +5776,10 @@ static void player_behavior_14_knife_swing(void)
         g_playerEntity.action_behavior = 0x13;
         g_playerEntity.action_state = 0;
     }
-    EntityUpdateWeaponJoint(0);
+    // Port addition: the quick slash starts and ends in the standing pose without
+    // the draw and holster motions whose steps cancel out; following the planted
+    // foot would walk the player backwards.
+    if (!ModernMelee_Active()) EntityUpdateWeaponJoint(0);
 }
 
 // ============================================================================
@@ -5951,6 +5975,10 @@ static void player_ctrl_frame2(void)
 // ============================================================================
 static void player_ctrl_frame3(void)
 {
+    // Port addition: the quick knife also answers from a raised gun.
+    // Not over a shot: its kick (and the shotgun's later strips) play out first.
+    const int gun = g_playerEntity.action_behavior;
+    if ((gun == 0x12 || gun == 0x13 || gun == 0x17 || gun == 0x19) && ModernMelee_TryStart()) return;
     switch (g_playerEntity.action_behavior) {
     case 0x12:
         player_behavior_12_gun_aim();
@@ -6002,6 +6030,7 @@ static void player_ctrl_frame3(void)
 // ============================================================================
 static void player_ctrl_frame4(void)
 {
+    if (ModernMelee_Control()) return;    // port: the quick knife
     switch (g_playerEntity.action_behavior) {
     case 0x12:
         player_behavior_12_knife_aim();
@@ -6703,6 +6732,7 @@ void update_player_anim(void)
 {
     // 0x00494d95: aim the global current-entity pointer at the player
     ENTITY = (Entity*)&g_playerEntity;
+    ModernMelee_Update();   // port
 
     // 0x00494da1: only run the state machine when input/messages allow it
     if ((g_message_flags & 1) != 0) {

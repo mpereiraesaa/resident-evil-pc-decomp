@@ -42,6 +42,22 @@ void HitReaction_ClassicShot(Entity* enemy, unsigned int weaponAdj, HitShot* sho
 bool HitReaction_Decide(Entity* enemy, unsigned int weaponAdj, const HitShot& shot,
                         short* damage, unsigned char* aimFlags);
 
+// Does this weapon's hit count now? The original takes none while a reaction
+// plays; bullets and the knife do count then on ordinary enemies.
+bool HitReaction_CanHit(const Entity* enemy, unsigned int weaponId);
+// The head of its rig, on every enemy that has one.
+bool HitReaction_IsHeadJoint(const Entity* enemy, int joint);
+bool HitReaction_IsLimbJoint(const Entity* enemy, int joint);   // a zombie's arms and legs
+// Shotgun: how many of the strip's three pellets landed on the next target.
+void HitReaction_SetPellets(int count);
+// A gunshot: zombies that stand or wander in the room come for it.
+void HitReaction_Noise(void);
+// The knife on a staggered zombie throws it down. True when it fell.
+bool HitReaction_KnockDown(Entity* enemy);
+// Its fall, every frame of it: turned aside so that it does not drop through
+// the player who stands before it.
+void HitReaction_FallTurn(Entity* enemy);
+
 // After damage: flinch, hit-stop, blood. headExploded: the original
 // point-blank head explosion fired.
 void HitReaction_Impact(Entity* enemy, unsigned int weaponAdj, const HitShot& shot,
@@ -52,6 +68,9 @@ void HitReaction_Impact(Entity* enemy, unsigned int weaponAdj, const HitShot& sh
 bool HitReaction_IsHeadShot(const Entity* enemy, const HitShot& shot);
 
 // Extra shotgun pellets that struck an enemy (visual only).
+// The knife into a zombie that holds the player: blood at its neck.
+void HitReaction_GripStab(Entity* enemy);
+
 void HitReaction_PelletBlood(Entity* enemy, const HitShot& shot);
 
 // render_entity: pose the queued model with the flinch / hit-stop, then

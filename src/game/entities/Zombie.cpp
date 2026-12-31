@@ -1,6 +1,8 @@
 // Zombie.cpp - Zombie enemy type update logic
 // All functions decompiled from Ghidra with original addresses.
 // Enemy IDs: 0 (standard zombie), 1 (naked zombie)
+#include "../ModernMelee.h"
+#include "../HitReaction.h"
 #include "Zombie.h"
 #include "../../DebugPrint.h"
 #include "../ModernFxEffects.h"
@@ -1724,6 +1726,13 @@ void zombie_attack(void)
         reduce = reduce_attack_time_by_btn_press();
         ATTACK_TIMER -= ((unsigned char)reduce + 1);
 
+        // Port addition: the quick knife in the grip (ModernMelee.h).
+        if (g_playerEntity.health >= 0 && ModernMelee_BreakGrip()) {
+            ENTITY->health = (short)(ENTITY->health > 25 ? ENTITY->health - 25 : 0);
+            HitReaction_GripStab(ENTITY);
+            ATTACK_TIMER = 0xff;
+        }
+
         if ((char)ATTACK_TIMER < 0) {
             ENTITY->action_state = 4;
             g_playerEntity.action_state = 3;
@@ -3087,6 +3096,7 @@ void zombie_falldown(void)
         break;
 
     case 1:
+        HitReaction_FallTurn(ENTITY);   // port
         ENTITY->behavior_step &= ~0x04;
         ENTITY->hit_state = 1;
         ENTITY->action_speed |= 0x80;

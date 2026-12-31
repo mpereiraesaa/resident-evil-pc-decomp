@@ -136,6 +136,7 @@ layout, choosing the table that matches whichever backend owns slot 0:
 | action / confirm | A | Cross (button 2) |
 | cancel / run | B, LT | Circle (3), L2 (7) |
 | aim | X, LB, RB, RT | Square (1), L1 (5), R2 (8) |
+| quick knife (modern camera; LB / L1 then no longer aims) | LB | L1 |
 | inventory | Y, Start | Triangle (4), Options (10) |
 | **options** | **Back** | **Share (9)** |
 

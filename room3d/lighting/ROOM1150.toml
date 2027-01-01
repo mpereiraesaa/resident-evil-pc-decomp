@@ -5,3 +5,21 @@ lamp_gain = 3.9
 ambient = [0.02, 0.018, 0.013]
 exposure = 1.54
 tint = [0.92, 0.86, 0.82]
+
+# It hangs close to the wall and burned a white spot into it.
+[override."light.0"]
+intensity = 0.9
+range = 9000
+
+# Port addition: light on the velvet dado and the tiles, pale in the 1997 pictures.
+[[light]]
+ref = "floor.key"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.55
+at = [4870, -5200, 4850]
+color = [1.0, 0.93, 0.84]
+range = 9000
+intensity = 1.2
+radius = 250
+flicker = 0.0

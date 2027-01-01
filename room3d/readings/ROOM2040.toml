@@ -24,7 +24,7 @@ material = "runner"
 texture = "runner-red-diamond"
 tile = 1600
 side = 800
-gain = 0.55
+gain = 0.6
 [[exemplar]]          # the pale stone floor beside the runner (the hall's marble, dimmed)
 material = "stone.floor"
 texture = "stained-grey-plaster"
@@ -37,7 +37,7 @@ material = "panel"
 texture = "mahogany"
 tile = 1600
 side = 800
-gain = 0.6
+gain = 1.0
 [[exemplar]]
 material = "wood"
 like = "panel"
@@ -93,14 +93,17 @@ wall_materials = { south = "plaster.shade" }
 kind = "rug"
 box = [2700, 2450, 18126, 4320]
 material = "runner"
+art = false   # the art shows it near black: no lamp could light that
 [[object]]
 kind = "rug"
 box = [18600, 2450, 20060, 19500]
 material = "runner"
+art = false   # the art shows it near black: no lamp could light that
 [[object]]
 kind = "rug"
 box = [2300, 17600, 18600, 19500]
 material = "runner"
+art = false
 
 [[door]]
 wall = "west"

@@ -7,7 +7,7 @@ seed = 2110
 static_paint = true   # one texture per material (projected, the rug fell back to a procedural pattern)
 door_art = true
 static_gain = 1.6
-static_brightness = { "plaster" = 1.6, "plaster.chimney" = 0.9, "steel.mirror" = 0.3, "stone.firebox" = 0.45, "wood.board" = 0.6, "marble.surround" = 0.5 }
+static_brightness = { "plaster" = 1.6, "plaster.chimney" = 0.9, "steel.mirror" = 0.3, "stone.firebox" = 0.45, "wood.board" = 0.6, "marble.surround" = 0.5, "door.red" = 1.5, "door.teal" = 1.5 }
 vertex_headroom = true
 door_light = 1.0
 [[exemplar]]          # the yellowed stained plaster: the north wall west of the teal door (cam0)

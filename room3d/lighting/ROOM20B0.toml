@@ -5,3 +5,13 @@ lamp_gain = 8.0
 ambient = [0.018, 0.015, 0.007]
 exposure = 2.47
 tint = [0.99, 0.88, 0.69]
+
+# Port addition: light for the far half, which the 1997 pictures show as bright as the lamp side.
+[[light]]
+ref = "west.fill"
+at = [4300, -3600, 5900]
+color = [1.0, 0.9, 0.66]
+range = 8000
+intensity = 0.28
+radius = 250
+flicker = 0.0

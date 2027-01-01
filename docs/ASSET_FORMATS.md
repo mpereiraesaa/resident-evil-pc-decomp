@@ -13,6 +13,7 @@ room install run it.
 | Backgrounds, `assets/hd-backgrounds` | WebP | `tools/` upscalers | the game and the room tools |
 | Letters, `assets/hd-backgrounds/hires/misc` (4 files) | lossless WebP, 8 times the original sheet | `tools/hd_font.py` | `src/marni/MarniSystem.cpp`, `MarniLoadClassicHdPixels` |
 | Character models, `assets/hd-models` | `.r1mesh`, `.r1skin` | the sculpting tools | the game |
+| Remodelled cast and weapons, `assets/hd-models/reborn` | `.r1skin` version 5: 38-byte vertices with material and tone ([REBORN_MODELS.md](REBORN_MODELS.md)) | `tools/reborn_models.py`, `tools/reborn_weapons.py` | `src/game/SkinnedEntity.cpp` |
 
 ## Adding things
 

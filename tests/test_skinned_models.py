@@ -305,8 +305,8 @@ class OriginalModel(unittest.TestCase):
             self.assertGreater(abs(T[foot][2]), abs(T0[foot][2]))
 
 
-SKIN = next((q / "build/skin-proto/hd/em1000.r1skin" for q in (ROOT, *ROOT.parents)
-             if (q / "build/skin-proto/hd/em1000.r1skin").exists()), None)
+SKIN = next((q / "assets/hd-models/reborn/em1000.r1skin" for q in (ROOT, *ROOT.parents)
+             if (q / "assets/hd-models/reborn/em1000.r1skin").exists()), None)
 
 
 @unittest.skipUnless(EMD.exists() and SKIN is not None, "original assets or built skin not present")

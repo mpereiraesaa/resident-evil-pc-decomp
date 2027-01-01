@@ -1,6 +1,7 @@
 // SkinnedEntity.cpp - port-only smooth skinned replacements (see SkinnedEntity.h).
 #include "SkinnedEntity.h"
 #include "../marni/MarniDX.h"
+#include "../Globals.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -27,8 +28,11 @@ struct Asset {
     float bindToLocal[kMaxJoints][12] = {};
     std::vector<SkinnedVirtualJoint> virtuals;
     std::vector<Submesh> submeshes;
+    bool reborn = false;            // from the 2003-level set
     unsigned int required = 0;
+    float shared[kMaxJoints][kMaxJoints] = {};   // how much skin two joints bend together
     float radius = 0.0f;
+    int Root(unsigned int bone) const { return bone < joints ? (int)bone : virtuals[bone - joints].root; }
     // registration state: consecutive joints of one entity share a group
     unsigned int seen = 0;
     int group = 0;
@@ -49,6 +53,13 @@ bool Enabled()
     return dir && dir[0];
 }
 
+// [Display] RebornModels; RE1_REBORN_MODELS=0/1 overrides it for a comparison.
+bool Reborn()
+{
+    const char* set = getenv("RE1_REBORN_MODELS");
+    return set ? strcmp(set, "0") != 0 : g_bRebornModels;
+}
+
 std::string StemOf(const char* emdPath)
 {
     const char* base = strrchr(emdPath, '/');
@@ -67,6 +78,26 @@ template <typename T> bool Read(FILE* f, T* out, size_t n = 1)
     return fread(out, sizeof(T), n, f) == n;
 }
 
+// An R1SKIN05 vertex, 38 bytes: place 3 floats, normal 3 i16 / 32767, picture place
+// 2 i16 / 16384, joints 4 u8, weights 4 u8 / 255, tone 3 u16 / 16384, material u8, 0.
+bool ReadPacked(FILE* f, float* pnu, unsigned char* joints, float* weights, float* material, float* tone)
+{
+    unsigned char b[38];
+    if (!Read(f, b, sizeof(b))) return false;
+    short s[5];
+    unsigned short t[3];
+    memcpy(pnu, b, 12);
+    memcpy(s, b + 12, sizeof(s));
+    memcpy(joints, b + 22, 4);
+    memcpy(t, b + 30, sizeof(t));
+    for (int k = 0; k < 3; ++k) pnu[3 + k] = s[k] / 32767.0f;
+    for (int k = 0; k < 2; ++k) pnu[6 + k] = s[3 + k] / 16384.0f;
+    for (int k = 0; k < 4; ++k) weights[k] = b[26 + k] / 255.0f;
+    for (int k = 0; k < 3; ++k) tone[k] = t[k] / 16384.0f;
+    *material = b[36];
+    return true;
+}
+
 // The cutscene models of Barry, Rebecca and Wesker: the regular model byte for
 // byte (mesh, skeleton, texture) with other animations, so its joints only
 // start elsewhere in the file. The dying Barry (em102a) has a body of its own.
@@ -75,6 +106,47 @@ const Double kDoubles[] = {
     { "em102b", "em1022", 0x12558 }, { "em102d", "em1022", 0x11acc },
     { "em102c", "em1023", 0x14170 }, { "em102e", "em1024", 0x12914 },
 };
+
+// The 2003-level set holds one file for these: the cutscene bodies of the
+// players, the enemies of Chris's game whose joints start elsewhere, and the
+// pistol that is in two weapon files of each player.
+const Double kRebornDoubles[] = {
+    { "em1020", "char10", 0x125bc }, { "em1021", "char11", 0x1254c },
+    { "em1022", "char12", 0x1b2cc }, { "em1023", "char13", 0x18cb8 },
+    { "em1105", "em1005", 0x079d4 }, { "em1107", "em1007", 0x0476c },
+    { "w00", "w02", 0x02ea0 }, { "w10", "w12", 0x03298 }, { "w30", "w32", 0x03298 },
+};
+
+// Another entry for a loaded model whose joints start at `tableOffset`.
+int AddTwin(const std::string& stem, int model, unsigned int tableOffset)
+{
+    Asset twin = g_assets[model];
+    twin.tableOffset = tableOffset;
+    twin.seen = 0;
+    twin.group = 0;
+    for (Submesh& sm : twin.submeshes) { sm.handle = 0; sm.failed = false; }
+    g_assets.push_back(std::move(twin));
+    return g_assetByStem[stem] = (int)g_assets.size() - 1;
+}
+
+int LoadAsset(const std::string& stem);
+
+// The body of another model of the set that `stem` shares, or -1. The enemies of
+// Chris's game (em11xx) have the bodies of Jill's (em10xx).
+int RebornTwin(const std::string& stem)
+{
+    std::string model;
+    unsigned int table = 0;
+    for (const Double& d : kRebornDoubles)
+        if (stem == d.stem) { model = d.model; table = d.tableOffset; }
+    if (model.empty() && stem.compare(0, 4, "em11") == 0) model = "em10" + stem.substr(4);
+    if (model.empty()) return -1;
+    const int asset = LoadAsset(model);
+    if (asset < 0 || !g_assets[asset].reborn) return -1;
+    const int twin = AddTwin(stem, asset, table ? table : g_assets[asset].tableOffset);
+    g_assets[twin].stem = stem;
+    return twin;
+}
 
 // Validate the whole file before keeping anything (a corrupt or mismatched
 // file leaves the original rigid model in place).
@@ -87,24 +159,30 @@ int LoadAsset(const std::string& stem)
         if (stem != d.stem) continue;
         const int model = LoadAsset(d.model);
         if (model < 0) return -1;
-        Asset twin = g_assets[model];
-        twin.tableOffset = d.tableOffset;
-        twin.seen = 0;
-        twin.group = 0;
-        for (Submesh& sm : twin.submeshes) { sm.handle = 0; sm.failed = false; }
-        g_assets.push_back(std::move(twin));
-        return g_assetByStem[stem] = (int)g_assets.size() - 1;
+        return AddTwin(stem, model, d.tableOffset);
     }
+    // The reborn set lies beside the faithful one and is tried first.
     char path[1024];
-    if (snprintf(path, sizeof(path), "%s/%s.r1skin", getenv("RE1_HD_MODELS_DIR"), stem.c_str()) >= (int)sizeof(path))
-        return -1;
-    FILE* f = fopen(path, "rb");
+    FILE* f = NULL;
+    bool reborn = false;
+    for (int set = Reborn() ? 0 : 1; set < 2 && !f; ++set) {
+        if (snprintf(path, sizeof(path), "%s/%s%s.r1skin", getenv("RE1_HD_MODELS_DIR"), set ? "" : "reborn/",
+                     stem.c_str()) >= (int)sizeof(path))
+            return -1;
+        f = fopen(path, "rb");
+        if (!f && !set) {
+            const int twin = RebornTwin(stem);
+            if (twin >= 0) return twin;
+        }
+        reborn = !set;
+    }
     if (!f) return -1;
     Asset a;
     a.stem = stem;
+    a.reborn = reborn;
     char magic[8];
     unsigned int subCount = 0, virtualCount = 0;
-    bool ok = Read(f, magic, 8) && memcmp(magic, "R1SKIN0", 7) == 0 && magic[7] >= '1' && magic[7] <= '3';
+    bool ok = Read(f, magic, 8) && memcmp(magic, "R1SKIN0", 7) == 0 && magic[7] >= '1' && magic[7] <= '5';
     const int version = ok ? magic[7] - '0' : 0;
     ok = ok && Read(f, &a.joints) && Read(f, &a.tableOffset) && Read(f, &subCount) &&
          (version < 2 || Read(f, &virtualCount)) &&
@@ -116,7 +194,8 @@ int LoadAsset(const std::string& stem)
         for (int k = 0; ok && k < 12; ++k) ok = std::isfinite(a.bindToLocal[j][k]);
     }
     // R1SKIN02: per virtual joint u32 parent, u32 kind, pivot[3], axis[3];
-    // R1SKIN03 adds aux[3]
+    // R1SKIN03 adds aux[3]; R1SKIN04 a material (EntityMaterial, float) and
+    // a tone (3 floats) after each vertex's weights; R1SKIN05 packs the vertex (ReadPacked)
     for (unsigned int k = 0; ok && k < virtualCount; ++k) {
         unsigned int parent = 0, kind = 0;
         SkinnedVirtualJoint v = {};
@@ -148,7 +227,13 @@ int LoadAsset(const std::string& stem)
             float pnu[8];
             unsigned char joints[4];
             float weights[4];
-            ok = Read(f, pnu, 8) && Read(f, joints, 4) && Read(f, weights, 4);
+            out.material = 0.0f;
+            out.tone[0] = out.tone[1] = out.tone[2] = 1.0f;
+            ok = (version == 5 ? ReadPacked(f, pnu, joints, weights, &out.material, out.tone)
+                               : Read(f, pnu, 8) && Read(f, joints, 4) && Read(f, weights, 4) &&
+                                 (version < 4 || (Read(f, &out.material) && Read(f, out.tone, 3)))) &&
+                 out.material >= 0.0f && out.material < (float)kMaterialCount;
+            for (int k = 0; ok && k < 3; ++k) ok = out.tone[k] >= 0.0f && out.tone[k] <= 4.0f;
             float total = 0.0f;
             for (int k = 0; ok && k < 8; ++k) ok = std::isfinite(pnu[k]);
             for (int k = 0; ok && k < 4; ++k) {
@@ -167,6 +252,9 @@ int LoadAsset(const std::string& stem)
                 if (weights[k] > 0.0f && joints[k] < a.joints) a.required |= 1u << joints[k];
                 if (weights[k] > weights[dominant]) dominant = k;
             }
+            for (int k = 0; k < 4; ++k)
+                for (int l = 0; l < 4; ++l)
+                    if (k != l) a.shared[a.Root(joints[k])][a.Root(joints[l])] += weights[k] * weights[l];
             // distance from the dominant joint's origin (bind pose): the
             // origin solves A*p + b = 0, A orthonormal, so p = -A^T b.
             const float* L = a.bindToLocal[joints[dominant]];
@@ -205,8 +293,15 @@ void SkinnedEntity_RegisterSlot(void* slot, const char* emdPath, unsigned int so
 {
     g_slots.erase(slot);
     if (!slot || !emdPath || !Enabled()) return;
-    const int asset = LoadAsset(StemOf(emdPath));
+    int asset = LoadAsset(StemOf(emdPath));
     if (asset < 0) return;
+    if (g_assets[asset].reborn && sourceOffset >= g_assets[asset].tableOffset + 28 * g_assets[asset].joints) {
+        // a piece beside the body (Plant 42's bulb, the Tyrant's heart): a model of its own
+        char piece[16];
+        snprintf(piece, sizeof(piece), "_%08x", sourceOffset);
+        asset = LoadAsset(StemOf(emdPath) + piece);
+        if (asset < 0) return;
+    }
     Asset& a = g_assets[asset];
     if (sourceOffset < a.tableOffset || (sourceOffset - a.tableOffset) % 28 != 0) return;
     const unsigned int joint = (sourceOffset - a.tableOffset) / 28;
@@ -268,6 +363,40 @@ void SkinnedEntity_Bone(const float* view, const float* L, float* out)
             for (int k = 0; k < 4; ++k) s += view[k * 4 + r] * Lc[c * 4 + k];
             out[c * 4 + r] = s;
         }
+}
+
+bool SkinnedEntity_Stump(int asset, int joint, unsigned int have, int* onto, float* out)
+{
+    const Asset& a = g_assets[asset];
+    have &= a.required;
+    int present = 0, needed = 0;
+    for (unsigned int j = 0; j < a.joints; ++j) {
+        present += (have >> j) & 1;
+        needed += (a.required >> j) & 1;
+    }
+    // a part that flies off alone is not a body that lost the others
+    if (!a.reborn || !(have & 1) || present * 2 < needed) return false;
+    for (unsigned int step = 0; step < a.joints; ++step) {
+        int body = -1, next = -1;
+        for (unsigned int j = 0; j < a.joints; ++j) {
+            if ((int)j == joint || a.shared[joint][j] <= 0.0f) continue;
+            int& best = (have >> j) & 1 ? body : next;
+            if (best < 0 || a.shared[joint][j] > a.shared[joint][best]) best = (int)j;
+        }
+        if (body >= 0) {
+            // everything beyond the wound gathers where the lost joint sat
+            const float* L = a.bindToLocal[joint];
+            for (int r = 0; r < 3; ++r) {
+                for (int c = 0; c < 3; ++c) out[r * 4 + c] = 0.0f;
+                out[r * 4 + 3] = -(L[0 * 4 + r] * L[3] + L[1 * 4 + r] * L[7] + L[2 * 4 + r] * L[11]);
+            }
+            *onto = body;
+            return true;
+        }
+        if (next < 0) return false;
+        joint = next;      // the forearm went with the arm
+    }
+    return false;
 }
 
 int SkinnedEntity_FindVirtual(int asset, int kind)

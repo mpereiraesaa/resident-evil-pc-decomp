@@ -2013,6 +2013,7 @@ bool           g_bInvertCameraX = false;
 bool           g_bWidescreen = true;
 bool           g_bSmaa = true;
 bool           g_bFrameInterpolation = true;
+bool           g_bRebornModels = true;
 
 // ---------------------------------------------------------------------------
 // re1_rand / re1_srand (port-only)

@@ -133,7 +133,10 @@ struct MarniModelView {
 struct MarniSkinVertex {
     float pos[3], normal[3], uv[2];
     float joints[4], weights[4];
+    float material;     // EntityMaterial; the first corner decides for a triangle
+    float tone[3];      // evens out the picture where two of its pieces meet; 1 = as painted
 };
+enum EntityMaterial { kMaterialPlain, kMaterialCloth, kMaterialSkin, kMaterialLeather, kMaterialMetal, kMaterialHair, kMaterialFlesh, kMaterialCount };
 #define MARNI_MAX_SKIN_BONES 32
 
 // ============================================================================

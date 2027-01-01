@@ -116,11 +116,17 @@ bool EntityMeshSourceInfo(unsigned int address, const char** path,
 static void ForgetMeshSourceRange(unsigned int begin, unsigned int end)
 {
     for (size_t i = 0; i < g_entityMeshSources.size();) {
-        const EntityMeshSource& source = g_entityMeshSources[i];
-        if (begin < source.end && source.begin < end)
-            g_entityMeshSources.erase(g_entityMeshSources.begin() + i);
-        else
-            ++i;
+        EntityMeshSource& source = g_entityMeshSources[i];
+        if (begin < source.end && source.begin < end) {
+            if (begin <= source.begin) {
+                g_entityMeshSources.erase(g_entityMeshSources.begin() + i);
+                continue;
+            }
+            // The next file goes over the pictures at this one's end; its
+            // models stay, and some are only built later (Plant 42's bulb).
+            source.end = begin;
+        }
+        ++i;
     }
 }
 

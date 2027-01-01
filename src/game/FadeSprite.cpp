@@ -498,7 +498,7 @@ void DrawFadeSpr(void)
             continue;   // whole quad behind the camera
         }
 
-        int px[8], py[8];
+        float px[8], py[8];
         for (int c = 0; c < n; c++) {
             // Same projection as ProjectEffectSprite (0x0040aa50):
             //   sx = (viewX * f) / z + 160
@@ -517,9 +517,10 @@ void DrawFadeSpr(void)
             //
             // prm->offsetY joins t1, matching the original's primitive
             // translation row (t[0], t[1] + prm[8] + DAT_004c0620, t[2]).
-            px[c] = (vx[c] * g_sceneRenderParam) / vz[c] + 160;
-            py[c] = ((matrix_t1 + offY - (vy[c] - matrix_t1)) * g_sceneRenderParam)
-                    / vz[c] + 120;
+            px[c] = (float)(vx[c] * g_sceneRenderParam) / (float)vz[c] + 160.0f;
+            // (Port: not rounded, see TextureDraw::corner.)
+            py[c] = (float)((matrix_t1 + offY - (vy[c] - matrix_t1)) * g_sceneRenderParam)
+                    / (float)vz[c] + 120.0f;
         }
         // Depth (the sort key / alpha) comes from the ENTITY corners at
         // quad+0x2C - the original's RotAverage4 input - not the drawn

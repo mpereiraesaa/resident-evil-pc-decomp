@@ -13,6 +13,8 @@ MarniDX* Marni_DX() { return nullptr; }
 int MarniDX::CreateSkinnedMesh(const MarniSkinVertex*, unsigned int, const WORD*, unsigned int) { return 0; }
 bool MarniDX::HasSkinnedMesh(int) const { return false; }
 
+bool g_bRebornModels = false;
+
 static const unsigned kTable = 0x100;
 
 // Two real joints (identity binds) and, for version 2, one jaw on joint 1;
@@ -265,12 +267,51 @@ static void TestFaceRigV3()
     rmdir(dir);
 }
 
+static void TestPackedVertices()
+{
+    // R1SKIN05: the vertex packed into 38 bytes; a file with a material out of range is refused
+    char dir[] = "/tmp/skin-v5-XXXXXX";
+    assert(mkdtemp(dir));
+    setenv("RE1_HD_MODELS_DIR", dir, 1);
+    char path[512];
+    for (int bad = 0; bad < 2; ++bad) {
+        snprintf(path, sizeof(path), "%s/%s.r1skin", dir, bad ? "badmade" : "packed");
+        FILE* f = fopen(path, "wb");
+        fwrite("R1SKIN05", 1, 8, f);
+        const unsigned head[4] = {2, kTable, 1, 0}, sub[4] = {0, 0, 3, 1};
+        fwrite(head, 4, 4, f);
+        const float I[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+        fwrite(I, 4, 12, f);
+        fwrite(I, 4, 12, f);
+        fwrite(sub, 4, 4, f);
+        for (int v = 0; v < 3; ++v) {
+            const float p[3] = {(float)v, 2, 3};
+            const short nuv[5] = {0, 0, 32767, 8192, 16384};
+            const unsigned char jw[8] = {0, 0, 0, 0, 255, 0, 0, 0};
+            const unsigned short tone[3] = {16384, 8192, 32768};
+            const unsigned char made[2] = {(unsigned char)(bad ? 99 : 3), 0};
+            fwrite(p, 4, 3, f); fwrite(nuv, 2, 5, f); fwrite(jw, 1, 8, f); fwrite(tone, 2, 3, f); fwrite(made, 1, 2, f);
+        }
+        const unsigned short idx[3] = {0, 1, 2};
+        fwrite(idx, 2, 3, f);
+        fclose(f);
+    }
+    assert(Load("packed") >= 0);
+    assert(Load("badmade") < 0);
+    for (const char* stem : {"packed", "badmade"}) {
+        snprintf(path, sizeof(path), "%s/%s.r1skin", dir, stem);
+        unlink(path);
+    }
+    rmdir(dir);
+}
+
 int main()
 {
     TestFiles();
     TestHinge();
     TestStretch();
     TestFaceRigV3();
+    TestPackedVertices();
     TestCurtain();
     printf("skinned_virtual_joint_test: PASS\n");
     return 0;

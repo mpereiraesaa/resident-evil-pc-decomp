@@ -495,6 +495,7 @@ extern float         g_roomHeightScale;        // [Game] RoomHeightScale percent
 extern bool          g_bWidescreen;            // [Display] Widescreen
 extern bool          g_bSmaa;                  // [Display] SMAA (D3D11, port-added)
 extern bool          g_bFrameInterpolation;   // [Display] FrameInterpolation (D3D11, port-added)
+extern bool          g_bRebornModels;         // [Display] RebornModels (SkinnedEntity.cpp, port-added)
 
 // Every "are we in Director's Cut mode" test in the port. Deliberately a macro
 // over g_GameMode rather than a second global: there is one stored value, so

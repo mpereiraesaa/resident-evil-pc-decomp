@@ -211,10 +211,6 @@ void FlushSpriteCommandsRange(unsigned int minDepth, unsigned int maxDepth,
             // long-running "the oval is cut in half and both halves are
             // rotated and overlap" artifact - it was never the projection or
             // the texture.
-            const short cxy[4][2] = {
-                { cmd->x0, cmd->y0 }, { cmd->x1, cmd->y1 },
-                { cmd->x2, cmd->y2 }, { cmd->x3, cmd->y3 },
-            };
             const short cuv[4][2] = {
                 { cmd->u0, cmd->v0 }, { cmd->u1, cmd->v1 },
                 { cmd->u2, cmd->v2 }, { cmd->u3, cmd->v3 },
@@ -224,9 +220,11 @@ void FlushSpriteCommandsRange(unsigned int minDepth, unsigned int maxDepth,
             const int idx[6] = { 0, 1, 2, 0, 2, 3 };
             for (int t = 0; t < 6; t++) {
                 int k = idx[t];
-                verts[t][0] = (float)cxy[k][0] * scaleX;
-                verts[t][1] = (float)cxy[k][1] * scaleY;
-                verts[t][2] = TmdViewZToNdc((float)cwz[k]);     // NDC z (depth test)
+                verts[t][0] = cmd->corner[k][0] * scaleX;
+                verts[t][1] = cmd->corner[k][1] * scaleY;
+                // A 3D room's floor is in the depth buffer at this very height.
+                const float lift = Room3D_ModernLightingActive() ? 0.996f : 1.0f;
+                verts[t][2] = TmdViewZToNdc((float)cwz[k] * lift);   // NDC z (depth test)
                 verts[t][3] = (float)cwz[k];                   // view z = w
                 verts[t][4] = (float)cuv[k][0] * (1.0f / 4096.0f);
                 verts[t][5] = (float)cuv[k][1] * (1.0f / 4096.0f);
@@ -754,7 +752,7 @@ static int            g_FadeOtZ[FADE_OT_MAX];
 static unsigned short g_FadeOtKey[FADE_OT_MAX];
 
 int AddFadePoly(unsigned short alpha, int transZ, int sortZ, int tpage,
-                unsigned char* rgb, const int* px, const int* py,
+                unsigned char* rgb, const float* px, const float* py,
                 const int* wz, const int* cu, const int* cv, int count) {
     // A clipped convex quad has 3..5 corners; a TextureDraw carries 4, so the
     // pentagon (one corner behind the camera) is split into (0,1,2,3) plus
@@ -888,6 +886,11 @@ int AddFadePoly(unsigned short alpha, int transZ, int sortZ, int tpage,
         cmd->v2 = (short)cv[k2];
         cmd->u3 = (short)cu[k3];
         cmd->v3 = (short)cv[k3];
+        const int corners[4] = {k0, k1, k2, k3};
+        for (int c = 0; c < 4; ++c) {
+            cmd->corner[c][0] = px[corners[c]];
+            cmd->corner[c][1] = py[corners[c]];
+        }
         int w0 = wz[k0] > 30000 ? 30000 : wz[k0];
         int w1 = wz[k1] > 30000 ? 30000 : wz[k1];
         int w2 = wz[k2] > 30000 ? 30000 : wz[k2];

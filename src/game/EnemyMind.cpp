@@ -375,7 +375,7 @@ void EnemyMind_KeepApart(const EnemyMind* m, float reach, int* turn, float* pace
     *turn = (int)(push > 600 ? 600 : push < -600 ? -600 : push);
 }
 
-EnemyRoom EnemyMind_KeepOut(float room, float away[2], float most) {
+EnemyRoom EnemyMind_KeepOut(float room, float away[2], float most, bool held) {
     int* t = ENTITY->scaMatrixData.localMatrix.t;
     float nearest = room, dx = 0, dz = 0, theirs = 0;
     for (int i = 0; i < kEnemies; ++i) {
@@ -391,11 +391,14 @@ EnemyRoom EnemyMind_KeepOut(float room, float away[2], float most) {
     const bool mine = EnemyMind_PlayerDistance() < theirs;
     // Straight away from it, or along it when a wall is there.
     const float push = std::min(most, room - nearest);
+    // Nearer to a wall than the way finder walks, it may still move: the caller's own
+    // room collision holds it.
+    const bool pressed = held && !EnemyMind_FloorFree((float)t[0], (float)t[2]);
     static const float turns[5] = {0, 0.8f, -0.8f, 1.4f, -1.4f};
     away[0] = (float)t[0]; away[1] = (float)t[2];
     for (float turn : turns) {
         const float c = std::cos(turn), s = std::sin(turn), ux = dx * c - dz * s, uz = dx * s + dz * c;
-        if (!EnemyMind_FloorFree(t[0] + ux * push, t[2] + uz * push)) continue;
+        if (!pressed && !EnemyMind_FloorFree(t[0] + ux * push, t[2] + uz * push)) continue;
         t[0] += (int)(ux * push); t[2] += (int)(uz * push);
         for (float reach = 1600.0f; reach >= 400.0f; reach -= 400.0f)
             if (EnemyMind_FloorStraight((float)t[0], (float)t[2], t[0] + ux * reach, t[2] + uz * reach)) {
@@ -421,7 +424,7 @@ void EnemyMind_Drift(float room) {
     }
     float away[2];
     // As fast as it moves itself, or two on the same way would stay in each other.
-    EnemyMind_KeepOut(room, away, std::max(40.0f, std::min(200.0f, 1.3f * (float)(short)ENTITY->move_speed_current)));
+    EnemyMind_KeepOut(room, away, std::max(40.0f, std::min(200.0f, 1.3f * (float)(short)ENTITY->move_speed_current)), true);
 }
 
 void EnemyMind_HuntGoal(EnemyMind* m, float ring, bool waits, float out[2]) {

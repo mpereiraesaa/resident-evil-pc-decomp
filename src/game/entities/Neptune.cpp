@@ -1600,6 +1600,21 @@ static void neptune_state_3(void) { }
 static void neptune_state_4(void) { }
 static void neptune_state_5(void) { }
 
+// Port addition: with the player in its mouth it sweeps through the water while
+// the others lie still. It makes them give way (EnemyMind.h).
+static void neptune_clear_way(void)
+{
+    Entity* const self = ENTITY;
+    for (int i = 0; i < 30; ++i) {
+        Entity* other = &g_EnemiesList[i];
+        if (other == self || (other->status_flags & 1) == 0 || other->id != self->id || other->state != 1) continue;
+        ENTITY = other;
+        EnemyMind_Drift(1100.0f);
+        check_room_collision(NE_POS, 600);
+    }
+    ENTITY = self;
+}
+
 // ============================================================================
 // neptune_update @ 0x0043d8d0 - enemies_update_functions_tbl[11]
 //
@@ -1622,6 +1637,7 @@ void neptune_update(void)
     if ((g_message_flags & 4) != 0) {
         ((void (*)(void))neptune_state_table[ENTITY->state])();
         EnemyMind_Drift(1100.0f);   // port: EnemyMind.h
+        if (ENTITY->action_behavior == 5) neptune_clear_way();
 
         SetEntityScaHitData(ENTITY);
         ResolveEntityScaCollision((Entity*)&g_playerEntityPointer, ENTITY);

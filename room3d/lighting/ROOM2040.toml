@@ -14,3 +14,93 @@ intensity = 0.75
 range = 4500
 color = [1.0, 0.78, 0.54]
 tint = [1.0, 1.0, 1.0]
+
+# Port addition: light on the red runner, which the 1997 pictures show lit between black edges.
+[[light]]
+ref = "runner.key.0"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [5200, -4300, 3385]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "runner.key.1"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [10200, -4300, 3385]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "runner.key.2"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [15400, -4300, 3385]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "runner.key.3"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [19330, -4300, 6500]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "runner.key.4"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [19330, -4300, 11500]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "runner.key.5"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [19330, -4300, 16500]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "runner.key.6"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [14500, -4300, 18500]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "runner.key.7"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.72
+at = [8000, -4300, 18500]
+color = [1.0, 0.8, 0.66]
+range = 8000
+intensity = 1.0
+radius = 250
+flicker = 0.0

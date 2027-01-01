@@ -5,3 +5,29 @@ lamp_gain = 8.0
 ambient = [0.022, 0.021, 0.014]
 exposure = 2.6
 tint = [0.89, 0.89, 0.63]
+
+# Port addition: light between the lamps, as the 1997 pictures have it on the paper.
+[[light]]
+ref = "paper.fill.0"
+at = [21600, -3600, 7500]
+color = [1.0, 0.94, 0.7]
+range = 6500
+intensity = 0.3
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "paper.fill.1"
+at = [15490, -3600, 10800]
+color = [1.0, 0.94, 0.7]
+range = 6500
+intensity = 0.3
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "paper.fill.2"
+at = [6400, -3600, 9000]
+color = [1.0, 0.94, 0.7]
+range = 6500
+intensity = 0.3
+radius = 250
+flicker = 0.0

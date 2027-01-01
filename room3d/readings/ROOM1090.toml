@@ -32,7 +32,7 @@ texture = "red-floorboards-warm"
 tile = 3200
 side = 1600
 grout = { width = 8, color = [20, 9, 4], every = 320, boards = true, tones = 0.15 }
-gain = 0.55
+gain = 0.62
 [[exemplar]]        # the dark ceiling plaster
 material = "plaster"
 texture = "servant-plaster-mottled"
@@ -44,7 +44,7 @@ material = "panel.dado"
 texture = "mahogany"
 tile = 1600
 side = 800
-gain = 0.55
+gain = 0.95
 
 [shell]
 floor = 0

@@ -298,6 +298,10 @@ haze of `_MANSION` greyed every dark corner and is now neutral. Do not trust the
 measurement where the original camera stands outside the rebuilt room (1:15 camera
 0), where the picture decodes as stripes (3:07, 5:15), or during a cutscene (5:14).
 
+If a surface stays black under a lamp, look at its texture before adding light: a
+`rug` in a `static_paint` room is cut from the picture, and the 2:04 runner was
+near black there. `art = false` on the rug gives it its library texture.
+
 ## Validation and shader caches
 
 ```

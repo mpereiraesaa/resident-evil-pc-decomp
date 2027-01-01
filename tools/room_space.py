@@ -416,6 +416,32 @@ def solve(room, options):
     return low, field, samples, push, got
 
 
+def straight_carpets(boxes, low, field):
+    """(box, moved box) of each carpet: every edge moves as one line, by the
+    median of the field along it, and never 300 past where it moves least, so
+    that it stays off the walls. A box of eight numbers says itself where it goes."""
+    def along(x, z, axis):
+        u, v = (x - low[0]) / CELL, (z - low[1]) / CELL
+        i = np.clip(u.astype(int), 0, field.shape[1] - 2)
+        j = np.clip(v.astype(int), 0, field.shape[0] - 2)
+        a, b, f = u - i, v - j, field[..., axis]
+        return f[j, i] * (1 - a) * (1 - b) + f[j, i + 1] * a * (1 - b) + f[j + 1, i] * (1 - a) * b + f[j + 1, i + 1] * a * b
+
+    moved = []
+    for box in boxes:
+        if len(box) == 8:
+            moved.append((list(map(float, box[:4])), list(map(float, box[4:]))))
+            continue
+        x0, z0, x1, z1 = map(float, box)
+        x, z = np.linspace(x0, x1, 60), np.linspace(z0, z1, 60)
+        edges = [along(np.full(60, x0), z, 0), along(x, np.full(60, z0), 1),
+                 along(np.full(60, x1), z, 0), along(x, np.full(60, z1), 1)]
+        to = [x0 + max(np.median(edges[0]), edges[0].max() - 300), z0 + max(np.median(edges[1]), edges[1].max() - 300),
+              x1 + min(np.median(edges[2]), edges[2].min() + 300), z1 + min(np.median(edges[3]), edges[3].min() + 300)]
+        moved.append((list(map(float, box)), [round(float(v), 1) for v in to]))
+    return moved
+
+
 def write_field(path, low, field, room):
     nz, nx, _ = field.shape
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -490,7 +516,9 @@ def build(stem, workers=3):
     space = out.with_suffix(".space")
     write_field(space, low, field, room)
     twin.unlink(missing_ok=True) if stem[-1] == "0" else None
-    subprocess.run([str(TOOL), "apply", str(source), str(space), str(out), "--workers", str(workers)], check=True)
+    carpets = [part for box, to in straight_carpets(options.get("carpets", []), low, field)
+               for part in ("--straight", ",".join(map(str, box + to)))]
+    subprocess.run([str(TOOL), "apply", str(source), str(space), str(out), "--workers", str(workers), *carpets], check=True)
     moved = Room(out)
     after = width_report(moved, options)
     rows, stretched = collision(stem, space)

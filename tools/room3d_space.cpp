@@ -7,7 +7,8 @@
 //
 // room3d-space dump  <in.r1m> <out.bin>
 // room3d-space check <room.rdt> <field.space>
-// room3d-space apply <in.r1m> <field.space> <out.r1m> [--workers N]
+// room3d-space apply <in.r1m> <field.space> <out.r1m> [--workers N] [--straight <x0,z0,x1,z1,X0,Z0,X1,Z1>]...
+//   --straight: a flat carpet, box to box, in place of the field that bends its edges
 //   a field of "-" moves nothing: the room only gets its lighting baked again
 #define main room3d_pack_main
 #include "room3d_pack.cpp"
@@ -58,16 +59,40 @@ std::string MoveLights(const std::string& rig, const Field& field)
     return out;
 }
 
-int Apply(const char* in, const char* fieldPath, const char* out, unsigned int workers)
+struct Carpet { float from[4], to[4]; };   // x0 z0 x1 z1
+
+// A carpet lies within 20 units of the floor at y 0 (rugs are drawn 12 above it).
+bool Straighten(const std::vector<Carpet>& carpets, const Triangle& t, Vertex* moved)
+{
+    for (const Carpet& c : carpets) {
+        bool inside = true;
+        for (const Vertex& v : t.v)
+            inside = inside && v.y <= -4 && v.y >= -20 && v.x >= c.from[0] - 1 && v.x <= c.from[2] + 1 && v.z >= c.from[1] - 1 && v.z <= c.from[3] + 1;
+        if (!inside) continue;
+        for (int k = 0; k < 3; ++k) {
+            moved[k].x = c.to[0] + (t.v[k].x - c.from[0]) * (c.to[2] - c.to[0]) / (c.from[2] - c.from[0]);
+            moved[k].z = c.to[1] + (t.v[k].z - c.from[1]) * (c.to[3] - c.to[1]) / (c.from[3] - c.from[1]);
+        }
+        return true;
+    }
+    return false;
+}
+
+int Apply(const char* in, const char* fieldPath, const char* out, unsigned int workers, const std::vector<Carpet>& carpets)
 {
     RoomParse room;
     Field field;
     if (!ReadPackedRoom(in, &room)) { fprintf(stderr, "cannot read %s\n", in); return 1; }
     if (strcmp(fieldPath, "-") != 0 && !field.Read(fieldPath)) { fprintf(stderr, "cannot read %s\n", fieldPath); return 1; }
-    for (Triangle& t : room.triangles) for (int k = 0; k < 3; ++k) {
-        float d[2];
-        field.At(t.v[k].x, t.v[k].z, &d[0], &d[1]);
-        t.v[k].x += d[0]; t.v[k].z += d[1];
+    for (Triangle& t : room.triangles) {
+        Vertex flat[3] = { t.v[0], t.v[1], t.v[2] };
+        const bool carpet = Straighten(carpets, t, flat);
+        for (int k = 0; k < 3; ++k) {
+            float d[2];
+            field.At(t.v[k].x, t.v[k].z, &d[0], &d[1]);
+            if (carpet) { t.v[k].x = flat[k].x; t.v[k].z = flat[k].z; }
+            else { t.v[k].x += d[0]; t.v[k].z += d[1]; }
+        }
     }
     for (DoorBox& b : room.doorBoxes) {
         float d[2];
@@ -149,8 +174,16 @@ int main(int argc, char** argv)
     if (argc == 4 && !strcmp(argv[1], "dump")) return Dump(argv[2], argv[3]);
     if (argc == 4 && !strcmp(argv[1], "check")) return Check(argv[2], argv[3]);
     unsigned int workers = 1;
-    if (argc == 7 && !strcmp(argv[5], "--workers")) workers = (unsigned int)std::max(1, atoi(argv[6]));
-    if ((argc == 5 || argc == 7) && !strcmp(argv[1], "apply")) return Apply(argv[2], argv[3], argv[4], workers);
-    fprintf(stderr, "usage: room3d-space dump <in.r1m> <out.bin> | check <room.rdt> <field.space> | apply <in.r1m> <field.space> <out.r1m> [--workers N]\n");
+    std::vector<Carpet> carpets;
+    bool understood = argc >= 5 && argc % 2 == 1 && !strcmp(argv[1], "apply");
+    for (int i = 5; understood && i + 1 < argc; i += 2) {
+        Carpet c;
+        if (!strcmp(argv[i], "--workers")) workers = (unsigned int)std::max(1, atoi(argv[i + 1]));
+        else if (!strcmp(argv[i], "--straight") && sscanf(argv[i + 1], "%f,%f,%f,%f,%f,%f,%f,%f", &c.from[0], &c.from[1], &c.from[2], &c.from[3],
+                                                         &c.to[0], &c.to[1], &c.to[2], &c.to[3]) == 8 && c.from[0] < c.from[2] && c.from[1] < c.from[3]) carpets.push_back(c);
+        else understood = false;
+    }
+    if (understood) return Apply(argv[2], argv[3], argv[4], workers, carpets);
+    fprintf(stderr, "usage: room3d-space dump <in.r1m> <out.bin> | check <room.rdt> <field.space> | apply <in.r1m> <field.space> <out.r1m> [--workers N] [--straight BOXES]\n");
     return 2;
 }

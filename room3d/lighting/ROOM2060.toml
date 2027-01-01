@@ -5,3 +5,27 @@ lamp_gain = 8
 ambient = [0.075, 0.032, 0.023] # the default left the wall opposite the lamp black
 exposure = 1.7
 tint = [1.24, 0.81, 0.48]
+
+# Port addition: light on the rug, the brightest thing in the 1997 pictures.
+[[light]]
+ref = "rug.key.0"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.6
+at = [5900, -4300, 5300]
+color = [1.0, 0.82, 0.62]
+range = 8000
+intensity = 0.3
+radius = 250
+flicker = 0.0
+[[light]]
+ref = "rug.key.1"
+kind = "spot"
+direction = [0, 1, 0]
+cone = 0.6
+at = [5900, -4300, 9400]
+color = [1.0, 0.82, 0.62]
+range = 8000
+intensity = 0.3
+radius = 250
+flicker = 0.0

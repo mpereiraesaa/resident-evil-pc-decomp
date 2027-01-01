@@ -202,6 +202,7 @@ omit = []
 kind = "rug"
 box = [3000, 3200, 8800, 11500]
 thickness = 12
+art_gain = 1.6       # the art is a dark room: under the lamps the rug sank into the boards
 
 # Three small framed pictures where camera 2 shows them: one on the west
 # wall, two on the north wall over the low cabinet (the two guessed ones

@@ -86,7 +86,7 @@ void EnemyMind_KeepApart(const EnemyMind* m, float reach, int* turn, float* pace
 // After a step: moves it out of a body closer than `room`, a little each tick.
 // `away` is then a place clear of it.
 enum EnemyRoom { EnemyRoomClear, EnemyRoomMine, EnemyRoomTheirs };   // whose way it is: who is nearer to the player
-EnemyRoom EnemyMind_KeepOut(float room, float away[2], float most = 40.0f);
+EnemyRoom EnemyMind_KeepOut(float room, float away[2], float most = 40.0f, bool held = false);
 // The same for what swims, creeps or flies by the original's rules: a soft push,
 // but not for the one that holds the player. Nothing in the classic view.
 void EnemyMind_Drift(float room);

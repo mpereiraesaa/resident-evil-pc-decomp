@@ -36,6 +36,8 @@ attacks and damage are reused, only the decisions between them are new.
   (`EnemyMind_Drift`); the original lets them pass through one another.
 - While aiming, the view goes down to 74 degrees, so a snake or a spider at the
   player's feet can be shot (it was 54).
+- A Neptune with the player in its mouth makes the others, which lie still then, give
+  way (`neptune_clear_way`).
 - Wasps leave the nest one after the other (`EnemyMind_HoleTaken`).
 - A noise made while an enemy is busy with an original motion is heard right after it.
 - Dogs and hunters keep out of each other's bodies (`EnemyMind_KeepOut`): the one

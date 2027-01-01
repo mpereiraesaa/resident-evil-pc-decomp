@@ -11,6 +11,7 @@ the bosses were fought.
 ## Rules worth knowing
 
 - The game runs in real time between commands. `do "a" "b"` queues steps in one go.
+- `aim SLOT TICKS` keeps the weapon on an enemy without a shot.
 - `fight SLOT TICKS` is the raw step, slot -1 = nearest; `play_session.py fight N` adds the -1.
 - `flag <bank> <bit> <0/1>` sets one story flag (bank 0 `g_ScenarioFlags`, 1
   `g_ScenarioFlags2`, 2 door locks, 3 dead enemies, 7 items still lying there; bits numbered as in the room
@@ -24,9 +25,12 @@ the bosses were fought.
   door record that leads there (`tools/dump_init_doors.py` on the room before).
 - `RE1_PLAY_SIZE=1920x1080` before `start` sets the window; the usual one is 960x540.
 - For fights: `give`, `equip`, `near`, `knife <ticks>`, `revive`, `side <distance>`
-  (films the player and the nearest enemy from the clearest side; aim before it,
+  (films the player and the nearest enemy from the clearest side, `body <distance> <slot>`
+  one enemy alone, dead or alive; aim before it,
   the aim follows the camera), `struggle 0` (steps go on while held) and `rig`
   (joint positions). All are listed at the top of `src/game/PlayBot.cpp`.
+- `hide <distance>` stands at the nearest place no enemy can see; `minds` in the state says
+  what each one is doing (calm, notice, hunt, search) and where it believes the player is.
 - `hardy 1` keeps the player's health up, for watching enemies. `limbs 1` counts
   joints past a wall or furniture (`limbs` in the state).
 - `look X Y Z [BACK]` holds the camera at the player's shoulder (BACK units behind it) and turns

@@ -19,7 +19,9 @@
 //     flag <bank 0-3, 7> <bit> <0/1>        one story flag, to film a scene no save leads to
 //     give <slot 0-7> <item id> <count>  put an item in the inventory, to try a weapon
 //     near <enemy slot, -1 nearest> <distance>  stand in plain view of an enemy, facing it
+//     hide <distance>                    stand at the nearest place no enemy can see, this far from them
 //     side <distance>                    film the player and the nearest enemy side-on
+//     body <distance> <slot>             film that enemy alone, dead or alive
 //     knife <ticks>                      tap the quick knife button
 //     struggle <0/1>                     0: the steps go on while an enemy holds the player (default 1: it shakes loose)
 //     equip <weapon id>                  change the weapon in hand at once
@@ -38,6 +40,7 @@
 #include "ModernLayout.h"
 #include "PlayBot.h"
 #include "ModernMelee.h"
+#include "EnemyMind.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "../platform/platform.h"
@@ -253,6 +256,7 @@ unsigned int Fight(const Step& s)
         if (s_ticks > 8) Next();
         return 0;
     }
+    if (s.op == "aim" && s_ticks > (int)s.b) { Next(); return 0; }
     if (s_ticks > (int)s.b) { Finish("fight-timeout"); return 0; }
     if (g_EquippedItemId != 0 && g_ItemSlotsPointer != NULL && g_playerEntity.equippedWeaponId > 1 &&
         ((const unsigned char*)g_ItemSlotsPointer)[(g_EquippedItemId - 1) * 2 + 1] == 0) {
@@ -309,7 +313,7 @@ unsigned int Fight(const Step& s)
     float cosine = (wx * vx + wy * vy + wz * vz) / (reach * look);
     cosine = cosine > 1.0f ? 1.0f : cosine;
     const float width = std::atan2(260.0f, reach);
-    if (s_ticks > 12 && std::acos(cosine) < (width > 0.03f ? width : 0.03f) &&
+    if (s.op != "aim" && s_ticks > 12 && std::acos(cosine) < (width > 0.03f ? width : 0.03f) &&
         s_total % 6 < 2) {
         bits |= 0x4000;
         ++s_shotsFired;
@@ -339,7 +343,7 @@ unsigned int RunStep(DWORD* raw)
         if (std::abs(turn) <= 64 || s_ticks > 120) { Next(); return 0; }
         return turn > 0 ? 2 : 8;
     }
-    if (s.op == "fight") {
+    if (s.op == "fight" || s.op == "aim") {      // aim: the same without a shot
         if (g_stageId != s_stage || g_roomId != s_room) { Finish("room"); return 0; }
         if ((g_main_state_flags & MSF_PLAYER_DEAD) != 0) { Finish("dead"); return 0; }
         return Fight(s);
@@ -438,6 +442,29 @@ unsigned int RunStep(DWORD* raw)
         Next();
         return 0;
     }
+    if (s.op == "hide") {                    // <distance>: out of every enemy's sight, to see what they do then
+        int* own = (int*)g_playerEntity.scaMatrixData.localMatrix.t;
+        float best = 1e9f, to[2] = {};
+        for (int i = -40; i <= 40; ++i) for (int j = -40; j <= 40; ++j) {
+            const float x = own[0] + i * 400.0f, z = own[2] + j * 400.0f, away = std::hypot(i * 400.0f, j * 400.0f);
+            if (away >= best || !EnemyMind_FloorFree(x, z)) continue;
+            bool hidden = true;
+            for (const Entity& e : g_EnemiesList) {
+                if (!Alive(e)) continue;
+                const int* at = e.scaMatrixData.localMatrix.t;
+                const float eye[3] = { (float)at[0], (float)at[1] - 1500.0f, (float)at[2] }, dx = x - eye[0], dz = z - eye[2];
+                const float d = std::hypot(dx, dz), direction[3] = { dx / (d + 1), 0, dz / (d + 1) };
+                hidden &= d >= s.a && Room3D_Raycast(eye, direction, d, 1) < d - 300.0f;
+            }
+            if (hidden) { best = away; to[0] = x; to[1] = z; }
+        }
+        if (best < 1e9f) {
+            own[0] = (int)to[0]; own[2] = (int)to[1];
+            g_playerEntity.position.x = (short)own[0]; g_playerEntity.position.z = (short)own[2];
+        }
+        Next();
+        return 0;
+    }
     if (s.op == "knife") {                   // <ticks>: tap the quick knife's button
         s_knife = s_ticks % 6 < 3;
         if (s_ticks > (int)s.a) { s_knife = false; Next(); }
@@ -478,11 +505,15 @@ unsigned int RunStep(DWORD* raw)
     }
     // A camera of its own for filming, while the next steps run: see ModernCamera_Film.
     if (s.op == "film") { ModernCamera_Film(s.film[0] > 0 ? s.film : NULL); Next(); return 0; }
-    if (s.op == "side") {                    // <distance>: film the player and the nearest enemy from the clearest side
-        const int slot = NearestEnemy();
+    // side <distance>: film the player and the nearest enemy from the clearest side.
+    // body <distance> <slot>: that enemy alone, dead or alive
+    if (s.op == "side" || s.op == "body") {
+        const bool alone = s.op == "body";
+        const int slot = alone ? (int)s.b : NearestEnemy();
         const int* own = g_playerEntity.scaMatrixData.localMatrix.t;
         const int* at = slot < 0 ? own : g_EnemiesList[slot].scaMatrixData.localMatrix.t;
-        const float middle[3] = { (own[0] + at[0]) * 0.5f, (float)own[1] - 1300.0f, (own[2] + at[2]) * 0.5f };
+        const float share = alone ? 1.0f : 0.5f;
+        const float middle[3] = { own[0] + (at[0] - own[0]) * share, (float)own[1] - (alone ? 900.0f : 1300.0f), own[2] + (at[2] - own[2]) * share };
         const float along = std::atan2(-(float)(at[2] - own[2]), (float)(at[0] - own[0]));
         float best = 0, yaw = along + kPi / 2;
         for (int i = 0; i < 14; ++i) {       // square to the pair first, then up to 54 degrees round
@@ -573,6 +604,14 @@ void WriteState()
         if (!(e.status_flags & 1)) continue;
         fprintf(f, "%s[%d,%d,%d,%d,%d,%d,%d,%d]", first ? "" : ",", i, e.id, e.health, e.scaMatrixData.localMatrix.t[0],
                 e.scaMatrixData.localMatrix.t[1], e.scaMatrixData.localMatrix.t[2], e.angle & 4095, e.action_behavior);
+        first = false;
+    }
+    fprintf(f, "],\n\"minds\":[");     // slot, state (calm, notice, hunt, search), sees, its turn, where it believes the player is, its kind's phase
+    first = true;
+    for (int i = 0; i < 30; ++i) {
+        const EnemyMind* m = EnemyMind_Peek(i);
+        if (!m || !(g_EnemiesList[i].status_flags & 1)) continue;
+        fprintf(f, "%s[%d,%d,%d,%d,%.0f,%.0f,%d]", first ? "" : ",", i, (int)m->state, m->sees ? 1 : 0, m->attacker ? 1 : 0, m->known[0], m->known[1], m->phase);
         first = false;
     }
     fprintf(f, "],\n");

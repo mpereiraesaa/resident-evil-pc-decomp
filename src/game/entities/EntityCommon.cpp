@@ -14,6 +14,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../EnemyMind.h"
 #include "../RoomCluster.h"
 #include "../../Globals.h"
 #include <cstring>
@@ -1787,6 +1788,7 @@ void update_entities(void)
     ENTITY = g_EnemiesList;
     int em_counter = 0;
 
+    EnemyMind_Tick();     // port
     // 0x0048f104-0x0048f10f: Only process if there are active enemies
     if (g_enemy_count == 0) {
         return;

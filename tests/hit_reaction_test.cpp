@@ -23,6 +23,8 @@ BOOL plat_is_debugger_present() { return TRUE; }
 void plat_debug_output(const char*) {}
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
 bool RoomCluster_OtherFloor(int, int, int) { return false; }
+static float s_noise = 0;
+void EnemyMind_Noise(float reach) { s_noise = reach; }
 static int s_sfxPlays = 0;
 // ModernPose has its own test; here only that a killing hit hands it the body.
 static int s_kills = 0, s_killJoint = -1;

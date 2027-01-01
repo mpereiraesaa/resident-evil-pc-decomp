@@ -95,6 +95,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../EnemyMind.h"
 #include "../../Globals.h"
 #include "../BioCard.h"
 #include <cstdlib>
@@ -392,6 +393,10 @@ void wsp_state1(void)
         // spawn kind to handlerA/B/C (aliased at wsp_state_table[6 + kind]).
         ws_dist();
         wsp_state_table[6 + (ENTITY->behavior_flags & 3)]();
+        // Port addition: not its turn to attack (EnemyMind.h) - it circles.
+        if (eub(ENTITY, 0x85) == 1 && (eub(ENTITY, 0x86) == 6 || eub(ENTITY, 0x86) == 7) && !EnemyMind_AllowStrike(7)) {
+            euw(ENTITY, 0x86) = 10;
+        }
         ws_action_runner();
     } else if (eub(ENTITY, 0x85) == 1) {
         ws_action_runner();

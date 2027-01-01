@@ -6,6 +6,7 @@
 #include "ModernPose.h"
 #include "ModernMelee.h"
 #include "RoomCluster.h"
+#include "EnemyMind.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "Entities.h"
@@ -383,6 +384,7 @@ bool HitReaction_IsHeadJoint(const Entity* e, int joint) { return e && HeadJoint
 void HitReaction_SetPellets(int count) { s_pellets = count; }
 
 void HitReaction_Noise(void) {
+    EnemyMind_Noise(14000.0f);
     if (!HitReaction_Enabled()) return;
     const int* p = (const int*)g_playerEntity.scaMatrixData.localMatrix.t;
     for (int i = 0; i < 30; ++i) {

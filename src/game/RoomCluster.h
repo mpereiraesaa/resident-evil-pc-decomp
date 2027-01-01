@@ -29,6 +29,9 @@ bool RoomCluster_OtherFloor(int entityY, int targetY, int limit = 2000);
 bool RoomCluster_OnStairs(void);
 // It is following the player to another floor (its target is the way there).
 bool RoomCluster_OnTheWay(void);
+// It is on another floor and has no way to the player: what it sees of the
+// player is a stand-in far away.
+bool RoomCluster_PlayerAway(void);
 bool RoomCluster_ResolveMove(void);
 // An enemy updates now with its floor's room installed over the player's.
 bool RoomCluster_EntityInstalled(void);

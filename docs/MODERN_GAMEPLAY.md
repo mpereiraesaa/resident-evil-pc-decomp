@@ -1517,3 +1517,22 @@ keeps every original rule.
 
 Checked in play with `side`, `struggle` and `rig` of `docs/PLAY_SESSION.md` and
 in `tests/hit_reaction_test.cpp`.
+
+## Enemy AI (2027-01-01)
+
+Senses, turns, new zombies, dogs and hunters, and what makes them fair:
+[ENEMY_AI.md](ENEMY_AI.md). The classic view keeps the original AI.
+
+## How a zombie dies
+
+The original death animation leads (`ModernPose.cpp`, `Ragdoll`): the knees give,
+the hands come down, the body drops. Physics only adds to it:
+
+- the round pushes the struck part and its neighbours; the feet stay planted;
+- walls stop the body and each joint finds its own floor, so it lies over steps;
+- it swings up to 30 degrees aside over its knees as it drops, so no two fall alike;
+- once the animation has ended and the hips are down, it goes limp and comes to rest.
+
+Only zombies have this. Other enemies keep their original death. `RE1_RAGDOLL=0`
+shows the plain animation. `tests/modern_pose_test.cpp` covers the rules; film one
+with the `body <distance> <slot>` step of `docs/PLAY_SESSION.md`.

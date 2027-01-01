@@ -88,6 +88,11 @@ set(RE1_SOURCES
     src/game/Profile.cpp
     src/game/ModernAim.cpp
     src/game/ModernMelee.cpp
+    src/game/EnemyMind.cpp
+    src/game/EnemyNav.cpp
+    src/game/entities/ZombieMind.cpp
+    src/game/entities/DogMind.cpp
+    src/game/entities/HunterMind.cpp
     src/game/ModernFx.cpp
     src/game/ModernFxEffects.cpp
     src/game/ModernPose.cpp

@@ -103,6 +103,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../EnemyMind.h"
 #include "../../Globals.h"
 #include "../BioCard.h"
 #include <cstdlib>
@@ -489,7 +490,8 @@ void wasp_behavior_nest(void)
             return;
         }
         if ((kind & 1) != 0) {
-            // Cleared to emerge.
+            // Cleared to emerge. Port: one after the other (EnemyMind.h).
+            if (EnemyMind_HoleTaken(6, 500.0f)) return;
             WA_BEH_W = 6;
             WA_SPEED = 0x1E;
             WA_DWELL = 0;
@@ -623,7 +625,8 @@ void wasp_behavior_hover(void)
     wasp_enter_hover();
     WA_SPEED = wasp_hover_speed();
 
-    if (g_playerEntity.isBeingAttackedFlag != 0 || (WA_PATH_W & 1) == 0) {
+    if (g_playerEntity.isBeingAttackedFlag != 0 || (WA_PATH_W & 1) == 0
+        || !EnemyMind_AllowStrike(0)) {   // port: EnemyMind.h
         return;
     }
 
@@ -1113,9 +1116,11 @@ void wasp_update(void)
     if ((g_message_flags & 4) != 0) {
         ((void (*)(void))wasp_state_table[ENTITY->state])();
 
+        if (ENTITY->action_behavior == 6) EnemyMind_Drift(350.0f);   // port: out of the nest side by side
         if (WA_Y != 0
             && (char)ENTITY->action_behavior != 0
             && (char)ENTITY->action_behavior != 6) {
+            EnemyMind_Drift(350.0f);   // port: EnemyMind.h
             SetEntityScaHitData(ENTITY);
             WA_TOUCH = (short)(unsigned char)ResolveEntityScaCollision(
                 (Entity*)&g_playerEntity, ENTITY);

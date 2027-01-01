@@ -78,6 +78,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../EnemyMind.h"
 #include "../../Globals.h"
 #include "../BioCard.h"
 #include <cstdlib>
@@ -427,14 +428,16 @@ void adder_decide_ground(void)
 {
     // Close enough to react, but entity_pathfind_update says the way is blocked
     // -> spin in place instead of walking into the wall.
-    if (AD_DIST < 10000 && (AD_PATH_B & 1) == 0) {
+    // Port: with the modern camera it finds its way round instead.
+    if (AD_DIST < 10000 && (AD_PATH_B & 1) == 0 && EnemyMind_Of() == NULL) {
         ENTITY->ignore_player_flag = 1;
         AD_BEH_W = 2;
     }
 
     // Within biting range and lined up (the slow turn step came back 0), or the
     // SCA pass says the snake is already touching the player.
-    if ((AD_DIST < 2000 && AD_TURN_SLOW == 0) || AD_TOUCH != 0) {
+    if (((AD_DIST < 2000 && AD_TURN_SLOW == 0) || AD_TOUCH != 0)
+        && EnemyMind_AllowStrike(2)) {   // port: EnemyMind.h
         ENTITY->ignore_player_flag = 1;
         AD_BEH_W = 3;
         AD_TOUCH = 0;
@@ -555,7 +558,9 @@ void adder_behavior_chase(void)
         return;
     }
 
-    if (AD_DIST < 8000) {
+    if (EnemyMind_Steer(0x40)) {
+        // port: round the furniture (EnemyMind.h)
+    } else if (AD_DIST < 8000) {
         short turn = (short)turn_toward_target(ADDER_PLAYER_T,
                                               (short)ENTITY->action_ticks_counter);
         ENTITY->angle = (short)(ENTITY->angle + (short)(turn * (short)(AD_PATH_W & 1)));
@@ -1038,6 +1043,7 @@ void adder_update(void)
         ((void (*)(void))adder_state_table[ENTITY->state])();
 
         if (AD_ACTIVE != 0) {
+            EnemyMind_Drift(450.0f);   // port: EnemyMind.h
             SetEntityScaHitData(ENTITY);
             AD_TOUCH = (short)(unsigned char)ResolveEntityScaCollision(
                 (Entity*)&g_playerEntity, ENTITY);

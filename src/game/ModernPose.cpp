@@ -174,23 +174,31 @@ struct Pose {
     V3 t[kMaxJoints];
 };
 
-// minOnly: a limb may fold but not through itself; tone: only while the
-// dying body still has muscle (it topples on stiff legs, then goes limp).
-struct Con { unsigned char a, b, minOnly, tone; float len, stiff; };
+// minOnly: a limb may fold but not through itself.
+struct Con { unsigned char a, b, minOnly; float len, stiff; };
 
+// A dying body. The game's own death animation leads: the knees give, the
+// hands come down, the body drops. Physics adds what an animation cannot
+// know: the push of the round, the walls and steps in the way, a body that
+// does not fall the same way twice, and the last bit of going limp.
 struct Ragdoll {
     bool active, sleeping;
     int n, root, chest, sideA, sideB;
-    V3 p[kMaxJoints], prev[kMaxJoints], p0[kMaxJoints];
-    M3 c0[kMaxJoints];                 // world columns C at death
-    M3 rot[kMaxJoints];                // current world rotation since death
+    V3 p[kMaxJoints], prev[kMaxJoints];
+    V3 p0[kMaxJoints];                 // the animated pose it follows
+    M3 c0[kMaxJoints];                 // and its world columns C
+    M3 rot[kMaxJoints];                // world rotation away from that pose
     int parent[kMaxJoints], child[kMaxJoints], order[kMaxJoints];
-    float radius[kMaxJoints];
-    bool torso[kMaxJoints], contact[kMaxJoints], isHead[kMaxJoints], foot[kMaxJoints];
-    float age;
+    float radius[kMaxJoints], follow[kMaxJoints];
+    float carried[kMaxJoints];         // downward speed the animation gives it
+    float floor[kMaxJoints], rest[kMaxJoints];   // the ground under each joint, and how high it lies on it
+    bool torso[kMaxJoints], contact[kMaxJoints], isHead[kMaxJoints];
+    int kneeA, kneeB;
+    float twist, rootHeight;           // the body swings aside over its knees as it drops
+    float age, lead, quiet;            // lead 1: the animation holds it, 0: limp
     Con con[200];
     int ncon;
-    float floorY, still, acc;
+    float still, acc;
     double clock, lastThud;
     bool fell;
     // pending kick from the killing round
@@ -312,13 +320,88 @@ bool BuildHierarchy(Entity* e, int n, int parent[]) {
     return true;
 }
 
-void AddCon(Ragdoll& r, int a, int b, float stiff, bool minOnly = false, float scale = 1, bool tone = false) {
+void AddCon(Ragdoll& r, int a, int b, float stiff, bool minOnly = false, float scale = 1) {
     if (r.ncon >= 200 || a == b) return;
-    r.con[r.ncon++] = {(unsigned char)a, (unsigned char)b, (unsigned char)(minOnly ? 1 : 0), (unsigned char)(tone ? 1 : 0),
+    r.con[r.ncon++] = {(unsigned char)a, (unsigned char)b, (unsigned char)(minOnly ? 1 : 0),
                        Len(r.p[a] - r.p[b]) * scale, stiff};
 }
 
 int Depth(const Ragdoll& r, int j) { int d = 0; for (int p = r.parent[j]; p >= 0 && d < 40; p = r.parent[p]) ++d; return d; }
+
+// The animated pose of this draw, swung aside over the knees by as much as
+// the hips have dropped.
+void ReadTarget(Entity* e, Ragdoll& r) {
+    for (int j = 0; j < r.n; ++j) {
+        r.p0[j] = T(e->jointsStructs[j].world);
+        r.c0[j] = FlipRows(FromRaw(e->jointsStructs[j].world));
+    }
+    const float ground = (float)e->scaMatrixData.localMatrix.t[1];
+    for (int j = 0; j < r.n; ++j) r.rest[j] = std::fmin(r.radius[j], std::fmax(20.0f, ground - r.p0[j].y));
+    if (r.twist == 0 || r.rootHeight < 500 || r.kneeA < 0 || r.kneeB < 0) return;
+    float w = 1 - (ground - r.p0[r.root].y) / r.rootHeight;
+    w = std::fmin(1.0f, std::fmax(0.0f, (w - 0.3f) / 0.6f));
+    w = w * w * (3 - 2 * w);
+    const M3 turn = AxisAngle({0, 1, 0}, r.twist * w);
+    const V3 pivot = (r.p0[r.kneeA] + r.p0[r.kneeB]) * 0.5f;
+    for (int j = 0; j < r.n; ++j) {
+        r.p0[j] = pivot + MulV(turn, r.p0[j] - pivot);
+        r.c0[j] = Mul(turn, r.c0[j]);
+    }
+}
+
+// The ground under each joint: a body on a stair lies over the steps.
+void FindGround(const Entity* e, Ragdoll& r) {
+    const float ground = (float)e->scaMatrixData.localMatrix.t[1];
+    for (int j = 0; j < r.n; ++j) {
+        const float from = std::fmin(r.p[j].y, ground) - 200.0f;
+        const float o[3] = {r.p[j].x, from, r.p[j].z}, down[3] = {0, 1, 0};
+        const float t = Room3D_Raycast(o, down, 3000.0f, 0);
+        r.floor[j] = t < 3000.0f ? from + t : ground;
+    }
+}
+
+// As far from a to b as the room's walls allow.
+V3 MoveClear(V3 a, V3 b, float radius) {
+    const V3 step = b - a;
+    const float len = Len(step);
+    if (len <= 2.0f) return b;
+    const V3 dir = step * (1 / len);
+    const float o[3] = {a.x, a.y, a.z}, d[3] = {dir.x, dir.y, dir.z}, reach = len + radius * 0.5f;
+    const float t = Room3D_Raycast(o, d, reach, 0);
+    return t < reach ? a + dir * std::fmax(0.0f, t - radius * 0.5f) : b;
+}
+
+// One draw further into the death animation: the body is carried along, its
+// own swing on top of it stays.
+void Follow(Entity* e, Ragdoll& r, float dt) {
+    V3 was[kMaxJoints];
+    std::memcpy(was, r.p0, sizeof was);
+    ReadTarget(e, r);
+    const V3 jump = r.p0[r.root] - was[r.root];
+    const bool placed = Len(jump) > 1500.0f;     // put elsewhere by the game (a joined room's frame)
+    float moved = 0;
+    for (int j = 0; j < r.n; ++j) {
+        const V3 d = placed ? jump : r.p0[j] - was[j];
+        if (!placed) moved = std::fmax(moved, Len(d));
+        if (r.sleeping && !placed) continue;
+        r.carried[j] = placed || dt <= 0 ? 0 : d.y * r.lead / dt;
+        const V3 swing = r.p[j] - r.prev[j];
+        r.p[j] = placed ? r.p[j] + d : MoveClear(r.p[j], r.p[j] + d * r.lead, r.radius[j]);
+        r.prev[j] = r.p[j] - swing;
+    }
+    for (int c = 0; c < r.ncon; ++c)
+        if (!r.con[c].minOnly) r.con[c].len = Len(r.p0[r.con[c].a] - r.p0[r.con[c].b]);
+    // the animation is over and the body is down: it goes limp
+    const float ground = (float)e->scaMatrixData.localMatrix.t[1];
+    const bool down = ground - r.p0[r.root].y < 450.0f;
+    r.quiet = moved < 6.0f && down ? r.quiet + dt : 0;
+    if (r.quiet > 0.1f && r.lead > 0) {
+        r.lead = std::fmax(0.0f, r.lead - dt / 0.35f);
+        if (r.lead <= 0)
+            dbg_printf("[modern-pose] limp after %.2fs pelvis=(%.0f,%.0f,%.0f) away=%.0f\n", r.age,
+                       r.p[r.root].x, r.p[r.root].y, r.p[r.root].z, Len(r.p[r.root] - r.p0[r.root]));
+    }
+}
 
 bool StartRagdoll(Entity* e, Slot& s, double now) {
     Ragdoll& r = s.rag;
@@ -331,7 +414,6 @@ bool StartRagdoll(Entity* e, Slot& s, double now) {
     r.root = 0;
     for (int j = 0; j < n; ++j) {
         r.p[j] = r.p0[j] = T(e->jointsStructs[j].world);
-        r.c0[j] = FlipRows(FromRaw(e->jointsStructs[j].world));
         r.rot[j] = Identity();
         r.child[j] = -1;
     }
@@ -371,20 +453,22 @@ bool StartRagdoll(Entity* e, Slot& s, double now) {
             // limbs fold, but not through themselves
             const int g = r.parent[r.parent[j]];
             if (g >= 0 && !r.torso[r.parent[j]] && r.ncon < 200)
-                r.con[r.ncon++] = {(unsigned char)j, (unsigned char)g, 1, 0,
+                r.con[r.ncon++] = {(unsigned char)j, (unsigned char)g, 1,
                     0.55f * (Len(r.p[j] - r.p[r.parent[j]]) + Len(r.p[r.parent[j]] - r.p[g])), 1.0f};
         }
     }
-    // the legs (chains from the hips): planted feet, stiff for the first moment
-    if (r.parent[r.sideA] == r.root && r.parent[r.sideB] == r.root)
-        for (int hip : {r.sideA, r.sideB}) {
-            const int knee = r.child[hip], ankle = knee >= 0 ? r.child[knee] : -1;
-            if (ankle < 0) continue;
-            r.foot[ankle] = true;
-            AddCon(r, hip, ankle, 1.0f, true, 0.97f, true);
-            AddCon(r, r.chest, knee, 1.0f, true, 0.95f, true);
-            AddCon(r, r.chest, ankle, 1.0f, true, 0.95f, true);
+    // How firmly each part follows the animation (rad/s): planted feet hold,
+    // the trunk gives to the round, the arms and the head are thrown about.
+    for (int j = 0; j < n; ++j) r.follow[j] = r.isHead[j] ? 8.0f : j == r.chest || r.parent[j] == r.chest ? 9.0f : r.torso[j] ? 13.0f : 7.0f;
+    r.kneeA = r.kneeB = -1;
+    if (r.parent[r.sideA] == r.root && r.parent[r.sideB] == r.root) {
+        r.kneeA = r.child[r.sideA]; r.kneeB = r.child[r.sideB];
+        for (int knee : {r.kneeA, r.kneeB}) {
+            if (knee < 0) continue;
+            r.follow[knee] = 20.0f;
+            if (r.child[knee] >= 0) r.follow[r.child[knee]] = 32.0f;
         }
+    }
     for (int j = 0; j < n; ++j)
         r.radius[j] = j == r.root || j == r.chest ? 150.0f : r.torso[j] ? 120.0f : r.isHead[j] ? 130.0f :
                       r.child[j] < 0 ? 45.0f : 65.0f;
@@ -392,35 +476,27 @@ bool StartRagdoll(Entity* e, Slot& s, double now) {
     int k = 0;
     for (int d = 0; d < 12 && k < n; ++d) for (int j = 0; j < n; ++j) if (Depth(r, j) == d) r.order[k++] = j;
     for (int j = 0; j < n && k < n; ++j) { bool in = false; for (int i = 0; i < k; ++i) in |= r.order[i] == j; if (!in) r.order[k++] = j; }
-    // the motion it died with, the round's push
-    const float h = 1.0f / 120.0f;
-    const float dt = (float)(now - s.prevTime);
-    V3 v[kMaxJoints];
-    for (int j = 0; j < n; ++j) {
-        v[j] = s.have && dt > 0.005f && dt < 0.2f ? (r.p[j] - s.prevWorld[j]) * (1 / dt) : V3{0, 0, 0};
-        if (Len(v[j]) > 2500) v[j] = Unit(v[j]) * 2500;
-    }
+    // the round's push, on top of the animation
+    V3 v[kMaxJoints] = {};
     if (hadKick && kj >= 0 && kj < n) {
-        const float speed = 500 + 420 * kp;
+        const float speed = 900 + 750 * kp;
         V3 d = Unit(kd);
+        d.y *= 0.4f;                                // along the floor rather than into it
         for (int j = 0; j < n; ++j) {
-            // the struck part takes the push; the rest of the torso a little (the
-            // body turns about its planted feet rather than sliding)
-            float share = j == kj ? 1.0f : (r.parent[j] == kj || r.parent[kj] == j) ? 0.35f : r.torso[j] ? 0.15f : 0.05f;
-            v[j] = v[j] + d * (speed * share);
+            const float share = j == kj ? 1.0f : (r.parent[j] == kj || r.parent[kj] == j) ? 0.55f : r.torso[j] ? 0.3f : 0.1f;
+            v[j] = d * (speed * share);
         }
     }
+    const float h = 1.0f / 120.0f;
     for (int j = 0; j < n; ++j) r.prev[j] = r.p[j] - v[j] * h;
-    r.floorY = (float)e->scaMatrixData.localMatrix.t[1];
-    // the room mesh's floor under the body when there is one (an actor can
-    // stand on a ledge or be placed above the floor)
-    {
-        float o[3] = {r.p[r.root].x, r.p[r.root].y, r.p[r.root].z}, down[3] = {0, 1, 0};
-        const float t = Room3D_Raycast(o, down, 6000.0f, 0);
-        if (t < 6000.0f) r.floorY = r.p[r.root].y + t;
-    }
-    // already below the floor plane (a crawler): lie where it is
-    for (int j = 0; j < n; ++j) r.floorY = std::fmax(r.floorY, r.p[j].y + std::fmin(r.radius[j], 20.0f));
+    r.lead = 1;
+    r.rootHeight = (float)e->scaMatrixData.localMatrix.t[1] - r.p0[r.root].y;
+    // no two fall quite alike: up to 30 degrees to either side
+    unsigned int seed = (unsigned int)(now * 1000.0) * 2654435761u + (unsigned int)(e - g_EnemiesList) * 40503u;
+    seed ^= seed >> 15;
+    r.twist = ((seed & 0x3FF) / 1023.0f * 2 - 1) * 0.52f;
+    ReadTarget(e, r);
+    FindGround(e, r);
     r.clock = now;
     r.lastThud = -1;
     r.active = true;
@@ -445,50 +521,38 @@ void Thud(Ragdoll& r, int j, float speed) {
 
 void Step(Ragdoll& r, float h) {
     float moved = 0, fall[kMaxJoints];
+    const float limp = 1 - r.lead;
     for (int j = 0; j < r.n; ++j) {
-        V3 v = (r.p[j] - r.prev[j]) * 0.998f;
+        // a damped swing about the animated pose while that leads, weight once limp
+        const float w = r.follow[j] * r.lead;
+        V3 v = (r.p[j] - r.prev[j]) * (r.lead > 0 ? 1 / (1 + 1.5f * w * h + 2 * limp * h) : 0.985f);
         r.prev[j] = r.p[j];
-        r.p[j] = r.p[j] + v + V3{0, kGravity * h * h, 0};
-        fall[j] = (r.p[j].y - r.prev[j].y) / h;   // downward speed before anything stops it
+        r.p[j] = r.p[j] + v + (r.p0[j] - r.p[j]) * (w * w * h * h) + V3{0, kGravity * limp * h * h, 0};
+        fall[j] = (r.p[j].y - r.prev[j].y) / h + r.carried[j];   // downward speed before anything stops it
     }
     r.age += h;
-    // full tone while it topples, gone by 1.1 s
-    const float tone = r.age < 0.7f ? 1.0f : std::fmax(0.0f, 1.0f - (r.age - 0.7f) / 0.4f);
     for (int it = 0; it < 8; ++it) {
         for (int c = 0; c < r.ncon; ++c) {
             const Con& k = r.con[c];
-            if (k.tone && tone <= 0) continue;
             V3 d = r.p[k.b] - r.p[k.a];
             const float l = Len(d);
             if (l < 1e-4f) continue;
             if (k.minOnly && l >= k.len) continue;
-            const V3 corr = d * (0.5f * k.stiff * (k.tone ? tone : 1.0f) * (l - k.len) / l);
+            const V3 corr = d * (0.5f * k.stiff * (l - k.len) / l);
             r.p[k.a] = r.p[k.a] + corr;
             r.p[k.b] = r.p[k.b] - corr;
         }
-        for (int j = 0; j < r.n; ++j) {
-            const float lim = r.floorY - r.radius[j];
-            if (r.p[j].y > lim) r.p[j].y = lim;
-        }
+        for (int j = 0; j < r.n; ++j) r.p[j].y = std::fmin(r.p[j].y, r.floor[j] - r.rest[j]);
     }
     for (int j = 0; j < r.n; ++j) {
-        // walls: never through the room mesh
-        V3 step = r.p[j] - r.prev[j];
-        const float len = Len(step);
-        if (len > 2.0f) {
-            V3 dir = step * (1 / len);
-            float o[3] = {r.prev[j].x, r.prev[j].y, r.prev[j].z}, dd[3] = {dir.x, dir.y, dir.z};
-            const float t = Room3D_Raycast(o, dd, len + r.radius[j] * 0.5f, 0);
-            if (t < len + r.radius[j] * 0.5f) r.p[j] = r.prev[j] + dir * std::fmax(0.0f, t - r.radius[j] * 0.5f);
-        }
+        r.p[j] = MoveClear(r.prev[j], r.p[j], r.radius[j]);   // never through the room mesh
         // floor: contact, friction, the sound of landing
-        const float lim = r.floorY - r.radius[j];
-        const bool touching = r.p[j].y >= lim - 0.5f;
-        if (touching) {
+        const float lim = r.floor[j] - r.rest[j];
+        if (r.p[j].y >= lim - 0.5f) {
             // the body's first touch always lands; limbs only knock when they drop
             if (!r.contact[j] && (fall[j] > 350 || (r.torso[j] && !r.fell && fall[j] > 60))) Thud(r, j, fall[j]);
             r.contact[j] = true;
-            const float keep = r.foot[j] && tone > 0 ? 0.05f : 0.55f;   // planted feet hold
+            const float keep = 1 - 0.5f * limp;
             r.prev[j].x = r.p[j].x - (r.p[j].x - r.prev[j].x) * keep;
             r.prev[j].z = r.p[j].z - (r.p[j].z - r.prev[j].z) * keep;
         } else if (r.p[j].y < lim - 25.0f) {
@@ -501,19 +565,19 @@ void Step(Ragdoll& r, float h) {
         int fastest = 0; float fm = 0;
         for (int j = 0; j < r.n; ++j) { const float m = Len(r.p[j] - r.prev[j]); if (m > fm) { fm = m; fastest = j; } }
         dbg_printf("[modern-pose] ragdoll t=%.2f moved=%.2f joint=%d y=%.0f floor=%.0f r=%.0f\n", r.age, fm, fastest,
-                   r.p[fastest].y, r.floorY, r.radius[fastest]);
+                   r.p[fastest].y, r.floor[fastest], r.rest[fastest]);
     }
-    r.still = moved < 0.15f ? r.still + h : 0;
+    r.still = r.lead <= 0 && moved < 0.15f ? r.still + h : 0;
     if (r.still > 0.6f) {
         r.sleeping = true;
         float top = 1e9f;
         for (int j = 0; j < r.n; ++j) top = std::fmin(top, r.p[j].y);
-        dbg_printf("[modern-pose] ragdoll settled after %.2fs pelvis=(%.0f,%.0f,%.0f) floor=%.0f highest=%.0f moved=%.0f\n", r.age,
-                   r.p[r.root].x, r.p[r.root].y, r.p[r.root].z, r.floorY, r.floorY - top, Len(r.p[r.root] - r.p0[r.root]));
+        dbg_printf("[modern-pose] ragdoll settled after %.2fs pelvis=(%.0f,%.0f,%.0f) floor=%.0f highest=%.0f away=%.0f\n", r.age,
+                   r.p[r.root].x, r.p[r.root].y, r.p[r.root].z, r.floor[r.root], r.floor[r.root] - top, Len(r.p[r.root] - r.p0[r.root]));
     }
 }
 
-// Each joint's rotation since death: the torso from its frame, limbs from
+// Each joint's rotation away from the animated pose: the torso from its frame, limbs from
 // their bones (parent's turn first, then the shortest arc onto the bone).
 void Orient(Ragdoll& r) {
     const V3 up0 = r.p0[r.chest] - r.p0[r.root], side0 = r.p0[r.sideA] - r.p0[r.sideB];
@@ -984,24 +1048,7 @@ void ModernPose_Push(Entity* e) {
     // restart a whole-body crossfade when a fast foot swings over 35 degrees.
     if (!jumped && !locomotion && !s.locoAnim)
         for (int j = 0; j < n && !snap; ++j) snap = std::fabs(QDot(game.q[j], s.prevGame.q[j])) < kSnapCos;
-    // the dying zombie goes limp
-    if (enemy && RagdollOn() && !s.rag.active && e->health < 0 && IsZombie(e)) {
-        if (StartRagdoll(e, s, now)) ModernFx::SetBodyLocator(LocateBody);
-    }
-    if (s.rag.active) {
-        Ragdoll& r = s.rag;
-        if (!r.sleeping) {
-            r.acc += (float)std::fmin(0.05, std::fmax(0.0, now - r.clock));
-            const float h = 1.0f / 120.0f;
-            int steps = 0;
-            while (r.acc >= h && steps < 12 && !r.sleeping) { r.acc -= h; r.clock += h; Step(r, h); ++steps; }
-            if (steps == 12) r.acc = 0;
-            r.clock = now;
-            Orient(r);
-        }
-        ApplyRagdoll(e, r);
-        s.pushed = true;
-    } else if (CrossfadeOn()) {
+    if (CrossfadeOn()) {
         if (snap) {
             static const bool log = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
             if (log) dbg_printf("[modern-pose] crossfade %s %d\n", enemy ? "enemy" : "player",
@@ -1023,6 +1070,27 @@ void ModernPose_Push(Entity* e) {
             s.blending = false;
             s.shown = game;
         }
+    }
+    // the dying zombie gets a body, on top of its (crossfaded) death animation
+    if (enemy && RagdollOn() && !jumped && !s.rag.active && e->health < 0 && IsZombie(e)) {
+        if (StartRagdoll(e, s, now)) ModernFx::SetBodyLocator(LocateBody);
+    }
+    if (s.rag.active) {
+        Ragdoll& r = s.rag;
+        const float passed = (float)std::fmin(0.05, std::fmax(0.0, now - r.clock));
+        Follow(e, r, passed);
+        if (!r.sleeping) {
+            FindGround(e, r);
+            r.acc += passed;
+            const float h = 1.0f / 120.0f;
+            int steps = 0;
+            while (r.acc >= h && steps < 12 && !r.sleeping) { r.acc -= h; r.clock += h; Step(r, h); ++steps; }
+            if (steps == 12) r.acc = 0;
+            r.clock = now;
+            Orient(r);
+        }
+        ApplyRagdoll(e, r);
+        s.pushed = true;
     }
     static const bool fit = Enabled("RE1_WALL_FIT");
     if (fit && !s.rag.active) FitToWalls(e, s, n);

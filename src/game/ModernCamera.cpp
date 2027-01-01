@@ -90,6 +90,7 @@ const float kDefaultPitch = 0.12f;     // radians, positive looks down (nearly l
 const float kMinPitch = -0.45f;
 const float kMinAimPitch = -1.15f;     // while aiming: a Chimera or a wasp straight overhead
 const float kMaxPitch = 0.95f;
+const float kMaxAimPitch = 1.3f;       // while aiming: a snake or a spider at the player's feet
 const float kYawSpeed = 3.0f / 30.0f;  // radians per tick at full stick
 const float kPitchSpeed = 1.8f / 30.0f;
 const int&  kFocal = g_modernCameraFocal;  // 220 = ~57 degrees vertical field of view
@@ -147,14 +148,21 @@ float MinPitch()
     return s_pitch < kMinPitch ? s_pitch : kMinPitch;
 }
 
+// The same downwards.
+float MaxPitch()
+{
+    if (ModernAim_Active()) return kMaxAimPitch;
+    return s_pitch > kMaxPitch ? s_pitch : kMaxPitch;
+}
+
 // Port-only: horizontal preference never changes vertical orbit or aim pitch.
 void ApplyOrbitStick(float rx, float ry)
 {
     s_yaw = WrapAngle(s_yaw + (g_bInvertCameraX ? rx : -rx) * kYawSpeed);
-    const float lowest = MinPitch();
+    const float lowest = MinPitch(), highest = MaxPitch();
     s_pitch -= ry * kPitchSpeed;
     if (s_pitch < lowest) s_pitch = lowest;
-    if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
+    if (s_pitch > highest) s_pitch = highest;
 }
 
 // Port addition: smoothly move from exploration framing to a tighter
@@ -2033,6 +2041,10 @@ static void UpdateView(void)
                        (MarniXInput::GetRightStick(&rx, &ry, &rmag) && rmag > 0.0f);
     const bool aiming = ModernAim_Active();
     UpdateAimFraming(aiming);
+    if (!aiming && s_pitch > kMaxPitch) {
+        s_pitch += (kMaxPitch - s_pitch) * 0.25f;
+        if (s_pitch - kMaxPitch < 0.01f) s_pitch = kMaxPitch;
+    }
     if (!aiming && s_pitch < kMinPitch) {
         s_pitch += (kMinPitch - s_pitch) * 0.25f;
         if (kMinPitch - s_pitch < 0.01f) s_pitch = kMinPitch;
@@ -2047,7 +2059,7 @@ static void UpdateView(void)
         if (g_PlayerDpadHeld & (1 | 0x10)) s_pitch -= kPitchSpeed * 0.55f;
         if (g_PlayerDpadHeld & (4 | 0x20)) s_pitch += kPitchSpeed * 0.55f;
         if (s_pitch < kMinAimPitch) s_pitch = kMinAimPitch;
-        if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
+        if (s_pitch > kMaxAimPitch) s_pitch = kMaxAimPitch;
     }
     if (stick) {
         ApplyOrbitStick(rx, ry);
@@ -2513,7 +2525,7 @@ void ModernCamera_TestAim(float yaw, float pitch)
 {
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE")) return;
     s_yaw=WrapAngle(yaw);
-    s_pitch=pitch<kMinAimPitch?kMinAimPitch:(pitch>kMaxPitch?kMaxPitch:pitch);
+    s_pitch=pitch<kMinAimPitch?kMinAimPitch:(pitch>kMaxAimPitch?kMaxAimPitch:pitch);
 }
 
 // Compare framing against real weapon animations in one isolated QA session.

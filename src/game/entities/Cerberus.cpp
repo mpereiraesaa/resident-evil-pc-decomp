@@ -40,6 +40,7 @@
 //
 // All original addresses from Ghidra.
 #include "EntityCommon.h"
+#include "DogMind.h"
 #include "../../Globals.h"
 #include <cstdlib>
 
@@ -784,6 +785,7 @@ void cerberus_behavior_run(void)
     if (CB_ALERT == 0) {
         entity_check_visual_range(5000);
     }
+    if (DogMind_Update()) return;      // port: the modern camera's hunt
     if (ENTITY->ignore_player_flag == 0) {
         cerberus_behavior_select();
         CB_SUBSTATE_W = 0;   // action_behavior AND action_state

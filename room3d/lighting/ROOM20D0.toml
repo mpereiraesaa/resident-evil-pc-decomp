@@ -1,4 +1,7 @@
 # Pillar passage: authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM20D0"
-lamp_gain = 4.8
+lamp_gain = 7.55
+ambient = [0.027, 0.023, 0.015]
+exposure = 1.69
+tint = [0.84, 0.87, 0.84]

@@ -2,13 +2,13 @@
 # Existing overhead helper represents diffuse warm spill, no invented lamp.
 inherit = "_MANSION"
 source = "ROOM40B0"
-lamp_gain = 1.2
-ambient = [0.056, 0.06, 0.045]
-exposure = 1.65
+lamp_gain = 1.29
+ambient = [0.059, 0.05, 0.025]
+exposure = 1.73
 fog = [0.000001, 0.028, 0.026, 0.018, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
-tint = [1.0, 1.0, 1.0]
+tint = [1.08, 1.01, 0.66]
 
 [override."light.0"]
 color = [1.0, 0.95, 0.80]

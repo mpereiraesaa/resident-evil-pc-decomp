@@ -5,12 +5,14 @@
 # 1.15-1.35x the art's mean, with too much blue.
 inherit = "_MANSION"
 source = "ROOM11A0"
-exposure = 1.30
-ambient = [0.026, 0.030, 0.034]
-tint = [0.94, 0.95, 0.88]
+exposure = 1.51
+ambient = [0.033, 0.03, 0.026]
+tint = [1.02, 0.93, 0.84]
 
 # Night light through the open gallery above: cool, from one side and steep,
 # so the hanging ivy throws its shadow down the wall.
+lamp_gain = 1.26
+
 [[light]]
 ref = "gallery.moon.0"
 kind = "spot"

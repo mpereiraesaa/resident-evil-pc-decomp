@@ -2,10 +2,13 @@
 inherit = "_MANSION"
 source = "ROOM10B0"
 # Keep the reviewed stairwell balance while including its modeled sconces.
-ambient = [0.014, 0.02, 0.034]
-exposure = 1.4
+ambient = [0.024, 0.015, 0.009]
+exposure = 1.38
 fixture_min_reach = 6500
 fixture_reach_scale = 1.6
+lamp_gain = 1
+tint = [1.07, 0.84, 0.62]
+
 [override."light.10"]
 color = [0.28, 0.43, 0.72]
 range = 14000

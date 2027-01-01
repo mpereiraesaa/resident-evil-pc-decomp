@@ -1,11 +1,15 @@
 # 1F storeroom: authored fixture/window sources from its room reading.
 inherit = "_SANCTUARY"
 source = "ROOM1180"
-ambient = [0.050, 0.037, 0.026]
+ambient = [0.062, 0.038, 0.02]
 
 # The opaque hood frames a translucent lower bead. Casting the emitter's
 # static shadow through that hood produced a tall black silhouette above the
 # lamp in the modern view; the shaded wall remains governed by direct falloff.
+exposure = 1.5
+lamp_gain = 1.58
+tint = [1.29, 0.8, 0.48]
+
 [override."wall_lamp.0"]
 static_shadow = false
 

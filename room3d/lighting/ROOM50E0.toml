@@ -1,13 +1,13 @@
 # Lab save room: two cool wall tubes and one warm desk lamp.
 inherit = "_MANSION"
 source = "ROOM50E0"
-lamp_gain = 3.36
-ambient = [0.084, 0.093, 0.098]
-exposure = 1.70
+lamp_gain = 4.6
+ambient = [0.098, 0.097, 0.089]
+exposure = 2.1
 fog = [0.000001, 0.025, 0.027, 0.029, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
-tint = [1.0, 1.0, 1.0]
+tint = [0.81, 1.03, 1.25]
 
 [override."light.0"]
 enabled = false

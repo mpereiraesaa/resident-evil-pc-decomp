@@ -1,10 +1,11 @@
 # Dark olive east passage, lit only by its four visible opal gas globes.
 inherit = "_CORRIDOR"
 source = "ROOM10A0"
-lamp_gain = 1.2
-ambient = [0.072, 0.069, 0.053]
-exposure = 1.35
+lamp_gain = 2.13
+ambient = [0.091, 0.075, 0.036]
+exposure = 1.98
 fog = [0.000004, 0.035, 0.045, 0.040, 0.012]
+tint = [1.1, 0.85, 0.46]
 
 [kind.wall_lamp]
 color = [1.0, 0.90, 0.70]

@@ -1,4 +1,7 @@
 # Tea room passage: authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM1040"
-lamp_gain = 4.1
+lamp_gain = 7.4
+ambient = [0.025, 0.024, 0.018]
+exposure = 1.85
+tint = [0.87, 0.87, 0.78]

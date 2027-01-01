@@ -2,3 +2,6 @@
 inherit = "_CORRIDOR"
 source = "ROOM1010"
 lamp_gain = 4.3
+ambient = [0.023, 0.018, 0.011]
+exposure = 1.25
+tint = [0.93, 0.9, 0.45]

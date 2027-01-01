@@ -2,3 +2,6 @@
 inherit = "_MOONLIT"
 source = "ROOM10C0"
 lamp_gain = 1.4
+ambient = [0.019, 0.017, 0.01]
+exposure = 1.3
+tint = [0.96, 0.89, 0.46]

@@ -2,7 +2,7 @@
 # Ranges are room units, colours/intensities are linear-light artist values.
 ambient = [0.012, 0.018, 0.032]
 exposure = 1.35
-fog = [0.000006, 0.035, 0.045, 0.070, 0.025]
+fog = [0.000006, 0.045, 0.045, 0.048, 0.015]
 # Visible lamp glass supplies HDR bloom; helper light positions are not emitters.
 effects = [0.0, 0.003]
 fixture_intensity = 2.5

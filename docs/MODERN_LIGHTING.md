@@ -291,6 +291,13 @@ room). They are now 0.8 to 1.6 times: the shoulder camera needs a little more li
 than the fixed ones, above all at night. Mist (the fifth `fog` value) hides black,
 so night rooms keep it at -0.4 or weaker.
 
+Another 56 rooms were darker or greyer than their pictures, down to half the
+brightness. Their lamp strength, exposure, `tint` and `ambient` now follow the mean
+colour of the picture, corrected by eye where a wall and a lamp pull apart. The blue
+haze of `_MANSION` greyed every dark corner and is now neutral. Do not trust the
+measurement where the original camera stands outside the rebuilt room (1:15 camera
+0), where the picture decodes as stripes (3:07, 5:15), or during a cutscene (5:14).
+
 ## Validation and shader caches
 
 ```

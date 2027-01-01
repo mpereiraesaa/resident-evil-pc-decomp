@@ -2,13 +2,13 @@
 # Existing ceiling helper represents diffuse warm spill; no invented lamp.
 inherit = "_MANSION"
 source = "ROOM4020"
-lamp_gain = 1.44
-ambient = [0.061, 0.062, 0.049]
-exposure = 1.45
+lamp_gain = 2.11
+ambient = [0.08, 0.064, 0.032]
+exposure = 1.87
 fog = [0.000001, 0.028, 0.026, 0.018, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
-tint = [1.0, 1.0, 1.0]
+tint = [1.15, 0.99, 0.66]
 
 [override."light.0"]
 color = [1.0, 0.95, 0.80]

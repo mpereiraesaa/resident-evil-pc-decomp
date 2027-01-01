@@ -1,4 +1,7 @@
 # 1F save room: authored fixture/window sources from its room reading.
 inherit = "_SANCTUARY"
 source = "ROOM1000"
-lamp_gain = 3.5
+lamp_gain = 5.47
+ambient = [0.032, 0.031, 0.027]
+exposure = 1.95
+tint = [0.97, 0.90, 0.98]

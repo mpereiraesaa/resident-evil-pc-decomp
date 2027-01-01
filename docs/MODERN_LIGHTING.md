@@ -39,7 +39,8 @@ comparison. This is a room renderer, not a screen-darkening filter.
    after composition and do not receive bloom or exposure changes.
    The final pass (`ModernPostShader.h`) also gives bright glass a wide soft
    halo read from the frame's mip levels, a filmic contrast curve with an open
-   toe, slightly muted colour with cool shadows and warm lights, a faint
+   toe, colours as painted with cool, slightly
+   deepened shadows and warm lights, a faint
    vignette, and one 8-bit step of still dithering. `RE1_FILMIC=0` shows the
    plain curve; values between 0 and 1 mix the two.
 6. **Consistent exposure.** A single fixed exposure/tone curve finishes the
@@ -268,6 +269,21 @@ A rig holds 64 lamps; the game refuses a longer one and then lights nothing.
 Rooms joined by a stair share one rig: when both together have more, each tube
 of the far room becomes one lamp (`join_lights` in `tools/room3d_join.py`).
 `tools/check_assets.py` names a rig over the limit.
+
+### Matching the 1997 pictures
+
+The first film look took a quarter of the colour away and the lamps were yellow,
+so red carpets and green wallpaper read grey-brown. `RE1_FILMIC_COLOUR` (1 = as
+painted, 0.74 = the first look) and `RE1_FILMIC_DEPTH` (how early dark tones sink;
+a fifth at most, so unlit rooms stay readable) try other values without a build.
+
+To compare a room, film it from the original camera (`film 1 <eye> <target> <eye>
+<target> <focal>` with the numbers of the RDT camera) beside its background. The
+hall, dining room and green corridor have whiter lamps than `_MANSION`, a lower,
+cooler ambient, and helper spots (`[[light]]` in the profile) where the 1997
+picture lights the carpet and the table without showing a lamp. Adding a lamp
+needs `room.py build` of every copy of the room; `room_light.py apply` only
+changes lamps that are already there.
 
 ## Validation and shader caches
 

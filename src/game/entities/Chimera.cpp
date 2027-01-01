@@ -65,6 +65,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../EnemyMind.h"
 #include "../../Globals.h"
 #include <cstdlib>
 
@@ -485,7 +486,18 @@ static void chimera_variant_ai(void) // 0x00438eb0
     int dx = CH_PLAYER_T_INT[0] - C_POS_T[0];
     g_playerDisplacement = (unsigned int)((dz < 0 ? -dz : dz) + (dx < 0 ? -dx : dx));
 
+    // Port addition: the modern camera's rules of who may attack (EnemyMind.h).
+    // Refused, it goes on with what it was doing.
+    const unsigned char behavior = ENTITY->action_behavior, state = ENTITY->action_state, motion = ENTITY->animationId;
+    const short speed = (short)C_SPEED_W, farLatch = (short)C_FAR_LATCH;
     chimera_brain_table[ENTITY->behavior_flags]();
+    const unsigned char chosen = ENTITY->action_behavior;
+    if (ENTITY->ignore_player_flag == 1 && (chosen == 3 || chosen == 6 || chosen == 7 || chosen == 8 || chosen == 12) &&
+        !EnemyMind_AllowStrike(2)) {
+        ENTITY->ignore_player_flag = 0;
+        ENTITY->action_behavior = behavior; ENTITY->action_state = state; ENTITY->animationId = motion;
+        C_SPEED_W = speed; C_FAR_LATCH = farLatch;
+    }
 }
 
 // ============================================================================

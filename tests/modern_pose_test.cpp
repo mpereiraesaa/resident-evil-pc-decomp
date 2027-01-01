@@ -1,5 +1,6 @@
-// ModernPose: a killed zombie's ragdoll falls, lands, keeps its bones and
-// settles, with one body-fall sound; the game's matrices come back after
+// ModernPose: a killed zombie follows its death animation, gives to the shot
+// with its feet planted, stays off walls and on the steps, keeps its bones and
+// comes to rest, with one body-fall sound; the game's matrices come back after
 // every draw; animation snaps crossfade in the actor's own frame.
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tests/modern_pose_test.cpp -Wl,--gc-sections -o build/test-modern-pose
@@ -13,8 +14,13 @@
 PlayerEntity g_playerEntity = {};
 BioCardLayout g_BioCard = {};
 Entity g_EnemiesList[30] = {};
+static float s_stepZ = 1e9f;
 static float s_wallX = 1e9f;           // a wall across x, seen from below it
 float Room3D_Raycast(const float o[3], const float d[3], float maxDistance, int) {
+    if (d[1] > 0.9f && s_stepZ < 1e8f) {      // a floor with a step down beyond z
+        const float drop = (o[2] > s_stepZ ? 200.0f : 0.0f) - o[1];
+        return drop > 0 && drop < maxDistance ? drop : maxDistance + 1;
+    }
     const float t = d[0] > 0.01f ? (s_wallX - o[0]) / d[0] : 1e9f;
     return t > 0 && t < maxDistance ? t : maxDistance + 1;
 }
@@ -94,33 +100,70 @@ static void Draw(Entity* e, double dt = 1.0 / 60) {
     ModernPose_Pop(e);
 }
 
-static void TestRagdollFallsAndSettles() {
+// The game's death animation: standing at w = 0, flat on its back along +z at
+// w = 1, pivoting on the feet.
+static void DeathPose(float w) {
+    const float a = w * 1.5707963f, c = std::cos(a), s = std::sin(a);
+    for (int j = 0; j < 15; ++j) {
+        MATRIX& m = s_joints[j].world;
+        std::memset(&m, 0, sizeof m);
+        m.m[0][0] = 4096;
+        m.m[1][1] = m.m[2][2] = (short)std::lrint(4096 * c);
+        m.m[2][1] = (short)std::lrint(-4096 * s); m.m[1][2] = (short)std::lrint(4096 * s);
+        m.t[0] = (int)kPos[j][0];
+        m.t[1] = (int)std::lrint(kPos[j][1] * c - 100 * s);
+        m.t[2] = (int)std::lrint(-kPos[j][1] * s);
+    }
+}
+
+// Kills it with a round to the chest and draws the fall. Returns the most the
+// chest was pushed off the animation along the round in the first third.
+static float Kill(Entity* e, float power, const float dir[3], float* feetSlid) {
+    const float point[3] = {0, -1100, 0};
+    e->health = 100;
+    DeathPose(0);
+    Draw(e);
+    assert(!ModernPose_Ragdolled(e));
+    e->health = -1;
+    ModernPose_Kill(e, 1, point, dir, power);
+    Draw(e);
+    assert(ModernPose_Ragdolled(e));
+    float push = 0;
+    *feetSlid = 0;
+    for (int i = 1; i <= 300; ++i) {          // the animation takes 1 s, then 4 s to rest
+        DeathPose(std::fmin(1.0f, i / 60.0f));
+        Draw(e);
+        if (i < 20) {
+            push = std::fmax(push, (s_shown[1].t[0] - s_joints[1].world.t[0]) * dir[0] + (s_shown[1].t[2] - s_joints[1].world.t[2]) * dir[2]);
+            for (int foot : {11, 14}) *feetSlid = std::fmax(*feetSlid, Dist(s_shown[foot], s_joints[foot].world));
+        }
+    }
+    return push;
+}
+
+static void TestDeathFollowsItsAnimation() {
     BuildAnimHeader();
+    const float back[3] = {0, 0, 1}, side[3] = {1, 0, 0};
+    float slid, lay[2] = {};
     ModernPose_Reset();
     s_sounds.clear();
     Entity* e = Zombie(100);
-    Draw(e);
-    assert(!ModernPose_Ragdolled(e));
-    for (int j = 0; j < 15; ++j) assert(std::memcmp(&s_shown[j], &s_joints[j].world, sizeof(MATRIX)) == 0);
-    e->health = -1;
-    const float point[3] = {0, -1100, 0}, dir[3] = {0, 0, 1};
-    ModernPose_Kill(e, 1, point, dir, 2.6f);   // a magnum to the chest
-    Draw(e);
-    assert(ModernPose_Ragdolled(e));
-    for (int i = 0; i < 300; ++i) {          // 5 s
-        Draw(e);
-        if (std::getenv("POSE_DUMP") && i % 20 == 0) {
-            std::printf("t=%.2f", i / 60.0);
-            for (int j = 0; j < 15; ++j) std::printf(" %d:(%d,%d,%d)", j, s_shown[j].t[0], s_shown[j].t[1], s_shown[j].t[2]);
-            std::printf("\n");
-        }
+    const float weak = Kill(e, 0.5f, back, &slid);
+    ModernPose_Reset();
+    s_sounds.clear();
+    const float strong = Kill(e, 2.6f, back, &slid);
+    // the round shows in the body, a stronger one more, and the feet stay planted
+    assert(strong > 40 && strong < 400 && strong > weak * 1.5f);
+    assert(slid < 60);
+    // it lies where the animation put it: flat, on the floor, about the same place
+    float top = 1e9f, away = 0;
+    for (int j = 0; j < 15; ++j) {
+        top = std::fmin(top, (float)s_shown[j].t[1]);
+        assert(s_shown[j].t[1] <= 0);
+        away = std::fmax(away, std::fabs((float)s_shown[j].t[1] - s_joints[j].world.t[1]));
     }
-    // lying on the floor, pushed along the shot
-    float top = 1e9f;
-    for (int j = 0; j < 15; ++j) top = std::fmin(top, (float)s_shown[j].t[1]);
-    assert(top > -420);
-    for (int j = 0; j < 15; ++j) assert(s_shown[j].t[1] <= 0);
-    assert(s_shown[0].t[2] > 150);
+    assert(top > -420 && away < 120);
+    assert(Dist(s_shown[0], s_joints[0].world) < 500);
     // bones kept their lengths
     for (int j = 1; j < 15; ++j) {
         const float rest = std::sqrt((kPos[j][0] - kPos[kParent[j]][0]) * (kPos[j][0] - kPos[kParent[j]][0]) +
@@ -134,32 +177,56 @@ static void TestRagdollFallsAndSettles() {
                                       (float)s_shown[j].m[2][c] * s_shown[j].m[2][c]);
             assert(std::fabs(l - 4096) < 40);
         }
-    // the torso turned with the fall: the chest bone no longer points straight up
-    const MATRIX& chest = s_shown[1];
-    assert(std::abs(chest.m[1][1]) < 3000);
-    // one body fall, some limb knocks
-    int falls = 0, thuds = 0;
-    for (int s : s_sounds) { falls += s == ModernSfx::kBodyFall; thuds += s == ModernSfx::kLimbThud; }
-    assert(falls == 1 && thuds >= 1);
-    // settled: it no longer moves
+    int falls = 0;
+    for (int s : s_sounds) falls += s == ModernSfx::kBodyFall;
+    assert(falls == 1);
+    // at rest: it no longer moves
     MATRIX before[15];
     std::memcpy(before, s_shown, sizeof before);
     for (int i = 0; i < 30; ++i) Draw(e);
     for (int j = 0; j < 15; ++j) assert(Dist(before[j], s_shown[j]) < 1.0f);
     float centre[3];
     assert(ModernPose_BodyCentre(e, centre) && std::fabs(centre[2] - s_shown[0].t[2]) < 1);
-    // the game's own matrices were never changed
-    for (int j = 0; j < 15; ++j) assert(s_joints[j].world.t[1] == (int)kPos[j][1]);
+    // moved to a joined room's frame: the body goes along
+    for (int j = 0; j < 15; ++j) { before[j] = s_shown[j]; s_joints[j].world.t[0] += 9000; }
+    e->scaMatrixData.localMatrix.t[0] += 9000;
+    Draw(e);
+    for (int j = 0; j < 15; ++j) assert(std::abs(s_shown[j].t[0] - before[j].t[0] - 9000) <= 2);
     // a living actor in the slot ends the corpse
     e->health = 50;
     Draw(e);
     assert(!ModernPose_Ragdolled(e));
+    // no two fall the same way
+    for (int k = 0; k < 2; ++k) {
+        ModernPose_Reset();
+        e = Zombie(100);
+        s_now += 0.37;
+        Kill(e, 1, back, &slid);
+        lay[k] = (float)s_shown[2].t[0] - s_shown[0].t[0];
+    }
+    assert(std::fabs(lay[0] - lay[1]) > 20);
+    // a wall beside it: nothing ends inside
+    s_wallX = 350;
+    ModernPose_Reset();
+    e = Zombie(100);
+    Kill(e, 2.6f, side, &slid);
+    for (int j = 0; j < 15; ++j) assert(s_shown[j].t[0] <= 352);
+    s_wallX = 1e9f;
+    // over a step: the head lies on the lower one, the legs stay on the upper
+    s_stepZ = 1000;
+    ModernPose_Reset();
+    e = Zombie(100);
+    Kill(e, 1, back, &slid);
+    assert(s_shown[2].t[1] > 0 && s_shown[2].t[1] <= 200 && s_shown[11].t[1] <= 0);
+    s_stepZ = 1e9f;
 }
 
 static void TestNoRagdollForOthers() {
     ModernPose_Reset();
-    Entity* e = Zombie(-1);
+    Entity* e = Zombie(100);
     e->id = ENEMY_HUNTER;
+    Draw(e);
+    e->health = -1;
     Draw(e);
     assert(!ModernPose_Ragdolled(e));
 }
@@ -464,7 +531,7 @@ static void TestWallFit() {
 }
 
 int main() {
-    TestRagdollFallsAndSettles();
+    TestDeathFollowsItsAnimation();
     TestNoRagdollForOthers();
     TestCrossfade();
     TestHdLocomotion();

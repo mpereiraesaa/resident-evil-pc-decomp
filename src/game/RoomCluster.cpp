@@ -609,6 +609,7 @@ static bool Updating(void)
 bool RoomCluster_OnStairs(void) { return Updating() && s_rides[s_entityIndex].aboard; }
 bool RoomCluster_EntityInstalled(void) { return s_entityIndex >= 0; }
 bool RoomCluster_OnTheWay(void) { return Updating() && s_onTheWay; }
+bool RoomCluster_PlayerAway(void) { return Updating() && s_playerGuarded && !s_onTheWay; }
 bool RoomCluster_PlayerToOwnFrame(void)
 {
     if (s_entityIndex < 0 || s_onTheWay || s_playerFrame.Same()) return false;

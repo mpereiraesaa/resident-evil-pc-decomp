@@ -72,6 +72,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "HunterMind.h"
 #include "../../Globals.h"
 #include "../BioCard.h"
 #include <cstdlib>
@@ -305,7 +306,7 @@ static void hunter_scd_bite_end(void);          // 0x0048fc10
 static void hunter_scd_stalk_player(void);      // 0x0048fef0
 static void hunter_scd_track_joint(int unused); // 0x0048fd80
 static void hunter_roll_leap(void);             // tail of 0x00416840
-static void hunter_roll_leap_fixed(void);       // tail of 0x00416ca0
+void hunter_roll_leap_fixed(void);              // tail of 0x00416ca0
 
 // The dispatch tables are defined further down (their entries need the
 // forward declarations above); declared here so the state functions can
@@ -505,6 +506,8 @@ static void hunter_state_run(void) // 0x00416310
     if (H_REPAUSE != 0) {
         H_REPAUSE--;
     }
+
+    if (HunterMind_Update()) return;   // port: the modern camera's hunt
 
     if (ENTITY->ignore_player_flag == 0) {
         hunter_variant_dispatch();
@@ -830,7 +833,7 @@ static void hunter_variant_2_ai(void) // 0x00416ca0
 
 // The variant-2 flavour of the leap roll: same shape as hunter_roll_leap but
 // the yaw roll happens after the matrix copy and always re-rolls rand().
-static void hunter_roll_leap_fixed(void)
+void hunter_roll_leap_fixed(void)
 {
     g_svecScratch.x = (short)(PLAYER_T_INT[0] - (short)H_POS_T[0]);
     g_svecScratch.y = 0;
@@ -1375,7 +1378,7 @@ static void hunter_dodge_hop(void) // 0x00417b40
     Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x200);
     if ((ENTITY->animation_frame_id & 4) != 0) {
         ENTITY->action_state = 2;
-        H_SPEED_W = 0x82;
+        H_SPEED_W = (unsigned short)HunterMind_LeapSpeed(0x82);
         Snd_em(2);
     }
 }
@@ -1439,7 +1442,7 @@ static void hunter_dodge_swipe(void) // 0x00417ba0
     }
 
     Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x400);
-    if (entity_ballistic_step((short)H_SPEED_W, 0x244, (short)0xFFCE, 0) != 0) {
+    if (entity_ballistic_step((short)H_SPEED_W, (short)HunterMind_LeapRise(0x244), (short)0xFFCE, 0) != 0) {
         ENTITY->action_state = 3;
         H_SPEED_W = 0x5A;
         H_GRAB_WORD = 0;
@@ -1471,7 +1474,7 @@ static void hunter_dodge_land(void) // 0x00417e40
     if (ENTITY->animation_frame_id > 8) {
         ENTITY->status_flags |= 0xC0;
     }
-    if (entity_ballistic_step((short)H_SPEED_W, 0x244, (short)0xFFCE, 0) != 0) {
+    if (entity_ballistic_step((short)H_SPEED_W, (short)HunterMind_LeapRise(0x244), (short)0xFFCE, 0) != 0) {
         ENTITY->ignore_player_flag = 0;
         ENTITY->action_behavior = 2;
         ENTITY->action_state = 0;
@@ -1688,7 +1691,7 @@ static void hunter_behavior_backstep(void) // 0x004184f0
         ENTITY->blend_counter = 7;
         ENTITY->animationId = 0x14;
         H_SPEED_W = (g_playerDisplacement < 3000) ? 0x96 : 0xFA;
-        H_STRAFE_DIR = (unsigned char)(turn_toward_target(PLAYER_T, 1) + 2);
+        H_STRAFE_DIR = HunterMind_Side((unsigned char)(turn_toward_target(PLAYER_T, 1) + 2));
     } else if (ENTITY->action_state != 1) {
         Add_speedXZ((int)(char)H_STRAFE_DIR << 10);
         return;

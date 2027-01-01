@@ -73,6 +73,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../EnemyMind.h"
 #include "../../Globals.h"
 #include <cstdlib>
 
@@ -1004,7 +1005,7 @@ static void crow_state_run(void)
 
     if ((bflags & 0x10) != 0) {
         if (CR_TOUCH != 0 && g_playerEntity.isBeingAttackedFlag == 0
-            && ENTITY->action_behavior != 9) {
+            && ENTITY->action_behavior != 9 && EnemyMind_AllowStrike(1)) {   // port: EnemyMind.h
 
             if ((bflags & 1) != 0) {
                 // Unsigned compare: only pull the crow down to head height when
@@ -1336,6 +1337,7 @@ void crow_update(void)
 {
     if ((g_message_flags & 4) != 0) {
         ((void (*)(void))crow_state_table[ENTITY->state])();
+        if (CR_STATE_W != 1) EnemyMind_Drift(600.0f);   // port: EnemyMind.h; a perched one stays
 
         SetEntityScaHitData(ENTITY);
         CR_TOUCH = (short)(unsigned char)ResolveEntityScaCollision(

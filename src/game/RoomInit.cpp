@@ -1,6 +1,7 @@
 // RoomInit.cpp - Room initialization (decompiled from Ghidra)
 #include "../Globals.h"
 #include "RoomCluster.h"
+#include "EnemyMind.h"
 #include "../marni/MarniSystem.h"
 #include "../marni/PSXTexture.h"
 #include "FileLoader.h"
@@ -559,6 +560,7 @@ void room_set(void)
 
     // 0x00477a37: Setup collision boundaries and 3D sound callbacks
     Room_SetupCollisionCallbacks();
+    EnemyMind_Reset();     // port
     ModernLayout_OnRoomLoaded();   // port addition: a widened Room3D room's collision
     phase(2);
 

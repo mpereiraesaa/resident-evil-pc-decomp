@@ -166,6 +166,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../EnemyMind.h"
 #include "../../Globals.h"
 #include "../BioCard.h"
 #include <cstdlib>
@@ -622,6 +623,7 @@ static void neptune_choose_attack(void)
 
     // Lined up within 768 (a 0x300 half-window)?
     if ((short)turn_toward_target(PLAYER_T, 768) != 0) return;
+    if (g_playerDisplacement < 3500 && !EnemyMind_AllowStrike(0)) return;   // port: EnemyMind.h
 
     if (g_playerEntityPointer.health < 26) {
         // Nearly dead: the swallow, and from further out.
@@ -1619,6 +1621,7 @@ void neptune_update(void)
 
     if ((g_message_flags & 4) != 0) {
         ((void (*)(void))neptune_state_table[ENTITY->state])();
+        EnemyMind_Drift(1100.0f);   // port: EnemyMind.h
 
         SetEntityScaHitData(ENTITY);
         ResolveEntityScaCollision((Entity*)&g_playerEntityPointer, ENTITY);

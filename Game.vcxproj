@@ -168,6 +168,11 @@
     <ClCompile Include="src\game\Profile.cpp" />
     <ClCompile Include="src\game\ModernAim.cpp" />
     <ClCompile Include="src\game\ModernMelee.cpp" />
+    <ClCompile Include="src\game\EnemyMind.cpp" />
+    <ClCompile Include="src\game\EnemyNav.cpp" />
+    <ClCompile Include="src\game\entities\ZombieMind.cpp" />
+    <ClCompile Include="src\game\entities\DogMind.cpp" />
+    <ClCompile Include="src\game\entities\HunterMind.cpp" />
     <ClCompile Include="src\game\ModernFx.cpp" />
     <ClCompile Include="src\game\ModernFxEffects.cpp" />
     <ClCompile Include="src\game\ModernPose.cpp" />

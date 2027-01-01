@@ -2,6 +2,7 @@
 // All functions decompiled from Ghidra with original addresses.
 // Enemy IDs: 0 (standard zombie), 1 (naked zombie)
 #include "../ModernMelee.h"
+#include "ZombieMind.h"
 #include "../HitReaction.h"
 #include "Zombie.h"
 #include "../../DebugPrint.h"
@@ -2097,6 +2098,7 @@ void dc_apply_zombie_tables(void)
 // ============================================================================
 void zombie_chase_player(void)
 {
+    if (ZombieMind_Update()) return;      // port: the modern camera's hunt
     if ((ENTITY->behavior_step & 0x04) == 0
         && (ENTITY->action_speed & 0x80) == 0)
     {
@@ -2164,6 +2166,7 @@ void zombie_pushed_back(void)
 // ============================================================================
 void zombie_random_chase(void)
 {
+    if (ZombieMind_Update()) return;      // port: the modern camera's hunt
     if ((ENTITY->behavior_step & 0x04) == 0
         && (ENTITY->action_speed & 0x80) == 0
         && (ENTITY->collisionFlags & 0x08) == 0)

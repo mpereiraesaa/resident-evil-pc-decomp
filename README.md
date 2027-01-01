@@ -69,8 +69,8 @@ controls and rig authoring are documented in [Modern room lighting](docs/MODERN_
 - **Combat feedback:** location-based hit reactions, procedural flinches,
   modern blood effects, impact sounds, casings and bullet marks.
 - **HD character support:** replacement meshes and textures, skinned bodies,
-  GPU model rendering, animation crossfades and floor-aware zombie death
-  ragdolls on supported models.
+  GPU model rendering, animation crossfades and zombie deaths led by
+  the original animation, with the shot's push, walls and steps on top.
 - **Chris/Jill locomotion:** HD walk/run clips loaded from `.r1anim` assets,
   paced against the active gameplay motion table, with blended transitions.
 - **Facial animation:** voice-driven jaw and mouth shaping, speaker changes
@@ -379,8 +379,9 @@ combat feedback, diagnostics and caches; unset means the default below.
 | `RE1_HD_LOCOMOTION` | on with compatible HD assets | `0` disables the HD walk/run clips. |
 | `RE1_WINEPREFIX`, `RE1_SCENARIO_DISPLAY` | none | Harness only (`tools/play_scenario.py`): a copy of `build/wine9-prefix` to run scenarios beside a live game, and `[Display]` overrides such as `Width=1920;Height=1080;SMAA=1`. |
 | `RE1_POSE_TRACE` | off | `1` logs the HD locomotion's displayed pelvis and foot heights every tick (`[modern-pose] loco`). |
+| `RE1_ENEMY_MIND` | on | `0` keeps the original enemy AI with the modern camera too (docs/ENEMY_AI.md). |
 | `RE1_TEXTURE_LIBRARY` | none | Where `tools/room3d_pack.py`'s generated tiles come from when re-exporting rooms; the game itself reads packed rooms (`roomXXXX.r1m` + `lib/*.dds`, see docs/MODERN_GAMEPLAY.md "Packed rooms") and needs no cache. |
-| `RE1_CROSSFADE`, `RE1_RAGDOLL` | on | `0` disables pose crossfades or supported zombie death ragdolls. |
+| `RE1_CROSSFADE`, `RE1_RAGDOLL` | on | `0` disables pose crossfades or the physics on top of a zombie's death animation. |
 | `RE1_WALL_FIT` | on | `0` stops drawing characters clear of walls their arms would go through. |
 | `RE1_CROWD_CAMERA` | on | `0` stops the camera rising over an enemy that hides the player. |
 | `RE1_LIP_SYNC`, `RE1_BLINK` | on with compatible models | `0` disables voice-driven mouth animation or blinking. |

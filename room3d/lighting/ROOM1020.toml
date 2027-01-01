@@ -1,8 +1,12 @@
 # Vacant room: authored fixture/window sources from its room reading.
 inherit = "_MANSION"
 source = "ROOM1020"
-lamp_gain = 1.4
+lamp_gain = 2.48
 # The desk lamp already has a measured emitter under its west-facing shade.
 # The generic lamp-kind emitter lands inside its brass gooseneck; do not double it.
+ambient = [0.021, 0.019, 0.016]
+exposure = 1.98
+tint = [0.99, 0.85, 0.74]
+
 [override."object.18"]
 enabled = false

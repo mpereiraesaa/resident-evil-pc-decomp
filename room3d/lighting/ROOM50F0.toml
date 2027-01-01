@@ -4,13 +4,13 @@
 # reading lights are off.
 inherit = "_MANSION"
 source = "ROOM50F0"
-lamp_gain = 2.2
-ambient = [0.098, 0.049, 0.011]
-exposure = 1.8
+lamp_gain = 3.07
+ambient = [0.091, 0.054, 0.029]
+exposure = 2.25
 fog = [0.000001, 0.032, 0.018, 0.008, 0.0]
 effects = [0.0, 0.002]
 fixture_flicker = 0.0
-tint = [1.0, 1.0, 1.0]
+tint = [0.87, 1.0, 1.41]
 
 [override."light.0"]
 enabled = false

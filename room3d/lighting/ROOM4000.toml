@@ -1,8 +1,8 @@
 # Guardhouse entry: five existing bare bulbs; warm pools, dark timber corners.
 inherit = "_MANSION"
 source = "ROOM4000"
-ambient = [0.056, 0.052, 0.04]
-exposure = 1.7
+ambient = [0.078, 0.05, 0.035]
+exposure = 2.11
 fog = [0.000001, 0.028, 0.023, 0.016, 0.0]
 effects = [0.0, 0.001]
 fixture_intensity = 4.2
@@ -10,7 +10,8 @@ fixture_min_reach = 10000
 fixture_reach_scale = 1.0
 fixture_radius = 52.5
 fixture_flicker = 0.002
-tint = [1.0, 1.0, 1.0]
+tint = [0.91, 1.01, 1.21]
+lamp_gain = 1.38
 
 [kind.wall_lamp]
 color = [1.0, 0.74, 0.44]

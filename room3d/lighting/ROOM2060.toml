@@ -1,5 +1,7 @@
 # Small library: authored fixture/window sources from its room reading.
 inherit = "_MANSION"
 source = "ROOM2060"
-lamp_gain = 5.0
-ambient = [0.085, 0.062, 0.056]   # the default left the wall opposite the lamp black
+lamp_gain = 8
+ambient = [0.075, 0.032, 0.023] # the default left the wall opposite the lamp black
+exposure = 1.7
+tint = [1.24, 0.81, 0.48]

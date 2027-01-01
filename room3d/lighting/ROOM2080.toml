@@ -3,9 +3,10 @@ inherit = "_MANSION"
 source = "ROOM2080"
 chandelier_sources = "geometry"
 lamp_gain = 1.2
-ambient = [0.044, 0.052, 0.068]
+ambient = [0.046, 0.044, 0.037]
 exposure = 1.35
 effects = [0.0, 0.0008]
+tint = [0.97, 0.85, 0.78]
 
 [kind.chandelier]
 color = [1.0, 0.90, 0.72]

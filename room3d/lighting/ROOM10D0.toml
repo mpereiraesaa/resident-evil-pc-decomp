@@ -4,6 +4,11 @@ source = "ROOM10D0"
 # The old bake used an outside-wall fill to brighten the column. The two
 # camera-measured overhead candle fittings provide the source light instead.
 # They are light.0 and light.1; the legacy column fill is now light.2.
+ambient = [0.025, 0.019, 0.008]
+exposure = 2.04
+lamp_gain = 1.85
+tint = [1.15, 0.84, 0.46]
+
 [override."light.2"]
 enabled = false
 

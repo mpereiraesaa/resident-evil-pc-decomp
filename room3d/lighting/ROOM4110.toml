@@ -4,13 +4,13 @@
 # face). The legacy reading light is off.
 inherit = "_MANSION"
 source = "ROOM4110"
-lamp_gain = 3.6
-ambient = [0.064, 0.084, 0.077]
-exposure = 2.20
+lamp_gain = 4.49
+ambient = [0.08, 0.084, 0.071]
+exposure = 2.9
 fog = [0.000001, 0.025, 0.030, 0.024, 0.0]
 effects = [0.0, 0.002]
 fixture_flicker = 0.0
-tint = [1.0, 1.0, 1.0]
+tint = [1.0, 0.97, 1.24]
 
 [override."light.0"]
 enabled = false

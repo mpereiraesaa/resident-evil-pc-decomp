@@ -40,6 +40,16 @@ held = [[2200, 20250, 2450, 31300]]   # the flight's west wall: 5:03's walkway r
 same_as = "505"
 shift = [15300, -15326]
 
+# Long carpets, border included: their edges stay straight where the walls bend them.
+[room.204]
+carpets = [[2700, 2450, 18126, 4320], [18600, 2450, 20060, 19500], [2300, 17600, 18600, 19500]]
+[room.704]
+carpets = [[2700, 2450, 18126, 4320], [18600, 2450, 20060, 19500], [2300, 17600, 18600, 19500]]
+[room.211]
+carpets = [[2030, 1880, 3620, 13420, 1280, 1720, 4220, 13575]]   # with its border; the nook at its end bends the field most
+[room.711]
+carpets = [[2030, 1880, 3620, 13420, 1280, 1720, 4220, 13575]]   # with its border; the nook at its end bends the field most
+
 # Caves with uneven rock (a reading's [relief]): the field was solved from their
 # flat walls and stays. To solve one again, build the room without [relief] first.
 [room.306]

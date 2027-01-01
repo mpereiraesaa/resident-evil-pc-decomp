@@ -156,8 +156,7 @@ rail = false
 material = "plaster.cream"
 art = true
 art_light = true
-art_camera = 1
-art_exclusive = true
+picture = "r1150-wall-west-v2"   # the art, its lamp glare evened out and the velvet as red as the art shows it lit
 art_occlusion = false
 
 [[object]]          # the east wall as painted: panels, frieze and velvet dado
@@ -171,8 +170,7 @@ rail = false
 material = "plaster.cream"
 art = true
 art_light = true
-art_camera = 2
-art_exclusive = true
+picture = "r1150-wall-east-v2"   # the art, its lamp glare evened out and the velvet as red as the art shows it lit
 art_occlusion = false
 
 [[object]]          # the south wall as painted: panels, frieze and velvet dado
@@ -186,7 +184,7 @@ rail = false
 material = "plaster.cream"
 art = true
 art_light = true
-picture = "r1150-wall-east-half"   # no camera sees this wall whole: the east wall, laid out alike
+picture = "r1150-wall-east-half-v2"   # no camera sees this wall whole: the east wall, laid out alike
 
 art_occlusion = false
 
@@ -216,7 +214,7 @@ rail = false
 material = "plaster.cream"
 art = true
 art_light = true
-picture = "r1150-wall-east"   # no camera sees this wall whole: the east wall, laid out alike
+picture = "r1150-wall-north-v2"   # no camera sees this wall whole: the east wall, laid out alike
 
 art_occlusion = false
 

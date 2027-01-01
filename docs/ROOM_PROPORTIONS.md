@@ -76,3 +76,8 @@ A room pair drawn as one model with different origins (1:01-2:01) takes one fiel
 `check` also fails a push puzzle whose object can no longer travel as far as in
 the original; those rooms get an exception in `space.toml`. It reports floor that could be reached before and cannot now. What is left
 in its list is strips behind furniture; confirm a new entry in the game.
+
+Long carpets would bend with the field. List them, border included, as `carpets`
+in the room's table of `room3d/space.toml` and their edges move as straight lines;
+four more numbers say where the box goes. After changing only that file, run
+`room_space.py build`, `check` and `install`: `room.py install` sees no change.

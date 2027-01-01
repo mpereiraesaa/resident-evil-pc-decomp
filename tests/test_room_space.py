@@ -31,6 +31,19 @@ class RoomSpaceTests(unittest.TestCase):
         self.assertEqual(travel([touching], crate, half, 0, 1), 0)
         self.assertEqual(travel([ahead], crate, half, 0, -1), 6000)
 
+    @unittest.skipUnless(importlib.util.find_spec("scipy"), "the room tools' environment")
+    def test_carpet_edges_move_as_straight_lines_and_stay_off_the_walls(self):
+        import numpy as np
+        from room_space import CELL, straight_carpets
+        low, field = np.array([0.0, 0.0]), np.zeros((21, 21, 2))
+        box = [1000, 1000, 2000, 3000]
+        self.assertEqual(straight_carpets([box], low, field), [(list(map(float, box)), list(map(float, box)))])
+        self.assertEqual(straight_carpets([box + [1, 2, 3, 4]], low, field)[0][1], [1.0, 2.0, 3.0, 4.0])
+        field[:, :, 0] = np.where(np.arange(21) * CELL < 1500, -500, 500)     # both walls 500 outward
+        self.assertEqual(straight_carpets([box], low, field)[0][1], [500.0, 1000.0, 2500.0, 3000.0])
+        field[6:9, :, 0] = 0                                                  # but a stretch stays put
+        self.assertEqual(straight_carpets([box], low, field)[0][1], [700.0, 1000.0, 2300.0, 3000.0])
+
 
 if __name__ == "__main__":
     unittest.main()

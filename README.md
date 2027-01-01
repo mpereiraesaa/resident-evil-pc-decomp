@@ -374,8 +374,8 @@ combat feedback, diagnostics and caches; unset means the default below.
 | Variable | Default | Effect |
 |---|---|---|
 | `RE1_DEBUGLOG` | off | `1` appends diagnostics to `re1_debug.log`; `2` also turns on the verbose traces, audits and profiling. Any other value is off. |
-| `RE1_HD_MODELS` | off | `1` loads the authored HD character models from `RE1_HD_MODELS_DIR`; `0` forces the original meshes. |
-| `RE1_HD_MODELS_DIR` | none | Folder of runtime replacement models, skins, deltas and `.r1anim` clips, e.g. `assets/hd-models`. |
+| `RE1_HD_MODELS` | on when `hd-models/reborn` lies in the `[Assets] Path` folder | `1` loads the authored HD character models from `RE1_HD_MODELS_DIR`; `0` forces the original meshes. `config.ini [Display] RebornModels=0` picks the smoothed originals instead of the remodelled cast ([REBORN_MODELS.md](docs/REBORN_MODELS.md)). |
+| `RE1_HD_MODELS_DIR` | `hd-models` in the `[Assets] Path` folder | Folder of runtime replacement models, skins, deltas and `.r1anim` clips, e.g. `assets/hd-models`. |
 | `RE1_HD_LOCOMOTION` | on with compatible HD assets | `0` disables the HD walk/run clips. |
 | `RE1_WINEPREFIX`, `RE1_SCENARIO_DISPLAY` | none | Harness only (`tools/play_scenario.py`): a copy of `build/wine9-prefix` to run scenarios beside a live game, and `[Display]` overrides such as `Width=1920;Height=1080;SMAA=1`. |
 | `RE1_POSE_TRACE` | off | `1` logs the HD locomotion's displayed pelvis and foot heights every tick (`[modern-pose] loco`). |

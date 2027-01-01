@@ -963,7 +963,12 @@ void FlushTmdObjects(float poseAlpha)
             for (SkinDraw& d : skinDraws) {
                 const unsigned int need = SkinnedEntity_RequiredJoints(d.asset);
                 const int joints = SkinnedEntity_JointCount(d.asset);
-                if (d.bad || (d.have & need) != need || SkinnedEntity_BoneCount(d.asset) > MARNI_MAX_SKIN_BONES) continue;
+                int stumpOnto[MARNI_MAX_SKIN_BONES];
+                float stumpMap[MARNI_MAX_SKIN_BONES][12];
+                bool whole = true;
+                for (int j = 0; j < joints && whole; ++j)
+                    if (need & ~d.have & (1u << j)) whole = SkinnedEntity_Stump(d.asset, j, d.have, &stumpOnto[j], stumpMap[j]);
+                if (d.bad || !whole || SkinnedEntity_BoneCount(d.asset) > MARNI_MAX_SKIN_BONES) continue;
                 bool handles = true;
                 for (int sm = 0; sm < SkinnedEntity_SubmeshCount(d.asset); ++sm)
                     if (!SkinnedEntity_SubmeshHandle(d.asset, sm, NULL, NULL)) handles = false;
@@ -979,13 +984,16 @@ void FlushTmdObjects(float poseAlpha)
                     d.minZ = std::min(d.minZ, d.view[j][14] - radius);
                     d.maxZ = std::max(d.maxZ, d.view[j][14] + radius);
                 }
+                // a lost limb: its skin closes over the wound
+                for (int j = 0; j < joints; ++j)
+                    if (need & ~d.have & (1u << j)) SkinnedEntity_Bone(d.bones[stumpOnto[j]], stumpMap[j], d.bones[j]);
                 // virtual joints (the face rig: jaw, lips, eyelids): the
                 // parent's matrix posed by the voice and the blink clock
                 for (int k = 0; k < SkinnedEntity_VirtualCount(d.asset); ++k) {
                     const SkinnedVirtualJoint* v = SkinnedEntity_Virtual(d.asset, k);
                     const int b = joints + k;
                     if (!(d.have & (1u << v->root))) {
-                        memset(d.bones[b], 0, sizeof(d.bones[b]));
+                        memcpy(d.bones[b], d.bones[v->root], sizeof(d.bones[b]));
                         continue;
                     }
                     const float amount = v->kind == kSkinVirtualJaw ? LipSync::JawAngle(d.entity)

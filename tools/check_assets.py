@@ -22,7 +22,7 @@ LIMITS = {                       # MB on the disk
     "assets/room3d": 900,        # rooms and textures the game reads
     "assets/room3d-original": 300,
     "assets/room3d-textures": 350,
-    "assets/hd-models": 250,
+    "assets/hd-models": 320,      # the smoothed originals and the remodelled set
     "assets/hd-backgrounds": 260,
     "build/rooms": 300,          # room.py's work: left over when this is passed
     "build/room-space": 100,

@@ -12,6 +12,7 @@
 // from the previous working build — just re-encapsulated.
 #include "MarniDX.h"
 #include "ModernLightingShader.h"
+#include "ModernCharacterShader.h"
 #include "ModernLightingBytecode.h"
 #include "ModernPostShader.h"
 #include "ModernFogShader.h"
@@ -433,6 +434,7 @@ struct MarniDX::Impl {
     std::vector<ModelMesh> models;
     std::vector<ModelMesh> skinMeshes;
     ID3D11VertexShader* skinVS = nullptr;
+    ID3D11PixelShader* skinPS = nullptr;
     ID3D11InputLayout* skinLayout = nullptr;
     ID3D11Buffer* skinCB = nullptr;
     bool skinTried = false;
@@ -1225,6 +1227,7 @@ void MarniDX::Impl::ReleaseAllState()
     }
     skinMeshes.clear();
     if (skinVS) { skinVS->Release(); skinVS = nullptr; }
+        if (skinPS) { skinPS->Release(); skinPS = nullptr; }
     if (skinLayout) { skinLayout->Release(); skinLayout = nullptr; }
     if (skinCB) { skinCB->Release(); skinCB = nullptr; }
     skinTried = false;
@@ -2800,11 +2803,11 @@ cbuffer DenseCB : register(b0) {
  float4 projection; float4 clipping; float4 mode;
 };
 cbuffer SkinCB : register(b1) { column_major float4x4 bones[32]; };
-struct SIn { float3 normal:NORMAL; float2 uv:TEXCOORD0; float3 sel:TEXCOORD1;
+struct SIn { float4 material:TEXCOORD2; float3 normal:NORMAL; float2 uv:TEXCOORD0; float3 sel:TEXCOORD1;
  float3 p0:POSITION0; float4 j0:BLENDINDICES0; float4 w0:BLENDWEIGHT0;
  float3 p1:POSITION1; float4 j1:BLENDINDICES1; float4 w1:BLENDWEIGHT1;
  float3 p2:POSITION2; float4 j2:BLENDINDICES2; float4 w2:BLENDWEIGHT2; };
-struct VOut { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; float3 world:TEXCOORD4; float3 worldNormal:TEXCOORD5; float3 albedo:COLOR1; };
+struct VOut { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; float3 world:TEXCOORD4; float3 worldNormal:TEXCOORD5; float3 albedo:COLOR1; float material:TEXCOORD6; };
 float4x4 skinOf(float4 j, float4 w) {
  return bones[(uint)j.x]*w.x+bones[(uint)j.y]*w.y+bones[(uint)j.z]*w.z+bones[(uint)j.w]*w.w;
 }
@@ -2837,21 +2840,32 @@ VOut vsMain(SIn i) {
  rgb+=max(-dot(n,direction[0].xyz),0)*lightColor[0].xyz;
  rgb+=max(-dot(n,direction[1].xyz),0)*lightColor[1].xyz;
  rgb+=max(-dot(n,direction[2].xyz),0)*lightColor[2].xyz;
- rgb=min(rgb,float3(1,1,1))*tint.xyz;
+ rgb=min(rgb,float3(1,1,1))*tint.xyz*i.material.yzw;
  float hasTint=float(tint.x!=0 || tint.y!=0 || tint.z!=0);
- float3 unlitColor=lerp(float3(1,1,1),tint.xyz,hasTint);
+ float3 unlitColor=lerp(float3(1,1,1),tint.xyz,hasTint)*i.material.yzw;
  o.world=mlCamera[0].xyz+mlCamera[1].xyz*v.x-mlCamera[2].xyz*v.y+mlCamera[3].xyz*v.z;
  o.worldNormal=mlCamera[1].xyz*n.x-mlCamera[2].xyz*n.y+mlCamera[3].xyz*n.z;
- o.albedo=tint.xyz;
+ o.albedo=tint.xyz*i.material.yzw;o.material=i.material.x;
  o.col=float4(lerp(rgb,unlitColor,step(.5,mode.x)),1);return o;
 }
 )";
+static const char* kSkinnedPixelShader = R"(
+Texture2D image:register(t0);SamplerState imageSampler:register(s0);
+#define CH_TEX(uv) image.Sample(imageSampler,uv)
+)";
+static const char* kSkinnedPixelMain = R"(
+struct In {float4 pos:SV_Position;float2 tex:TEXCOORD0;float4 col:COLOR0;float depth:TEXCOORD1;float3 world:TEXCOORD4;float3 worldNormal:TEXCOORD5;float3 albedo:COLOR1;float material:TEXCOORD6;};
+struct Out {float4 color:SV_Target;float depth:SV_Depth;};
+Out main(In i){Out o;float4 t=image.Sample(imageSampler,i.tex);o.color=t*i.col;
+if(mlEnv.x>.5)o.color.rgb=chShade(i.albedo,i.tex,i.world,i.worldNormal,i.material,mlCamera[0].xyz);
+o.depth=i.depth;return o;}
+)";
 #include "SkinnedModelBytecode.h"
 static int s_nextSkinnedHandle = 1;
-static const unsigned int kSkinFloats = 41;
+static const unsigned int kSkinFloats = 45;
 static bool EnsureSkinnedModelPipeline(MarniDX::Impl* p)
 {
-    if (p->skinTried) return p->skinVS && p->skinLayout && p->skinCB;
+    if (p->skinTried) return p->skinVS && p->skinPS && p->skinLayout && p->skinCB;
     p->skinTried = true;
     if (!EnsureDenseModelPipeline(p) || !p->modernModelPS) return false;
     ID3DBlob *vs = nullptr, *error = nullptr;
@@ -2862,6 +2876,19 @@ static bool EnsureSkinnedModelPipeline(MarniDX::Impl* p)
     if (FAILED(hr)) hr = CachedModernShader(kSkinnedModelVS, sizeof(kSkinnedModelVS), &vs);
     if (FAILED(hr)) {
         fprintf(stderr, "[skinned-models] VS unavailable HRESULT=0x%08lx\n", (unsigned long)hr);
+        return false;
+    }
+    ID3DBlob* ps = nullptr;
+    const std::string pixel = ModernLightingShader(false) + kSkinnedPixelShader + ModernCharacterShader() + kSkinnedPixelMain;
+    hr = D3DCompile(pixel.data(), pixel.size(), "SkinnedModelPS", nullptr, nullptr, "main", "ps_4_0",
+                    D3DCOMPILE_ENABLE_STRICTNESS, 0, &ps, &error);
+    if (error) { error->Release(); error = nullptr; }
+    if (FAILED(hr)) hr = CachedModernShader(kSkinnedModelPS, sizeof(kSkinnedModelPS), &ps);
+    if (SUCCEEDED(hr)) hr = p->device->CreatePixelShader(ps->GetBufferPointer(), ps->GetBufferSize(), nullptr, &p->skinPS);
+    if (ps) ps->Release();
+    if (FAILED(hr)) {
+        fprintf(stderr, "[skinned-models] PS unavailable HRESULT=0x%08lx\n", (unsigned long)hr);
+        vs->Release();
         return false;
     }
     D3D11_INPUT_ELEMENT_DESC layout[] = {
@@ -2877,9 +2904,10 @@ static bool EnsureSkinnedModelPipeline(MarniDX::Impl* p)
         {"POSITION", 2, DXGI_FORMAT_R32G32B32_FLOAT, 0, 120, D3D11_INPUT_PER_VERTEX_DATA, 0},
         {"BLENDINDICES", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 132, D3D11_INPUT_PER_VERTEX_DATA, 0},
         {"BLENDWEIGHT", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 148, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"TEXCOORD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 164, D3D11_INPUT_PER_VERTEX_DATA, 0},
     };
     bool ok = SUCCEEDED(p->device->CreateVertexShader(vs->GetBufferPointer(), vs->GetBufferSize(), nullptr, &p->skinVS)) &&
-              SUCCEEDED(p->device->CreateInputLayout(layout, 12, vs->GetBufferPointer(), vs->GetBufferSize(), &p->skinLayout));
+              SUCCEEDED(p->device->CreateInputLayout(layout, 13, vs->GetBufferPointer(), vs->GetBufferSize(), &p->skinLayout));
     vs->Release();
     D3D11_BUFFER_DESC cb = {};
     cb.ByteWidth = 64 * MARNI_MAX_SKIN_BONES;
@@ -2892,7 +2920,7 @@ static bool EnsureSkinnedModelPipeline(MarniDX::Impl* p)
 }
 
 // Expanded per corner: normal, uv, corner one-hot, then each corner's
-// position, joints and weights (41 floats, 164 bytes).
+// position, joints and weights, the triangle's material and the corner's tone (45 floats, 180 bytes).
 static bool ExpandSkinned(const MarniSkinVertex* vertices, unsigned int vertexCount, const WORD* indices,
                           unsigned int indexCount, std::vector<float>& out)
 {
@@ -2914,6 +2942,8 @@ static bool ExpandSkinned(const MarniSkinVertex* vertices, unsigned int vertexCo
                 memcpy(o + 11 + k * 11, v.joints, 16);
                 memcpy(o + 15 + k * 11, v.weights, 16);
             }
+            o[41] = vertices[indices[t]].material;
+            memcpy(o + 42, own.tone, 12);
         }
     return true;
 }
@@ -3002,7 +3032,7 @@ bool MarniDX::DrawSkinnedMesh(int handle, const MarniModelView& view, const floa
     p->context->GSSetShader(nullptr, nullptr, 0);
     ID3D11Buffer* vsBuffers[2] = {p->denseCB, p->skinCB};
     p->context->VSSetConstantBuffers(0, 2, vsBuffers);
-    p->context->PSSetShader(p->modernModelPS, nullptr, 0);
+    p->context->PSSetShader(p->skinPS, nullptr, 0);
     if (p->modernCB) {
         D3D11_MAPPED_SUBRESOURCE m = {};
         if (SUCCEEDED(p->context->Map(p->modernCB, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) {

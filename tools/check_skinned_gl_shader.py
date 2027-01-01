@@ -21,7 +21,6 @@ from __future__ import annotations
 import argparse
 import math
 import re
-import struct
 import sys
 from pathlib import Path
 
@@ -29,6 +28,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import proto_skinned_entity as proto  # noqa: E402
+import reborn_models as reborn  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,28 +39,20 @@ def gl_source():
 
 
 def read_skin(path):
-    b = Path(path).read_bytes()
-    assert b[:8] == b"R1SKIN01"
-    J, table, S = struct.unpack_from("<III", b, 8)
-    L = np.frombuffer(b, "<f4", J * 12, 20).reshape(J, 3, 4).astype(float)
-    o = 20 + J * 48
+    """Any version; a file without materials or tones gets what SkinnedEntity.cpp gives it."""
+    m = reborn.read(path)
+    if m["K"]:
+        raise SystemExit("choose a model without virtual joints")
     subs = []
-    for _ in range(S):
-        part, elem, nv, nt = struct.unpack_from("<IIII", b, o)
-        o += 16
-        rec = np.frombuffer(b, np.uint8, nv * 52, o).reshape(nv, 52)
-        o += nv * 52
-        f = np.frombuffer(rec[:, :32].tobytes(), "<f4").reshape(nv, 8)
-        joints = rec[:, 32:36].astype(np.float32)
-        weights = np.frombuffer(rec[:, 36:52].tobytes(), "<f4").reshape(nv, 4)
-        idx = np.frombuffer(b, "<u2", nt * 3, o).reshape(nt, 3).astype(int)
-        o += nt * 6
-        subs.append(dict(pos=f[:, :3], nrm=f[:, 3:6], uv=f[:, 6:8], j=joints, w=weights, idx=idx))
-    return J, L, subs
+    for s in m["subs"]:
+        v, n = s["v"], len(s["v"])
+        subs.append(dict(pos=v["p"], nrm=v["n"], uv=v["uv"], j=v["j"].astype(np.float32), w=v["w"], idx=s["f"],
+                         mat=s.get("mat", np.zeros(n)), tone=s.get("tone", np.ones((n, 3)))))
+    return m["J"], m["bind"].astype(float), subs
 
 
 def expand(sub):
-    """MarniDX::CreateSkinnedMesh's 41-float corner layout."""
+    """MarniDX::CreateSkinnedMesh's 45-float corner layout."""
     out = []
     for t in sub["idx"]:
         for c in range(3):
@@ -69,7 +61,7 @@ def expand(sub):
             for k in range(3):
                 v = t[k]
                 row += list(sub["pos"][v]) + list(sub["j"][v]) + list(sub["w"][v])
-            out.append(row)
+            out.append(row + [sub["mat"][t[0]], *sub["tone"][own]])
     return np.array(out, np.float32)
 
 
@@ -78,6 +70,7 @@ def main():
     ap.add_argument("--emd", required=True)
     ap.add_argument("--skin", required=True)
     ap.add_argument("--clip", type=int, default=5)
+    ap.add_argument("--picture", help="write the shader's and the reference's picture side by side")
     args = ap.parse_args()
     import moderngl
     emd = proto.Emd(args.emd)
@@ -125,12 +118,12 @@ def main():
         if name in prog:
             prog[name].write(np.asarray(value, np.float32).tobytes())
     prog["bones"].write(bones.transpose(0, 2, 1).astype(np.float32).tobytes())      # column-major like GL_FALSE upload
-    worst_pos, worst_col, n_total, n_valid = 0.0, 0.0, 0, 0
+    _worst_pos, _worst_col, n_total, n_valid = 0.0, 0.0, 0, 0
     for sub in subs:
         data = expand(sub)
         vbo = ctx.buffer(data.tobytes())
-        attrs = ["normal", "uv", "sel", "p0", "j0", "w0", "p1", "j1", "w1", "p2", "j2", "w2"]
-        sizes = [3, 2, 3, 3, 4, 4, 3, 4, 4, 3, 4, 4]
+        attrs = ["normal", "uv", "sel", "p0", "j0", "w0", "p1", "j1", "w1", "p2", "j2", "w2", "material"]
+        sizes = [3, 2, 3, 3, 4, 4, 3, 4, 4, 3, 4, 4, 4]
         fmt = " ".join(f"{n}f" if a in prog else f"{4 * n}x" for a, n in zip(attrs, sizes))
         vao = ctx.vertex_array(prog, [(vbo, fmt, *[a for a in attrs if a in prog])])
         fbos[0].use()
@@ -161,7 +154,7 @@ def main():
         rgb = np.tile(ambient[:3], (len(n), 1))
         for k in range(3):
             rgb += np.maximum(-(n @ lights_dir[k, :3]), 0)[:, None] * lights_col[k, :3]
-        rgb = np.minimum(rgb, 1.0)
+        rgb = np.minimum(rgb, 1.0) * data[:, 42:45]
         rbuf = ctx.buffer(np.column_stack([expect, rgb]).astype(np.float32).tobytes())
         rvao = ctx.vertex_array(ref, [(rbuf, "4f 3f", "pos", "col")])
         fbos[1].use()
@@ -178,8 +171,8 @@ def main():
     print(f"corners: {n_total}, front-facing and unclipped: {n_valid}; covered pixels: {int(covered.sum())}")
     print(f"pixels differing > 1e-3: {int(bad.sum())} ({bad.sum() / max(covered.sum(), 1):.3%}); max diff {diff[covered].max():.2e}")
     from PIL import Image
-    Image.fromarray((np.clip(np.hstack([img[0][..., :3], img[1][..., :3]]), 0, 1) * 255).astype(np.uint8)).save(
-        Path(args.skin).with_suffix(".glcheck.png"))
+    if args.picture:
+        Image.fromarray((np.clip(np.hstack([img[0][..., :3], img[1][..., :3]]), 0, 1) * 255).astype(np.uint8)).save(args.picture)
     ok = covered.sum() > 10000 and bad.sum() <= 0.002 * covered.sum()
     print("PASS" if ok else "FAIL")
     raise SystemExit(0 if ok else 1)

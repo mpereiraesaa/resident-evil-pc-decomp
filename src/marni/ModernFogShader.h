@@ -18,11 +18,11 @@ float mfOcclusion(F2 uv,float depth){
  float z=depth*131071.0+1.0;
  float reach=min(MF_REACH*abs(mlScreen.x)/z*texel.x,.22);              // of the frame's width
  float aspect=mlPipeline.y/mlPipeline.z;
- F2 pixel=floor(uv*mlPipeline.yz);
- float noise=52.9829189*frac1(dot(pixel,F2(.06711056,.00583715)));noise=frac1(noise);
+ // The same spiral for every pixel: turned at random it covered round shapes
+ // near the camera, faces and arms, with grain.
  float sum=0.0;
- for(int k=0;k<20;++k){
-  float radius=(float(k)+.5+.5*noise)/20.5;float angle=float(k)*2.399963+noise*6.283185;
+ for(int k=0;k<28;++k){
+  float radius=(float(k)+.75)/28.5;float angle=float(k)*2.399963;
   F2 at=uv+F2(cos(angle),sin(angle)*aspect)*radius*radius*reach;
   if(at.x<=0.0||at.y<=0.0||at.x>=1.0||at.y>=1.0)continue;
   float other=MF_DEPTH(at);if(other>=.999999)continue;
@@ -30,7 +30,7 @@ float mfOcclusion(F2 uv,float depth){
   float near=max(1.0-d2/(MF_REACH*MF_REACH),0.0);
   sum+=near*max(dot(v,normal)/sqrt(d2+1.0)-.06,0.0);
  }
- return max(1.0-sum*(3.4/20.0),.25);
+ return max(1.0-sum*(3.4/28.0),.25);
 }
 )";}
 inline std::string ModernFogCommon(bool gl) {

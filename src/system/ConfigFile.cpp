@@ -387,6 +387,9 @@ void ConfigFile_EnsureExists(void)
         "SMAA=%d\n"
         "; 1 = present temporal frame blends at 60 Hz while game logic stays 30 Hz.\n"
         "FrameInterpolation=%d\n"
+        "; 1 = the remodelled people and creatures (with the HD models installed).\n"
+        "; 0 = the smoothed originals.\n"
+        "RebornModels=%d\n"
         "; 1 = fill displays up to 16:9 without stretching. Gameplay uses a\n"
         "; vertically panned crop; menus retain their authored 4:3 proportions.\n"
         "Widescreen=%d\n"
@@ -475,6 +478,7 @@ void ConfigFile_EnsureExists(void)
         (unsigned)g_dwScreenWidth, (unsigned)g_dwScreenHeight,
         (unsigned)g_dwBitDepth, g_bVSync ? 1 : 0, g_bSmaa ? 1 : 0,
         g_bFrameInterpolation ? 1 : 0,
+        g_bRebornModels ? 1 : 0,
         g_bWidescreen ? 1 : 0,
         (GetAssetVersion() == 1) ? "JPN" : "USA",
         GameModeName(g_GameMode),
@@ -502,6 +506,27 @@ void ConfigFile_EnsureExists(void)
     dbg_printf("[CONFIG] created %s\n", path);
 }
 
+// Port: the model set installed beside the USA/ and JPN/ trees is used without
+// being asked for. RE1_HD_MODELS=0 keeps the original models, and a folder named
+// by RE1_HD_MODELS_DIR comes first. The readers look at these two variables.
+static void UseInstalledModels(void)
+{
+    const char* dir = getenv("RE1_HD_MODELS_DIR");
+    if (getenv("RE1_HD_MODELS") != NULL || (dir != NULL && dir[0] != '\0')) return;
+    char folder[300], probe[340];
+    snprintf(folder, sizeof(folder), "%s%chd-models", GetAssetBase(), kPathSep);
+    snprintf(probe, sizeof(probe), "%s%creborn%cchar11.r1skin", folder, kPathSep, kPathSep);
+    if (!FileExists(probe)) return;
+#if defined(_WIN32)
+    _putenv_s("RE1_HD_MODELS_DIR", folder);
+    _putenv_s("RE1_HD_MODELS", "1");
+#else
+    setenv("RE1_HD_MODELS_DIR", folder, 1);
+    setenv("RE1_HD_MODELS", "1", 1);
+#endif
+    dbg_printf("[CONFIG] models=%s\n", folder);
+}
+
 // ---------------------------------------------------------------------------
 BOOL ConfigFile_Load(void)
 {
@@ -526,6 +551,7 @@ BOOL ConfigFile_Load(void)
     g_bSmaa          = ReadInt(path, "Display", "SMAA", g_bSmaa ? 1 : 0) != 0;
     g_bFrameInterpolation = ReadInt(path, "Display", "FrameInterpolation",
                                     g_bFrameInterpolation ? 1 : 0) != 0;
+    g_bRebornModels = ReadInt(path, "Display", "RebornModels", g_bRebornModels ? 1 : 0) != 0;
     g_bWidescreen    = ReadInt(path, "Display", "Widescreen", 1) != 0;
 
     // Same clamps the Windows build applied.
@@ -569,6 +595,7 @@ BOOL ConfigFile_Load(void)
     }
 
     dbg_printf("[CONFIG] assets=%s save=%s\n", GetAssetRoot(), GetSaveRoot());
+    UseInstalledModels();
 
     g_debugFeaturesEnabled = ReadInt(path, "Debug", "EnableDebug",
 #ifdef _DEBUG

@@ -80,8 +80,9 @@ clean list does not prove a good shot. Delete the `.ppm` pictures afterwards.
   own from the first eye and target to the second (30 ticks a second) while the next steps run,
   also over a cutscene. `film 0` gives the view back. Walls do not stop it.
 - `follow`: 0 = room coordinates; 1 = beside the player (forward, down, right), turning with
-  them; 2 = the same with the heading they had at the start. `focal` 200 is wide, 330 suits faces.
-- `fight SLOT TICKS JOINT` aims at that joint; 2 is the head of a humanoid.
+  them; 2 = the same with the heading they had at the start; 3 and
+  up = like 1, beside the enemy in slot `follow` - 3. `focal` 200 is wide, 330 suits faces.
+- `fight SLOT TICKS JOINT` aims at that joint; 2 aims at the head of a humanoid, above its neck joint.
 - `tools/build-kits/teaser-kit/tools/film_takes.py` records scripted takes of the window and its sound.
 - Hold aim first (`press 100 10`) near anything that can be examined, or the shot opens its message.
 

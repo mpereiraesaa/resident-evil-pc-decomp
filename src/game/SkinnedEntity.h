@@ -65,5 +65,10 @@ void  SkinnedEntity_Bone(const float* view, const float* bindToLocal, float* out
 // (and the lips' `amount2`) as its kind says (column-major 4x4).
 void  SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float amount, float* out,
                                 float amount2 = 0.0f);
+// A body of the 2003-level set that lost `joint` (not among the drawn `have`):
+// its skin closes over the wound. `onto` is the drawn joint the lost one hung
+// on, `out` a 3x4 that takes every bind-pose point to where it was attached,
+// to be put before that joint's bone. False: draw the original parts.
+bool  SkinnedEntity_Stump(int asset, int joint, unsigned int have, int* onto, float* out);
 // The first virtual joint of `kind`, or -1.
 int   SkinnedEntity_FindVirtual(int asset, int kind);

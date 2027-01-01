@@ -1806,7 +1806,8 @@ void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distanc
 // path[0] ticks from eye path[1..3] looking at path[4..6] to eye [7..9]
 // looking at [10..12]; [13] is the focal length (0: the game's own). With [14]
 // set the points are beside the player: forward, down and right of him, turned
-// with him if it is 1 and with the heading of the first tick if it is 2.
+// with him if it is 1 and with the heading of the first tick if it is 2; from 3
+// on they are beside the enemy in slot [14] - 3 and turn with it.
 // Walls do not stop it. NULL gives the view back.
 static float s_film[15] = {};
 static int s_filmTick = 0;
@@ -2404,15 +2405,19 @@ static void ApplyFilm(void)
     const float t = (float)std::min(s_filmTick, (int)s_film[0]) / s_film[0];
     const float w = t * t * (3.0f - 2.0f * t);
     if (s_filmTick++ == 0) s_cutWanted = true;
-    const float yaw = s_film[14] == 2.0f ? s_filmYaw : PlayerHeading();
+    const int slot = (int)s_film[14] - 3;
+    const Entity* enemy = slot >= 0 && slot < 30 ? &g_EnemiesList[slot] : NULL;
+    const float yaw = enemy ? (float)(enemy->angle & 0xfff) * (2.0f * kPi / 4096.0f)
+        : s_film[14] == 2.0f ? s_filmYaw : PlayerHeading();
+    const int* at = (enemy ? enemy->scaMatrixData : g_playerEntity.scaMatrixData).localMatrix.t;
     for (int p = 0; p < 2; ++p) {
         float v[3];
         for (int i = 0; i < 3; ++i) v[i] = s_film[1 + p * 3 + i] + (s_film[7 + p * 3 + i] - s_film[1 + p * 3 + i]) * w;
         if (s_film[14] != 0.0f) {
             const float ahead = v[0], side = v[2];
-            v[0] = (float)g_playerEntity.position.x + cosf(yaw) * ahead - sinf(yaw) * side;
-            v[1] += (float)g_playerEntity.position.y;
-            v[2] = (float)g_playerEntity.position.z - sinf(yaw) * ahead - cosf(yaw) * side;
+            v[0] = (float)at[0] + cosf(yaw) * ahead - sinf(yaw) * side;
+            v[1] += (float)at[1];
+            v[2] = (float)at[2] - sinf(yaw) * ahead - cosf(yaw) * side;
         }
         for (int i = 0; i < 3; ++i) (p ? s_to : s_from)[i] = v[i];
     }

@@ -16,6 +16,7 @@
 #include "MarniGLFuncs.h"
 #include "MarniMips.h"
 #include "ModernLightingShader.h"
+#include "ModernCharacterShader.h"
 #include "ModernPostShader.h"
 #include "ModernFogShader.h"
 #include "../DebugPrint.h"
@@ -1379,11 +1380,12 @@ layout(location=2) in vec3 sel;
 layout(location=3) in vec3 p0; layout(location=4) in vec4 j0; layout(location=5) in vec4 w0;
 layout(location=6) in vec3 p1; layout(location=7) in vec4 j1; layout(location=8) in vec4 w1;
 layout(location=9) in vec3 p2; layout(location=10) in vec4 j2; layout(location=11) in vec4 w2;
+layout(location=12) in vec4 material;
 uniform mat4 presentation;
 uniform mat4 bones[32];
 uniform vec4 direction[3],lightColor[3],ambient,tint,flatNormal,projection,clipping,mode;
 uniform vec4 modelCamera[4];
-out vec2 vUV;out vec4 vCol;out float vDepth;out vec3 vWorld,vNormal,vAlbedo;
+out vec2 vUV;out vec4 vCol;out float vDepth,vMaterial;out vec3 vWorld,vNormal,vAlbedo;
 mat4 skinOf(vec4 j, vec4 w){return bones[int(j.x)]*w.x+bones[int(j.y)]*w.y+bones[int(j.z)]*w.z+bones[int(j.w)]*w.w;}
 void main() {
  mat4 m0=skinOf(j0,w0), m1=skinOf(j1,w1), m2=skinOf(j2,w2);
@@ -1413,21 +1415,21 @@ void main() {
   for(int k=0;k<3;++k) rgb+=max(-dot(n,direction[k].xyz),0)*lightColor[k].xyz;
   rgb=min(rgb,vec3(1))*tint.xyz;
  }
- vCol=vec4(rgb,1);
+ vCol=vec4(rgb*material.yzw,1);
  vWorld=modelCamera[0].xyz+modelCamera[1].xyz*v.x-modelCamera[2].xyz*v.y+modelCamera[3].xyz*v.z;
- vNormal=modelCamera[1].xyz*n.x-modelCamera[2].xyz*n.y+modelCamera[3].xyz*n.z;vAlbedo=tint.xyz;
+ vNormal=modelCamera[1].xyz*n.x-modelCamera[2].xyz*n.y+modelCamera[3].xyz*n.z;vAlbedo=tint.xyz*material.yzw;vMaterial=material.x;
 }
 )";
 static int s_nextSkinnedHandle = 1;
-static const unsigned int kSkinFloats = 41;
+static const unsigned int kSkinFloats = 45;
 static bool EnsureSkinnedModelPipeline(MarniDX::Impl* p)
 {
     if (p->skinTried) return p->skinProgram != 0;
     p->skinTried = true;
     if (!EnsureDenseModelPipeline(p)) return false;
-    std::string pixel=std::string("#version 330 core\n")+ModernLightingShader(true,true)+R"(
-uniform sampler2D uTex;in vec2 vUV;in vec4 vCol;in float vDepth;in vec3 vWorld,vNormal,vAlbedo;out vec4 oCol;
-void main(){vec4 t=texture(uTex,vUV);oCol=t*vCol;if(mlEnv.x>.5)oCol.rgb=mlShade(t.rgb*vAlbedo,vWorld,vNormal,1.0,0.0,mlCamera[0].xyz,1.0);gl_FragDepth=vDepth;})";
+    std::string pixel=std::string("#version 330 core\n")+ModernLightingShader(true,true)+"uniform sampler2D uTex;\n#define CH_TEX(uv) texture(uTex,uv)\n"+ModernCharacterShader()+R"(
+in vec2 vUV;in vec4 vCol;in float vDepth,vMaterial;in vec3 vWorld,vNormal,vAlbedo;out vec4 oCol;
+void main(){vec4 t=texture(uTex,vUV);oCol=t*vCol;if(mlEnv.x>.5)oCol.rgb=chShade(vAlbedo,vUV,vWorld,vNormal,vMaterial,mlCamera[0].xyz);gl_FragDepth=vDepth;})";
     GLuint vs=CompileShader(GL_VERTEX_SHADER,kSkinnedVertexSrc),fs=CompileShader(GL_FRAGMENT_SHADER,pixel.c_str());
     if (!vs || !fs) { if (vs) glDeleteShader(vs); if (fs) glDeleteShader(fs); return false; }
     GLuint program = glCreateProgram();
@@ -1468,6 +1470,8 @@ int MarniDX::CreateSkinnedMesh(const MarniSkinVertex* vertices, unsigned int ver
                 memcpy(o + 11 + k * 11, v.joints, 16);
                 memcpy(o + 15 + k * 11, v.weights, 16);
             }
+            o[41] = vertices[indices[t]].material;
+            memcpy(o + 42, own.tone, 12);
             order[t + c] = t + c;
         }
     Impl::ModelMesh mesh = {s_nextSkinnedHandle++, 0, 0, 0, indexCount};
@@ -1480,9 +1484,9 @@ int MarniDX::CreateSkinnedMesh(const MarniSkinVertex* vertices, unsigned int ver
     glGenBuffers(1, &mesh.indices);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.indices);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)indexCount * sizeof(unsigned int), order.data(), GL_STATIC_DRAW);
-    const int counts[] = {3, 2, 3, 3, 4, 4, 3, 4, 4, 3, 4, 4};
-    const int offsets[] = {0, 12, 20, 32, 44, 60, 76, 88, 104, 120, 132, 148};
-    for (int i = 0; i < 12; ++i) {
+    const int counts[] = {3, 2, 3, 3, 4, 4, 3, 4, 4, 3, 4, 4, 4};
+    const int offsets[] = {0, 12, 20, 32, 44, 60, 76, 88, 104, 120, 132, 148, 164};
+    for (int i = 0; i < 13; ++i) {
         glVertexAttribPointer(i, counts[i], GL_FLOAT, GL_FALSE, kSkinFloats * 4, (const void*)(uintptr_t)offsets[i]);
         glEnableVertexAttribArray(i);
     }

@@ -71,8 +71,11 @@ struct TextureDraw {
     // apart from a flags value by testing whether it fell inside (0,1), so a
     // sprite could never carry both a mirror flag and a translucency.
     float alpha;                // 0x50
+    // Port: type 12's corners unrounded. Whole 320x240 pixels tilted a quad
+    // seen from close by enough to sink half of it into the floor.
+    float corner[4][2];
 };
-static_assert(sizeof(TextureDraw) == 0x54, "TextureDraw size mismatch");
+static_assert(sizeof(TextureDraw) == 0x54 + sizeof(float) * 8, "TextureDraw size mismatch");
 
 // Sprite command classes. These are a bitmask: FlushSpriteCommandsRange draws
 // only the classes it is asked for, so the primitives that belong in the scene
@@ -199,7 +202,7 @@ int AddTintSprite(TextureDesc* texture, unsigned short fade);
 // is the key the quad is actually DRAWN at - not the ordering-table key built
 // from alpha. See the two-ordering-table note in AddFadePoly.
 int AddFadePoly(unsigned short alpha, int transZ, int sortZ, int tpage,
-                unsigned char* rgb, const int* px, const int* py,
+                unsigned char* rgb, const float* px, const float* py,
                 const int* wz, const int* cu, const int* cv, int count);
 // Port: this effect sheet was enlarged smoothly (EffectSprites.cpp).
 bool EffectSheet_IsSmooth(int slot);

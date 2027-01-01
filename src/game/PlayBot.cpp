@@ -280,6 +280,8 @@ unsigned int Fight(const Step& s)
     if (e.jointsStructs && e.jointCount > 1) {
         const MATRIX& m = e.jointsStructs[s.c > 0 && s.c < e.jointCount ? (int)s.c : e.jointCount > 9 ? 1 : 0].world;   // `fight slot ticks joint`
         for (int i = 0; i < 3; ++i) target[i] = (float)m.t[i];
+        if (s.c == 2)                        // the joint is the neck; the head is above it
+            for (int i = 0; i < 3; ++i) target[i] += (float)m.m[i][1] * (-170.0f / 4096.0f);
     }
     const float wx = target[0] - from[0], wy = target[1] - from[1], wz = target[2] - from[2];
     const float vx = to[0] - from[0], vy = to[1] - from[1], vz = to[2] - from[2];

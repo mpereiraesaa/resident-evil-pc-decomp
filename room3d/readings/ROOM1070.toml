@@ -21,7 +21,7 @@ seed = 1070
 static_paint = true   # one texture per material from the art or the library: the projection smeared
 door_art = true       # the room's art over the new statue and frames (2026-10-20)
 static_gain = 2.0
-static_brightness = { "stone" = 1.4, "porcelain" = 1.4, "marble.blue" = 0.42, "plaster.blue" = 0.8, "statue" = 0.85, "velvet" = 0.5, "wood.jamb" = 0.5, "wood" = 0.5, "plaster.night" = 0.3 }
+static_brightness = { "stone" = 1.4, "porcelain" = 1.4, "marble.blue" = 0.42, "plaster.blue" = 0.8, "statue" = 0.36, "marble.green" = 0.45, "velvet" = 0.5, "wood.jamb" = 0.5, "wood" = 0.5, "plaster.night" = 0.3 }
 vertex_headroom = true
 door_light = 1.2
 [[exemplar]]            # the gallery's dusty blue plaster with fine veins (cams 0 and 2); the square cut

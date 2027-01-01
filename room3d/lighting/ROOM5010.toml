@@ -2,8 +2,8 @@
 inherit = "_MANSION"
 source = "ROOM5010"
 lamp_gain = 1.2
-ambient = [0.053, 0.06, 0.075]
-exposure = 2.0
+ambient = [0.038, 0.046, 0.058]
+exposure = 1.5
 fog = [0.000001, 0.025, 0.030, 0.038, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0

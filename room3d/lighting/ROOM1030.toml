@@ -1,4 +1,9 @@
 # F passage: authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM1030"
-lamp_gain = 3.1
+lamp_gain = 2.8
+ambient = [0.030, 0.038, 0.042]
+# Clear white bulbs on the green damask, and boards one can see: the 1997
+# pictures light this passage from end to end.
+tint = [0.92, 1.03, 1.50]
+fixture_min_reach = 8000

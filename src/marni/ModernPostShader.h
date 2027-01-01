@@ -11,9 +11,13 @@ Out main(uint id:SV_VertexID){Out o;o.uv=float2((id<<1)&2,id&2);o.pos=float4(o.u
 // The shader's eight constants: texel size, exposure, a room's own near glow;
 // then how much of the film look to use. RE1_FILMIC=0 gives the plain curve
 // without glow or grading, for comparison; values between mix the two.
+// RE1_FILMIC_COLOUR is the strength of the colours (1 = as painted) and
+// RE1_FILMIC_DEPTH how far the darkest tones sink (0 = not at all).
 inline void ModernPostValues(float out[8],int width,int height,float exposure,float glow){
  static const float film=[](){const char* v=std::getenv("RE1_FILMIC");return v?(float)std::atof(v):1.0f;}();
- out[0]=1.f/width;out[1]=1.f/height;out[2]=exposure;out[3]=glow;out[4]=film;out[5]=out[6]=out[7]=0;
+ static const float colour=[](){const char* v=std::getenv("RE1_FILMIC_COLOUR");return v?(float)std::atof(v):1.0f;}();
+ static const float depth=[](){const char* v=std::getenv("RE1_FILMIC_DEPTH");return v?(float)std::atof(v):0.015f;}();
+ out[0]=1.f/width;out[1]=1.f/height;out[2]=exposure;out[3]=glow;out[4]=film;out[5]=colour;out[6]=depth;out[7]=0;
 }
 inline std::string ModernPostPS(bool gl){std::string s=gl?R"(#version 330 core
 #define F2 vec2
@@ -61,8 +65,10 @@ s+=R"(
   // curve so that dark rooms stay readable.
   F3 x=film*0.56;F3 aces=(x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14);
   film=MIX(film/(one+film),clamp(aces,0.0,1.0),0.62);
-  // Old print colours: less saturation, cool shadows, warm lights.
-  float grey=dot(film,F3(0.2126,0.7152,0.0722));film=MIX(F3(grey,grey,grey),film,0.74);
+  // The colours as painted, deeper shadows, cool shadows and warm lights.
+  float grey=dot(film,F3(0.2126,0.7152,0.0722));film=max(MIX(F3(grey,grey,grey),film,look.y),F3(0,0,0));
+  // The darkest tones sink by a fifth at most: unlit rooms stay readable.
+  film*=MIX(0.8,1.0,min((1.0+look.z)*grey/max(grey+look.z,0.00001),1.0));
   film*=MIX(F3(0.95,0.99,1.05),F3(1.02,1.0,0.95),clamp(grey*3.0,0.0,1.0));
   mapped=MIX(mapped,film,look.x);
  }

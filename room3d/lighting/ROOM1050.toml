@@ -3,11 +3,33 @@
 inherit = "_HALL"
 source = "ROOM1050"
 lamp_gain = 1.2
-ambient = [0.063, 0.057, 0.051]
+ambient = [0.045, 0.045, 0.050]
 exposure = 1.6
 fog = [0.000003, 0.045, 0.050, 0.065, 0.018]
 effects = [0.0, 0.002]
 fixture_intensity = 7.5
 fixture_min_reach = 12000
 fixture_reach_scale = 1.7
-tint = [1.0, 0.85, 0.68]
+tint = [1.0, 1.02, 1.30]
+
+# Port addition: light over the long table, as in the 1997 pictures.
+[[light]]
+ref = "table.key.0"
+kind = "spot"
+at = [10500, -9500, 8300]
+direction = [0, 1, 0]
+cone = 0.55
+color = [1.0, 0.90, 0.78]
+range = 16000
+intensity = 3.0
+radius = 300
+[[light]]
+ref = "table.key.1"
+kind = "spot"
+at = [22000, -9500, 8300]
+direction = [0, 1, 0]
+cone = 0.55
+color = [1.0, 0.90, 0.78]
+range = 16000
+intensity = 3.0
+radius = 300

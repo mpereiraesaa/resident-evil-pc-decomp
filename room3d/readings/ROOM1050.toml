@@ -16,6 +16,8 @@ static_paint = true
 door_art = true
 static_gain = 2.4   # the reading's dim light (ambient 0.13) was for projected art: lit to the art's level
 vertex_headroom = true   # brightness into the textures: marble, panels and doors clamped at 1.0 shaded flat
+# The frieze, the chairs and the table are deep red and brown in the art.
+static_brightness = { panel = 1.8, "wood.table" = 1.6, "panel.carved" = 1.5 }
 door_light = 1.2         # door leaves lit like the room (drawn unlit they read flat, cartoonish)
 # The gallery balusters are thinner and more closely set than the art's:
 # painted, they stripe with whatever stands behind them. Dark wood instead.
@@ -42,7 +44,7 @@ a = [14080, 0, 3419]
 b = [13054, 0, 4229]
 side = 1026
 checker = { at = [9976, 0, 3419], a = [11002, 0, 3419], b = [9976, 0, 4229], gain = 1.7 }
-gain = 0.5              # cam4's lamp lights these tiles: the art's dark ones read near black elsewhere
+gain = [0.46, 0.50, 0.60]   # less yellow than cam4's lamp; cam4's lamp lights these tiles: the art's dark ones read near black elsewhere
 uv_origin = [14080, 0, 4229]
 uv_axes = "xz"
 uv_period = [2052, 1620]

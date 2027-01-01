@@ -5,8 +5,8 @@
 # cams 0, 1 and 2 read 1.3-2.0x the art's mean, bluer than it.
 inherit = "_MANSION"
 source = "ROOM11B0"
-exposure = 1.45
-ambient = [0.030, 0.033, 0.030]
+exposure = 1.25
+ambient = [0.02, 0.022, 0.02]
 tint = [1.05, 0.93, 0.76]
 
 [override."light.0"]          # overhead wash: shorter reach so the walls fall off (cam 2)

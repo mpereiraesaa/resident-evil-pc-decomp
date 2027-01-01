@@ -4,9 +4,9 @@
 inherit = "_MANSION"
 source = "ROOM3000"
 lamp_gain = 1.2
-ambient = [0.04, 0.058, 0.053]
-exposure = 1.45
-fog = [0.0000015, 0.028, 0.040, 0.038, -0.8]
+ambient = [0.028, 0.034, 0.036]
+exposure = 0.55
+fog = [0.0000015, 0.028, 0.040, 0.038, -0.4]
 effects = [0.0, 0.0]
 
 [override."light.0"]

@@ -33,3 +33,13 @@ color = [1.0, 0.90, 0.78]
 range = 16000
 intensity = 3.0
 radius = 300
+
+# The gallery's lamps washed its end walls out.
+[override."wall_lamp.6"]
+intensity = 3.2
+[override."wall_lamp.7"]
+intensity = 3.2
+[override."wall_lamp.8"]
+intensity = 3.2
+[override."wall_lamp.9"]
+intensity = 3.2

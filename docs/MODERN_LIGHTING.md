@@ -285,6 +285,12 @@ picture lights the carpet and the table without showing a lamp. Adding a lamp
 needs `room.py build` of every copy of the room; `room_light.py apply` only
 changes lamps that are already there.
 
+The open-air rooms, the caves, the art room and the first lab passages were 1.3 to
+2.9 times as bright as their 1997 pictures (mean brightness, up to three cameras a
+room). They are now 0.8 to 1.6 times: the shoulder camera needs a little more light
+than the fixed ones, above all at night. Mist (the fifth `fog` value) hides black,
+so night rooms keep it at -0.4 or weaker.
+
 ## Validation and shader caches
 
 ```
